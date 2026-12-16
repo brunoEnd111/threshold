@@ -1,11 +1,11 @@
-/* One Endurance · versione web
+/* Performance Hub · versione web
    Accesso con email (Supabase), ruoli allenatore/atleta, pannello allenatore,
    archivio sincronizzato. Espone all'app la stessa interfaccia dell'archivio di Claude
    (claude.use('db') → collection → onSnapshot / doc().set / doc().delete). */
 (function(){
 'use strict';
 const CFG=window.OE_CONFIG||{};
-if(!CFG.url||!CFG.key||!window.supabase){console.warn('One Endurance: configurazione Supabase mancante, uso solo il browser');return}
+if(!CFG.url||!CFG.key||!window.supabase){console.warn('Performance Hub: configurazione Supabase mancante, uso solo il browser');return}
 const sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 window.OE_SB=sb;
 const OE=window.OE={locked:false,viewing:null,role:null,me:null,profile:null};
@@ -69,7 +69,7 @@ let gateOk,gate=new Promise(r=>gateOk=r);
 function authScreen(){
   const el=document.createElement('section');el.className='oe-scr';el.id='oe-auth';
   const invTxt=pendingInvite()?`<p class="hint">Hai un invito del tuo allenatore (codice <b>${esc(pendingInvite())}</b>): crea l'account o accedi, il collegamento è automatico.</p>`:'';
-  el.innerHTML=`<div class="oe-hero"><h1>One Endurance</h1><p>Il diario di preparazione per corsa e ultra trail: piano, uscite, readiness, zone, alimentazione e scarpe. Per atleti e allenatori.</p></div>
+  el.innerHTML=`<div class="oe-hero"><h1>Performance Hub</h1><p>Il diario di preparazione per corsa e ultra trail: piano, uscite, readiness, zone, alimentazione e scarpe. Per atleti e allenatori.</p></div>
   <div class="oe-box">${invTxt}
     <div class="oe-tabs" role="group" aria-label="Accesso"><button type="button" data-m="in" aria-pressed="true">Accedi</button><button type="button" data-m="up" aria-pressed="false">Crea account</button></div>
     <form id="oe-f" autocomplete="on">
@@ -210,7 +210,7 @@ async function panel(pn){
       <details><summary>Sei un allenatore?</summary><p class="hint">Diventando allenatore ottieni il pannello atleti e un codice invito da dare ai tuoi atleti. Il tuo allenamento personale resta disponibile.</p><button type="button" id="oe-bc">Diventa allenatore</button></details>`}
    <div id="oe-sv" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px"><b>Strava</b><span class="hint">Controllo…</span></div>
    <details><summary>Backup dei tuoi dati</summary><div style="display:grid;gap:8px;margin-top:8px">
-     <p class="hint">Esporta tutti i tuoi dati (piano, uscite, readiness, profilo, scarpe, foto) in un file, oppure importali da un backup, anche dalla versione di One Endurance su Claude.</p>
+     <p class="hint">Esporta tutti i tuoi dati (piano, uscite, readiness, profilo, scarpe, foto) in un file, oppure importali da un backup, anche dalla versione precedente su Claude.</p>
      <div class="row2"><button type="button" id="oe-ex">Esporta backup</button><input type="file" id="oe-imf" accept=".json,application/json" hidden><button type="button" id="oe-im">Importa backup</button></div></div></details>
    <p class="oe-msg" id="oe-pm" role="status"></p>
    <div class="row2"><button type="button" id="oe-out">Esci</button></div>`;
@@ -223,10 +223,10 @@ async function panel(pn){
       box.querySelector('#oe-svd').onclick=async()=>{if(!confirm('Scollegare Strava? I dati già registrati restano.'))return;try{await svInvoke({action:'disconnect'});go(OE.role==='coach'?'a=me':'')}catch(e){msg('Non riuscito, riprova.',true)}}}
     else{box.innerHTML=`<b>Strava</b><span class="hint">Collega il tuo account per compilare le uscite e aggiornare i km delle scarpe in automatico.</span><div class="row2"><button type="button" id="oe-svc" style="background:#fc4c02;border-color:#fc4c02;color:#fff">Collega Strava</button></div>`;box.querySelector('#oe-svc').onclick=stravaConnect}})();
   $('#oe-ex').onclick=async()=>{msg('Preparo il backup…');try{const docs={};for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('id,data').eq('owner',OE.me).range(from,from+999);if(error)throw error;for(const r of data)docs[r.id]=r.data;if(data.length<1000)break}
-    const b=new Blob([JSON.stringify({app:'one-endurance',v:1,docs})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`one-endurance-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();msg(`Backup pronto: ${Object.keys(docs).length} elementi`)}catch(e){msg(errIt(e),true)}};
+    const b=new Blob([JSON.stringify({app:'performance-hub',v:1,docs})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`performance-hub-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();msg(`Backup pronto: ${Object.keys(docs).length} elementi`)}catch(e){msg(errIt(e),true)}};
   $('#oe-im').onclick=()=>$('#oe-imf').click();
   $('#oe-imf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-    try{const j=JSON.parse(await f.text()),D=j?.docs;if(j?.app!=='one-endurance'||!D||typeof D!=='object')throw new Error('formato');
+    try{const j=JSON.parse(await f.text()),D=j?.docs;if(!['performance-hub','one-endurance'].includes(j?.app)||!D||typeof D!=='object')throw new Error('formato');
       const okId=/^(\d{4}-\d\d-\d\d|[rg]-\d{4}-\d\d-\d\d|pdef|plan|goal|profile|photo|gphoto|shoes)$/,img=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
       let rows=Object.entries(D).filter(([id,v])=>okId.test(id)&&v&&typeof v==='object'&&(!/photo$/.test(id)||img.test(v.src||''))).map(([id,data])=>({owner:OE.me,id,data,updated_at:new Date().toISOString()}));
       const skip=OE.locked?rows.filter(r=>['pdef','plan','goal'].includes(r.id)).length:0;if(OE.locked)rows=rows.filter(r=>!['pdef','plan','goal'].includes(r.id));
@@ -235,7 +235,7 @@ async function panel(pn){
       if(!confirm(`Importare ${rows.length} elementi (${n} uscite registrate)? Dove c'è già un dato con la stessa data o lo stesso nome, viene sostituito da quello del backup.${skip?' Piano e obiettivo non vengono importati: li gestisce il tuo allenatore.':''}`))return;
       msg('Importo…');for(let i=0;i<rows.length;i+=50){const{error}=await sb.from('docs').upsert(rows.slice(i,i+50));if(error)throw error}
       try{localStorage.removeItem('oe-cache-'+OE.me)}catch(_){}msg('Importazione completata: ricarico…');setTimeout(()=>go(OE.role==='coach'?'a=me':''),900)}
-    catch(x){msg(x?.message==='formato'?'Questo file non è un backup di One Endurance.':x?.message==='vuoto'?'Nel file non ci sono dati da importare.':errIt(x),true)}};
+    catch(x){msg(x?.message==='formato'?'Questo file non è un backup di Performance Hub.':x?.message==='vuoto'?'Nel file non ci sono dati da importare.':errIt(x),true)}};
   if($('#oe-lv'))$('#oe-lv').onclick=async()=>{if(!confirm('Scollegarti dal tuo allenatore? Non vedrà più i tuoi dati e potrai modificare il piano da solo.'))return;const{error}=await sb.rpc('leave_coach');if(error)msg(errIt(error),true);else go('')};
   if($('#oe-jn'))$('#oe-jn').onclick=async()=>{const c=$('#oe-cd').value.trim();if(!c)return;const r=await join(c);if(r.ok)go('');else msg(r.msg,true)};
   if($('#oe-bc'))$('#oe-bc').onclick=async()=>{if(!confirm('Diventare allenatore? Potrai seguire i tuoi atleti dal pannello.'))return;const{error}=await sb.rpc('become_coach');if(error)msg(errIt(error),true);else go('')};
@@ -258,7 +258,7 @@ const isSess=x=>x&&(+x.km>0||!/^(riposo|recupero|da definire)/i.test(x.t||''));
 async function coachScreen(){
   const el=document.createElement('section');el.className='oe-coach';el.id='oe-coach';document.body.appendChild(el);
   const P=OE.profile,link=appURL()+'?invito='+encodeURIComponent(P.invite||'');
-  el.innerHTML=`<div class="oe-ch"><div><h1>One Endurance · Allenatore</h1><div class="hint">Ciao ${esc((P.name||'').split(' ')[0]||'coach')}: ecco i tuoi atleti</div></div><div class="oe-acts"><button type="button" id="oe-me">Il mio allenamento</button></div></div>
+  el.innerHTML=`<div class="oe-ch"><div><h1>Performance Hub · Allenatore</h1><div class="hint">Ciao ${esc((P.name||'').split(' ')[0]||'coach')}: ecco i tuoi atleti</div></div><div class="oe-acts"><button type="button" id="oe-me">Il mio allenamento</button></div></div>
   <div class="oe-cw">
     <div class="oe-inv"><h2 style="margin:0">Invita un atleta</h2>
       <div class="hint">L'atleta apre il link (o inserisce il codice dal pulsante con il suo nome, in basso a sinistra) e crea il suo account: compare qui sotto.</div>
@@ -348,7 +348,7 @@ async function start(session){
   if(P.role==='coach'&&a&&a!=='me'){
     const{data}=await sb.from('profiles').select('id,name').eq('id',a).eq('coach_id',uid).maybeSingle();
     if(!data){alert('Atleta non trovato tra i tuoi.');go('');return}
-    target=data.id;OE.viewing={id:data.id,name:data.name};document.title=(data.name||'Atleta')+' · One Endurance';
+    target=data.id;OE.viewing={id:data.id,name:data.name};document.title=(data.name||'Atleta')+' · Performance Hub';
   }else{target=uid;OE.locked=P.role!=='coach'&&!!P.coach_id;document.documentElement.classList.toggle('locked',OE.locked)}
   fab();gateOk();maybeReset()}
 const ready=()=>new Promise(r=>document.readyState==='loading'?addEventListener('DOMContentLoaded',r,{once:true}):r());

@@ -1,4 +1,4 @@
--- One Endurance · collegamento Strava
+-- Performance Hub · collegamento Strava
 -- Incolla nel SQL Editor e premi "Run" (si può rieseguire).
 -- I token restano qui: nessuna regola li rende leggibili dall'app, solo la funzione "strava" li usa.
 create table if not exists public.strava_tokens (
