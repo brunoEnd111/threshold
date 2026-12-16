@@ -146,7 +146,41 @@ let target=null,col=null;
 window.claude={use:async k=>{
   if(k==='db'){await gate;col=col||makeCol(target);return{collection:()=>col}}
   if(k==='user'){await gate;return{id:async()=>target}}
+  if(k==='mcp'){await gate;if(OE.viewing)return null;const st=await stravaStatus();return st?.connected?stravaMcp():null}
   return null}};
+
+/* ---------- Strava (tramite la funzione "strava" su Supabase) ---------- */
+let svSt;
+async function svInvoke(body){
+  const{data,error}=await sb.functions.invoke('strava',{body});
+  if(error){let j=null;try{j=await error.context?.json()}catch(e){}const c=j?.error?.code||'';
+    const code=/not_connected|needs_reauth|strava_auth/.test(c)?'oe_strava_reauth':c==='strava_rate_limit'?'oe_strava_rate':c==='strava_not_configured'||error.name==='FunctionsRelayError'||error.name==='FunctionsFetchError'&&/404/.test(String(error.message))?'oe_strava_off':'oe_strava_err';
+    throw Object.assign(new Error(j?.error?.message||error.message||'strava'),{code,raw:c})}
+  return data}
+async function stravaStatus(fresh){if(svSt&&!fresh)return svSt;try{svSt=await svInvoke({action:'status'})}catch(e){svSt={connected:false,unavailable:true,code:e.code}}return svSt}
+function stravaMcp(){
+  return{
+    describeTool:async()=>({name:'list_activities',inputSchema:{type:'object',properties:{range_start:{type:'string'},range_end:{type:'string'},first:{type:'integer'}}}}),
+    callTool:async(server,tool,args)=>{
+      if(tool==='list_activities'){const d=String(args?.range_start||'').slice(0,10);if(!/^\d{4}-\d\d-\d\d$/.test(d))throw Object.assign(new Error('data'),{code:'tool_error'});
+        const t0=Math.floor(pd(d).getTime()/1000);const r=await svInvoke({action:'activities',after:t0-14*3600,before:t0+38*3600});return{payload:{activities:r.activities||[]}}}
+      if(tool==='get_gear'){const r=await svInvoke({action:'gear'});return{payload:{gear:r.gear||[]}}}
+      throw Object.assign(new Error('tool'),{code:'tool_error'})}}}
+function stravaConnect(){
+  const cid=svSt?.client_id;if(!cid){alert('Il collegamento a Strava non è ancora configurato sul server.');return}
+  const state=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('oe-sv-state',state)}catch(e){}
+  const u=new URL('https://www.strava.com/oauth/authorize');
+  u.search=new URLSearchParams({client_id:cid,response_type:'code',redirect_uri:appURL()+'?strava=1',approval_prompt:'auto',scope:'read,activity:read_all,profile:read_all',state}).toString();
+  location.href=u.toString()}
+async function stravaReturn(){
+  if(!qs.get('strava'))return;const code=qs.get('code'),err=qs.get('error'),scope=qs.get('scope')||'',state=qs.get('state');
+  history.replaceState(null,'',appURL());
+  let exp=null;try{exp=localStorage.getItem('oe-sv-state');localStorage.removeItem('oe-sv-state')}catch(e){}
+  if(err||!code){setTimeout(()=>window.toastOE?.('Collegamento a Strava annullato'),1200);return}
+  if(!exp||state!==exp){alert('Collegamento a Strava non valido: riprova dal pulsante con il tuo nome.');return}
+  if(!/activity:read/.test(scope)){alert('Per compilare le uscite serve il permesso di leggere le attività: ricollega Strava lasciando attive tutte le autorizzazioni.')}
+  try{const r=await svInvoke({action:'exchange',code,scope});svSt=null;await stravaStatus(true);setTimeout(()=>window.toastOE?.(`Strava collegato${r?.name?': '+r.name:''}`),1200)}
+  catch(e){alert('Non riesco a collegare Strava: '+(e.message||'riprova'))}}
 
 /* ---------- profilo ---------- */
 async function getProfile(uid){
@@ -174,6 +208,7 @@ async function panel(pn){
      P.coach_id?`<p class="hint">Allenatore: <b>${esc(cn)}</b>. Piano e obiettivo li prepara lui; tu registri uscite, readiness e scarpe.</p><div class="row2"><button type="button" id="oe-lv">Scollega allenatore</button></div>`:
      `<label>Hai un codice dal tuo allenatore?<input id="oe-cd" maxlength="8" autocapitalize="characters" placeholder="es. K7Q2MX"></label><div class="row2"><button type="button" id="oe-jn">Collegati</button></div>
       <details><summary>Sei un allenatore?</summary><p class="hint">Diventando allenatore ottieni il pannello atleti e un codice invito da dare ai tuoi atleti. Il tuo allenamento personale resta disponibile.</p><button type="button" id="oe-bc">Diventa allenatore</button></details>`}
+   <div id="oe-sv" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px"><b>Strava</b><span class="hint">Controllo…</span></div>
    <details><summary>Backup dei tuoi dati</summary><div style="display:grid;gap:8px;margin-top:8px">
      <p class="hint">Esporta tutti i tuoi dati (piano, uscite, readiness, profilo, scarpe, foto) in un file, oppure importali da un backup, anche dalla versione di One Endurance su Claude.</p>
      <div class="row2"><button type="button" id="oe-ex">Esporta backup</button><input type="file" id="oe-imf" accept=".json,application/json" hidden><button type="button" id="oe-im">Importa backup</button></div></div></details>
@@ -182,6 +217,11 @@ async function panel(pn){
   const $=s=>pn.querySelector(s),msg=(t,e)=>{const x=$('#oe-pm');x.textContent=t;x.classList.toggle('err',!!e)};
   $('#oe-nms').onclick=async()=>{const n=$('#oe-nm').value.trim();const{error}=await sb.from('profiles').update({name:n}).eq('id',OE.me);if(error)msg(errIt(error),true);else{P.name=n;msg('Nome salvato')}};
   $('#oe-out').onclick=async()=>{await sb.auth.signOut();try{for(const k of Object.keys(localStorage))if(/^oe-cache-/.test(k))localStorage.removeItem(k)}catch(e){}go('')};
+  (async()=>{const box=$('#oe-sv'),st=await stravaStatus(true);
+    if(st.unavailable&&st.code==='oe_strava_off'||!st.client_id&&!st.connected){box.innerHTML='<b>Strava</b><span class="hint">Il collegamento a Strava non è ancora attivo su questa app.</span>';return}
+    if(st.connected){box.innerHTML=`<b>Strava</b><span class="hint">Collegato${st.name?' come <b>'+esc(st.name)+'</b>':''}. Usa "Compila da Strava" quando registri un'uscita e "Collega Strava" nella sezione scarpe del profilo.</span><div class="row2"><button type="button" id="oe-svd">Scollega Strava</button></div>`;
+      box.querySelector('#oe-svd').onclick=async()=>{if(!confirm('Scollegare Strava? I dati già registrati restano.'))return;try{await svInvoke({action:'disconnect'});go(OE.role==='coach'?'a=me':'')}catch(e){msg('Non riuscito, riprova.',true)}}}
+    else{box.innerHTML=`<b>Strava</b><span class="hint">Collega il tuo account per compilare le uscite e aggiornare i km delle scarpe in automatico.</span><div class="row2"><button type="button" id="oe-svc" style="background:#fc4c02;border-color:#fc4c02;color:#fff">Collega Strava</button></div>`;box.querySelector('#oe-svc').onclick=stravaConnect}})();
   $('#oe-ex').onclick=async()=>{msg('Preparo il backup…');try{const docs={};for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('id,data').eq('owner',OE.me).range(from,from+999);if(error)throw error;for(const r of data)docs[r.id]=r.data;if(data.length<1000)break}
     const b=new Blob([JSON.stringify({app:'one-endurance',v:1,docs})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`one-endurance-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();msg(`Backup pronto: ${Object.keys(docs).length} elementi`)}catch(e){msg(errIt(e),true)}};
   $('#oe-im').onclick=()=>$('#oe-imf').click();
@@ -302,7 +342,8 @@ async function start(session){
   let wantCoach=null;try{wantCoach=localStorage.getItem('oe-role');localStorage.removeItem('oe-role')}catch(e){}
   if(wantCoach==='coach'&&P.role!=='coach'&&!P.coach_id){const{error}=await sb.rpc('become_coach');if(!error)P=await getProfile(uid)}
   OE.profile=P;OE.role=P.role;
-  const a=qs.get('a');
+  await stravaReturn();
+  const a=qs.get('a')||(qs.get('strava')&&P.role==='coach'?'me':null);
   if(P.role==='coach'&&!a){coachScreen();fab();await maybeReset();return}
   if(P.role==='coach'&&a&&a!=='me'){
     const{data}=await sb.from('profiles').select('id,name').eq('id',a).eq('coach_id',uid).maybeSingle();

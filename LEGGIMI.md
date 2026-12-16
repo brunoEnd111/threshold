@@ -40,7 +40,15 @@ In alternativa: Netlify (trascina la cartella su app.netlify.com/drop).
 
 L'app nasce dalla versione su Claude (`../index.html`). Dopo una modifica lì, esegui `python3 build.py` in questa cartella e ricarica su GitHub `index.html` (e gli eventuali altri file cambiati).
 
-## Note
+## Strava
 
-- Strava non è collegato in questa versione (il collegamento attuale passa da Claude). Si può aggiungere registrando un'app sul portale sviluppatori di Strava.
+1. Su strava.com/settings/api crea un'app API: **Authorization Callback Domain** = `brunoend111.github.io`. Annota **Client ID** e **Client Secret**.
+2. In Supabase, SQL Editor: esegui `supabase/strava.sql`.
+3. In Supabase, **Edge Functions → Deploy a new function → Via Editor**: nome `strava`, incolla `supabase/functions/strava/index.ts`, Deploy. Nelle impostazioni della funzione disattiva **Verify JWT** (la funzione verifica l'utente da sola).
+4. In **Edge Functions → Secrets** aggiungi `STRAVA_CLIENT_ID` e `STRAVA_CLIENT_SECRET`.
+5. Nell'app: pulsante con il tuo nome → **Collega Strava**.
+
+Le app Strava nuove accettano un solo atleta (il proprietario). Per collegare anche gli atleti chiedi a Strava di aumentare la capacità dalla pagina dell'app API.
+
+## Note
 - La sicurezza è nelle regole del database (`schema.sql`): ognuno vede solo i propri dati; l'allenatore vede e modifica solo quelli dei suoi atleti; un atleta collegato non può cambiare piano e obiettivo.
