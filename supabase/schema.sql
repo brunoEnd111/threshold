@@ -132,8 +132,9 @@ create policy "docs: cancello i miei e quelli dei miei atleti" on public.docs
     or (owner = auth.uid() and (id not in ('pdef','plan','goal') or not public.has_coach(auth.uid())))
   );
 
-grant select, insert, update, delete on public.docs to authenticated;
+grant select, insert, update, delete on public.docs to authenticated, service_role;
 grant select on public.profiles to authenticated;
+grant all on public.profiles to service_role;
 grant execute on function public.become_coach(), public.join_coach(text), public.leave_coach(), public.remove_athlete(uuid) to authenticated;
 
 -- aggiornamenti in tempo reale (allenatore e atleta vedono subito le modifiche)
@@ -154,3 +155,4 @@ create table if not exists public.strava_tokens (
 );
 alter table public.strava_tokens enable row level security;
 revoke all on public.strava_tokens from anon, authenticated;
+grant select, insert, update, delete on public.strava_tokens to service_role;
