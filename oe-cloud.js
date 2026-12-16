@@ -1,0 +1,304 @@
+/* One Endurance · versione web
+   Accesso con email (Supabase), ruoli allenatore/atleta, pannello allenatore,
+   archivio sincronizzato. Espone all'app la stessa interfaccia dell'archivio di Claude
+   (claude.use('db') → collection → onSnapshot / doc().set / doc().delete). */
+(function(){
+'use strict';
+const CFG=window.OE_CONFIG||{};
+if(!CFG.url||!CFG.key||!window.supabase){console.warn('One Endurance: configurazione Supabase mancante, uso solo il browser');return}
+const sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+window.OE_SB=sb;
+const OE=window.OE={locked:false,viewing:null,role:null,me:null,profile:null};
+const qs=new URLSearchParams(location.search);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const shD=(d,n)=>{const x=pd(d);x.setDate(x.getDate()+n);return ymd(x)};
+const dBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const today=()=>ymd(new Date());
+const nf=(v,d=1)=>(+v||0).toLocaleString('it-IT',{maximumFractionDigits:d});
+const fdate=(d,o)=>pd(d).toLocaleDateString('it-IT',o||{day:'numeric',month:'short'});
+const appURL=()=>location.origin+location.pathname;
+const go=q=>{location.href=appURL()+(q?'?'+q:'')};
+
+/* invito nel link: lo ricordo fino all'accesso */
+const inv=qs.get('invito');if(inv){try{localStorage.setItem('oe-invito',inv.toUpperCase())}catch(e){}history.replaceState(null,'',appURL()+(qs.get('a')?'?a='+qs.get('a'):''))}
+const pendingInvite=()=>{try{return localStorage.getItem('oe-invito')}catch(e){return null}};
+
+/* ---------- stile ---------- */
+const css=document.createElement('style');
+css.textContent=`
+.oe-scr{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg)}
+.oe-hero{background:linear-gradient(180deg,#141516b0,#141516e0),url("bg-home.jpg") center 42%/cover,#2e3034;color:#fff;padding:clamp(28px,6vw,64px) max(5vw,16px)}
+.oe-hero h1{font-size:clamp(36px,7vw,60px);margin:0}.oe-hero p{color:#e4e4e1;margin:8px 0 0;max-width:60ch}
+.oe-box{max-width:460px;margin:0 auto;padding:24px max(5vw,16px) 48px;display:grid;gap:14px}
+.oe-box form{display:grid;gap:12px}.oe-box label{display:grid;gap:4px}
+.oe-tabs{display:flex;gap:6px}.oe-tabs button[aria-pressed=true]{background:var(--cyp);border-color:var(--cyp);color:var(--on)}
+.oe-msg{min-height:1.4em}.oe-msg.err{color:var(--miss);font-weight:600}
+.oe-link{background:none;border:none;padding:0;min-height:0;text-decoration:underline;color:inherit;cursor:pointer;justify-self:start}
+.oe-fab{position:fixed;left:12px;bottom:12px;z-index:38;display:flex;gap:6px;align-items:center;background:#1b1c1f;color:#fff;border-radius:999px;padding:5px;box-shadow:0 4px 18px #0005}
+.oe-fab>button{all:unset;box-sizing:border-box;cursor:pointer;color:#fff;height:38px;padding:0 14px;border-radius:999px;font:600 15px/38px system-ui,sans-serif;white-space:nowrap}
+.oe-fab>button:focus-visible{outline:2px solid var(--cyp);outline-offset:2px}.oe-fab>span{color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.oe-fab>button:hover{background:#ffffff1a}.oe-fab>.who,.oe-fab>.who:hover{background:var(--cyp);color:var(--on)}
+.oe-panel{position:fixed;left:12px;bottom:62px;z-index:39;width:min(360px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 40px #0006;max-height:calc(100vh - 90px);overflow:auto}
+.oe-panel h3{margin:0}.oe-panel .row2{display:flex;gap:8px;flex-wrap:wrap}
+.oe-coach{position:fixed;inset:0;z-index:35;overflow:auto;background:var(--bg)}
+.oe-ch{background:#1b1c1f;color:#fff;padding:18px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.oe-ch h1{font-size:28px;margin:0}.oe-ch .hint{color:#c9c9c4}
+.oe-cw{max-width:1200px;margin:0 auto;padding:20px max(5vw,16px) 90px;display:grid;gap:18px}
+.oe-inv{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
+.oe-code{font:700 30px/1 ui-monospace,monospace;letter-spacing:.14em;color:var(--cyp)}
+.oe-sum{display:flex;gap:10px;flex-wrap:wrap}.oe-sum span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.oe-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.oe-tools label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.oe-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.oe-ath{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;align-content:start}
+.oe-ath.warn{border-color:var(--sun);box-shadow:inset 4px 0 0 var(--sun)}
+.oe-ath h3{margin:0;font-size:20px}.oe-ath .top2{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.oe-bar{height:8px;border-radius:99px;background:var(--card);overflow:hidden}.oe-bar i{display:block;height:100%;background:var(--cyp)}
+.oe-flags{display:flex;gap:6px;flex-wrap:wrap}.oe-flags span{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--card)}
+.oe-flags .r{background:#e5244a;color:#fff}.oe-flags .y{background:#ffd23f;color:#14110a}.oe-flags .g{background:#12b76a;color:#fff}
+.oe-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.oe-acts select{flex:1;min-width:150px;width:auto}
+.oe-empty{border:2px dashed var(--line);border-radius:14px;padding:24px;text-align:center}
+@media print{.oe-fab,.oe-panel{display:none}}
+`;
+document.head.appendChild(css);
+
+/* ---------- schermata di accesso ---------- */
+let gateOk,gate=new Promise(r=>gateOk=r);
+function authScreen(){
+  const el=document.createElement('section');el.className='oe-scr';el.id='oe-auth';
+  const invTxt=pendingInvite()?`<p class="hint">Hai un invito del tuo allenatore (codice <b>${esc(pendingInvite())}</b>): crea l'account o accedi, il collegamento è automatico.</p>`:'';
+  el.innerHTML=`<div class="oe-hero"><h1>One Endurance</h1><p>Il diario di preparazione per corsa e ultra trail: piano, uscite, readiness, zone, alimentazione e scarpe. Per atleti e allenatori.</p></div>
+  <div class="oe-box">${invTxt}
+    <div class="oe-tabs" role="group" aria-label="Accesso"><button type="button" data-m="in" aria-pressed="true">Accedi</button><button type="button" data-m="up" aria-pressed="false">Crea account</button></div>
+    <form id="oe-f" autocomplete="on">
+      <label id="oe-nl" hidden>Nome e cognome<input id="oe-n" autocomplete="name" maxlength="60"></label>
+      <fieldset id="oe-rl" hidden style="border:none;padding:0;margin:0;display:flex;gap:18px;flex-wrap:wrap"><legend class="hint" style="padding:0;margin-bottom:6px">Sono</legend>
+        <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="oe-r" value="athlete" checked style="width:20px;height:20px;min-height:0;accent-color:var(--cyp)">Atleta</label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="oe-r" value="coach" style="width:20px;height:20px;min-height:0;accent-color:var(--cyp)">Allenatore</label></fieldset>
+      <label>Email<input id="oe-e" type="email" autocomplete="email" required></label>
+      <label id="oe-pl">Password<input id="oe-p" type="password" autocomplete="current-password" minlength="6" required></label>
+      <button class="pri" id="oe-go">Accedi</button>
+      <p class="oe-msg" id="oe-m" role="status"></p>
+      <button type="button" class="oe-link" id="oe-fg">Password dimenticata?</button>
+    </form>
+  </div>`;
+  document.body.appendChild(el);
+  let m='in';const $=s=>el.querySelector(s),msg=(t,e)=>{const x=$('#oe-m');x.textContent=t;x.classList.toggle('err',!!e)};
+  const setM=v=>{m=v;el.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v));$('#oe-nl').hidden=v!=='up';$('#oe-rl').hidden=v!=='up'||!!pendingInvite();$('#oe-n').required=v==='up';$('#oe-pl').hidden=v==='fg';$('#oe-p').required=v!=='fg';$('#oe-p').autocomplete=v==='up'?'new-password':'current-password';$('#oe-go').textContent=v==='up'?'Crea account':v==='fg'?'Invia link per reimpostare':'Accedi';$('#oe-fg').hidden=v!=='in';msg('')};
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setM(b.dataset.m));
+  $('#oe-fg').onclick=()=>setM('fg');
+  $('#oe-f').onsubmit=async e=>{e.preventDefault();const em=$('#oe-e').value.trim(),pw=$('#oe-p').value;$('#oe-go').disabled=true;
+    try{
+      if(m==='in'){const{error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error}
+      else if(m==='up'){try{localStorage.setItem('oe-role',el.querySelector('input[name=oe-r]:checked').value)}catch(_){}const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:$('#oe-n').value.trim()},emailRedirectTo:appURL()}});if(error)throw error;
+        if(!data.session){msg('Ti ho inviato un\'email: apri il link per confermare l\'account, poi accedi.');setTimeout(()=>{setM('in');msg('Conferma l\'email, poi accedi qui.')},50)}}
+      else{const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:appURL()+'?reset=1'});if(error)throw error;msg('Se l\'indirizzo è registrato, ti arriva un\'email con il link.')}
+    }catch(x){msg(errIt(x),true)}finally{$('#oe-go').disabled=false}};
+  return el}
+function errIt(x){const t=String(x?.message||x||'');
+  if(/Invalid login/i.test(t))return'Email o password non corretti.';
+  if(/Email not confirmed/i.test(t))return'Devi prima confermare l\'email: controlla la posta (anche lo spam).';
+  if(/already registered|already been registered/i.test(t))return'Questa email ha già un account: usa Accedi.';
+  if(/Password should be/i.test(t))return'La password deve avere almeno 6 caratteri.';
+  if(/rate limit/i.test(t))return'Troppi tentativi: riprova tra qualche minuto.';
+  if(/fetch|network/i.test(t))return'Connessione assente: riprova quando sei online.';
+  return'Non riuscito: '+t}
+
+/* nuova password dopo il link di reset */
+async function maybeReset(){
+  if(!qs.get('reset')&&!/type=recovery/.test(location.hash))return;
+  const p=prompt('Scegli la nuova password (almeno 6 caratteri):');if(!p)return;
+  const{error}=await sb.auth.updateUser({password:p});alert(error?errIt(error):'Password aggiornata.');history.replaceState(null,'',appURL())}
+
+/* ---------- archivio: stessa interfaccia dell'archivio di Claude ---------- */
+function makeCol(owner){
+  const map=new Map(),subs=[],ck='oe-cache-'+owner;let ready=false;
+  const snap=fc=>({metadata:{fromCache:fc},docs:[...map].map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}))});
+  const emit=fc=>subs.forEach(([f])=>{try{f(snap(fc))}catch(e){console.error(e)}});
+  const saveCache=()=>{try{localStorage.setItem(ck,JSON.stringify([...map]))}catch(e){try{localStorage.setItem(ck,JSON.stringify([...map].filter(([id])=>!/photo/.test(id))))}catch(_){}}};
+  let tmr;const later=()=>{clearTimeout(tmr);tmr=setTimeout(saveCache,800)};
+  async function load(){
+    const all=[];for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('id,data').eq('owner',owner).range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
+    map.clear();for(const r of all)map.set(r.id,r.data);ready=true;later();emit(false)}
+  const toErr=e=>{const x=new Error(e?.message||'errore');x.code=/row-level|permission|42501/.test(e?.message+e?.code)?'permission_denied':'unavailable';return x};
+  return{
+    onSnapshot(cb,onErr){subs.push([cb,onErr]);
+      try{const c=JSON.parse(localStorage.getItem(ck)||'null');if(Array.isArray(c)&&!ready){for(const[id,v]of c)map.set(id,v);setTimeout(()=>cb(snap(true)),0)}}catch(e){}
+      load().catch(e=>onErr&&onErr({code:e?.code||'unavailable'}));
+      sb.channel('docs-'+owner).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'owner=eq.'+owner},p=>{
+        if(p.eventType==='DELETE'){const id=p.old?.id;if(id&&map.has(id)){map.delete(id);later();emit(false)}else if(!id)load().catch(()=>{})}
+        else if(p.new?.id){map.set(p.new.id,p.new.data);later();emit(false)}}).subscribe();
+      addEventListener('online',()=>load().catch(()=>{}));
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load().catch(()=>{})});
+      return()=>{}},
+    doc(id){return{
+      async set(v){const prev=map.get(id);map.set(id,v);emit(false);
+        const{error}=await sb.from('docs').upsert({owner,id,data:v,updated_at:new Date().toISOString()});
+        if(error){if(prev===undefined)map.delete(id);else map.set(id,prev);emit(false);throw toErr(error)}later()},
+      async delete(){const prev=map.get(id);map.delete(id);emit(false);
+        const{error}=await sb.from('docs').delete().eq('owner',owner).eq('id',id);
+        if(error){if(prev!==undefined)map.set(id,prev);emit(false);throw toErr(error)}later()}}}}}
+
+/* l'app chiede l'archivio: lo do dopo l'accesso */
+let target=null,col=null;
+window.claude={use:async k=>{
+  if(k==='db'){await gate;col=col||makeCol(target);return{collection:()=>col}}
+  if(k==='user'){await gate;return{id:async()=>target}}
+  return null}};
+
+/* ---------- profilo ---------- */
+async function getProfile(uid){
+  for(let i=0;i<4;i++){const{data}=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();if(data)return data;await new Promise(r=>setTimeout(r,500))}
+  return{id:uid,name:'',role:'athlete',coach_id:null}}
+async function coachName(id){if(!id)return'';const{data}=await sb.from('profiles').select('name').eq('id',id).maybeSingle();return data?.name||'il tuo allenatore'}
+
+/* ---------- pulsante account e pannello ---------- */
+function fab(){
+  const f=document.createElement('div');f.className='oe-fab';
+  const P=OE.profile,nm=(P.name||OE.email||'Account').split(' ')[0];
+  f.innerHTML=(OE.role==='coach'&&qs.get('a')?`<button type="button" id="oe-back">← Atleti</button>`:'')+(OE.viewing?`<span style="padding:0 8px;font-size:14px">Stai seguendo <b>${esc(OE.viewing.name||'atleta')}</b></span>`:'')+`<button type="button" class="who" id="oe-acc" aria-expanded="false">${esc(nm)}</button>`;
+  document.body.appendChild(f);
+  if(f.querySelector('#oe-back'))f.querySelector('#oe-back').onclick=()=>go('');
+  const pn=document.createElement('div');pn.className='oe-panel';pn.hidden=true;pn.id='oe-pn';document.body.appendChild(pn);
+  f.querySelector('#oe-acc').onclick=()=>{pn.hidden=!pn.hidden;f.querySelector('#oe-acc').setAttribute('aria-expanded',!pn.hidden);if(!pn.hidden)panel(pn)};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')pn.hidden=true});
+}
+async function panel(pn){
+  const P=OE.profile;const cn=P.coach_id?await coachName(P.coach_id):'';
+  pn.innerHTML=`<h3>Il tuo account</h3><div class="hint">${esc(OE.email||'')}</div>
+   <label>Nome visibile all'allenatore<input id="oe-nm" value="${esc(P.name||'')}" maxlength="60"></label>
+   <div class="row2"><button type="button" id="oe-nms">Salva nome</button></div>
+   ${OE.role==='coach'?`<p class="hint">Sei <b>allenatore</b>. Codice invito: <b>${esc(P.invite)}</b></p>`:
+     P.coach_id?`<p class="hint">Allenatore: <b>${esc(cn)}</b>. Piano e obiettivo li prepara lui; tu registri uscite, readiness e scarpe.</p><div class="row2"><button type="button" id="oe-lv">Scollega allenatore</button></div>`:
+     `<label>Hai un codice dal tuo allenatore?<input id="oe-cd" maxlength="8" autocapitalize="characters" placeholder="es. K7Q2MX"></label><div class="row2"><button type="button" id="oe-jn">Collegati</button></div>
+      <details><summary>Sei un allenatore?</summary><p class="hint">Diventando allenatore ottieni il pannello atleti e un codice invito da dare ai tuoi atleti. Il tuo allenamento personale resta disponibile.</p><button type="button" id="oe-bc">Diventa allenatore</button></details>`}
+   <p class="oe-msg" id="oe-pm" role="status"></p>
+   <div class="row2"><button type="button" id="oe-out">Esci</button></div>`;
+  const $=s=>pn.querySelector(s),msg=(t,e)=>{const x=$('#oe-pm');x.textContent=t;x.classList.toggle('err',!!e)};
+  $('#oe-nms').onclick=async()=>{const n=$('#oe-nm').value.trim();const{error}=await sb.from('profiles').update({name:n}).eq('id',OE.me);if(error)msg(errIt(error),true);else{P.name=n;msg('Nome salvato')}};
+  $('#oe-out').onclick=async()=>{await sb.auth.signOut();try{for(const k of Object.keys(localStorage))if(/^oe-cache-/.test(k))localStorage.removeItem(k)}catch(e){}go('')};
+  if($('#oe-lv'))$('#oe-lv').onclick=async()=>{if(!confirm('Scollegarti dal tuo allenatore? Non vedrà più i tuoi dati e potrai modificare il piano da solo.'))return;const{error}=await sb.rpc('leave_coach');if(error)msg(errIt(error),true);else go('')};
+  if($('#oe-jn'))$('#oe-jn').onclick=async()=>{const c=$('#oe-cd').value.trim();if(!c)return;const r=await join(c);if(r.ok)go('');else msg(r.msg,true)};
+  if($('#oe-bc'))$('#oe-bc').onclick=async()=>{if(!confirm('Diventare allenatore? Potrai seguire i tuoi atleti dal pannello.'))return;const{error}=await sb.rpc('become_coach');if(error)msg(errIt(error),true);else go('')};
+}
+async function join(code){const{data,error}=await sb.rpc('join_coach',{code});
+  if(error)return{ok:false,msg:/codice_non_valido/.test(error.message)?'Codice non valido: controllalo con il tuo allenatore.':/codice_proprio/.test(error.message)?'Questo è il tuo codice.':errIt(error)};
+  return{ok:true,name:data}}
+
+/* ---------- pannello allenatore ---------- */
+function planMap(pdef,goal,plan){
+  const T=window.OE_TPL;if(!goal?.date||!pdef)return{};
+  let rows,race;if(pdef.src==='custom'&&Array.isArray(pdef.d)){rows=pdef.d.map(r=>({d:r[2],t:r[3],km:+r[4]||0,main:r[7]==='main'}));race=pdef.race}
+  else if(T){rows=T.PLAN.d.map(r=>({d:r[2],t:r[3],km:+r[4]||0,main:/TUSCANY CROSSING/.test(r[3])}));race=T.TPLRACE}else return{};
+  const off=dBetween(race,goal.date),m={};
+  for(const r of rows){const d=shD(r.d,off);m[d]={t:r.main?goal.name:r.t,km:r.main?(+goal.km||r.km):r.km}}
+  const ov=plan?.ov||{},sh=off-(+plan?.off||0);
+  for(const k in ov){const d=shD(k,sh);if(m[d])m[d]={...m[d],...ov[k]}}
+  return m}
+const isSess=x=>x&&(+x.km>0||!/^(riposo|recupero|da definire)/i.test(x.t||''));
+async function coachScreen(){
+  const el=document.createElement('section');el.className='oe-coach';el.id='oe-coach';document.body.appendChild(el);
+  const P=OE.profile,link=appURL()+'?invito='+encodeURIComponent(P.invite||'');
+  el.innerHTML=`<div class="oe-ch"><div><h1>One Endurance · Allenatore</h1><div class="hint">Ciao ${esc((P.name||'').split(' ')[0]||'coach')}: ecco i tuoi atleti</div></div><div class="oe-acts"><button type="button" id="oe-me">Il mio allenamento</button></div></div>
+  <div class="oe-cw">
+    <div class="oe-inv"><h2 style="margin:0">Invita un atleta</h2>
+      <div class="hint">L'atleta apre il link (o inserisce il codice dal pulsante con il suo nome, in basso a sinistra) e crea il suo account: compare qui sotto.</div>
+      <div class="oe-code">${esc(P.invite||'—')}</div>
+      <div class="oe-acts"><button type="button" id="oe-cl">Copia link di invito</button><input readonly value="${esc(link)}" style="flex:1;min-width:220px" aria-label="Link di invito"></div>
+    </div>
+    <div class="oe-sum" id="oe-sum"></div>
+    <div class="oe-tools"><label>Cerca<input id="oe-q" placeholder="Nome atleta"></label><label>Ordina<select id="oe-o"><option value="warn">Prima chi ha segnalazioni</option><option value="name">Nome</option><option value="race">Gara più vicina</option><option value="last">Ultima uscita</option></select></label><button type="button" id="oe-rf">Aggiorna</button></div>
+    <div class="oe-list" id="oe-l"><p class="hint">Carico gli atleti…</p></div>
+  </div>`;
+  const $=s=>el.querySelector(s);
+  $('#oe-me').onclick=()=>go('a=me');
+  $('#oe-cl').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#oe-cl').textContent='Link copiato'}catch(e){el.querySelector('input[readonly]').select()}};
+  let A=[];
+  async function load(){
+    const{data:ath,error}=await sb.from('profiles').select('id,name,created_at').eq('coach_id',OE.me).order('name');
+    if(error){$('#oe-l').innerHTML=`<p class="oe-msg err">${esc(errIt(error))}</p>`;return}
+    const ids=ath.map(a=>a.id),t=today(),from=shD(t,-13);let docs=[];
+    if(ids.length){
+      const q1=sb.from('docs').select('owner,id,data').in('owner',ids).in('id',['goal','pdef','plan','profile']);
+      const q2=sb.from('docs').select('owner,id,data').in('owner',ids).gte('id',from).lt('id','3');
+      const q3=sb.from('docs').select('owner,id,data').in('owner',ids).gte('id','r-'+from).lt('id','r-3');
+      const rs=await Promise.all([q1,q2,q3]);for(const r of rs)if(r.data)docs.push(...r.data)}
+    const mon=(()=>{const x=pd(t);x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)})();
+    A=ath.map(a=>{const D={},L={},Rd={};for(const d of docs)if(d.owner===a.id){if(/^\d{4}-/.test(d.id))L[d.id]=d.data;else if(/^r-/.test(d.id))Rd[d.id.slice(2)]=d.data;else D[d.id]=d.data}
+      const goal=D.goal,pm=planMap(D.pdef,goal,D.plan),pStart=Object.keys(pm).sort()[0],wk=[...Array(7)].map((_,i)=>shD(mon,i));
+      const pl=wk.map(d=>pm[d]).filter(Boolean),plKm=pl.reduce((s,x)=>s+(+x.km||0),0),plN=pl.filter(isSess).length;
+      const done=wk.filter(d=>d<=t&&L[d]&&L[d].st!=='skip'),dnKm=done.reduce((s,d)=>s+(+L[d].km||0),0);
+      const missed=wk.filter(d=>d<t&&isSess(pm[d])&&(!L[d]||L[d].st==='skip')).length;
+      const lastD=Object.keys(L).filter(d=>d<=t&&L[d].st!=='skip').sort().at(-1),last=lastD?L[lastD]:null;
+      const rdD=Object.keys(Rd).sort().at(-1),rdl=rdD?Rd[rdD]:null;
+      const f=[];
+      if(!D.pdef)f.push(['r','Piano da creare']);
+      if(rdl?.lv==='rosso'&&rdD>=shD(t,-1))f.push(['r','Readiness rossa']);else if(rdl?.lv==='giallo'&&rdD>=shD(t,-1))f.push(['y','Readiness gialla']);else if(rdl?.lv==='verde'&&rdD>=shD(t,-1))f.push(['g','Readiness verde']);
+      if((rdl?.ctx||[]).includes('ill')&&rdD>=shD(t,-2))f.push(['r','Malattia']);
+      const gi=Object.entries(L).filter(([d,l])=>d>=shD(t,-6)&&l.gi==='ko');if(gi.length)f.push(['r','Problemi GI']);
+      const hard=Object.entries(L).filter(([d,l])=>d>=shD(t,-6)&&+l.rpe>=9);if(hard.length)f.push(['y',`RPE ≥ 9 (${hard.length})`]);
+      if(missed)f.push(['y',`${missed} ${missed===1?'seduta saltata':'sedute saltate'}`]);
+      if(D.pdef&&pStart&&pStart<=shD(t,-7)&&(!lastD||lastD<shD(t,-6)))f.push(['y','Nessuna uscita da 7 giorni']);
+      const days=goal?.date?dBetween(t,goal.date):null;
+      return{...a,pStart,goal,days,plKm,plN,dnKm,dnN:done.length,lastD,last,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan:!!D.pdef,D}});
+    draw()}
+  function draw(){
+    const q=$('#oe-q').value.trim().toLowerCase(),o=$('#oe-o').value;
+    let L=A.filter(a=>!q||(a.name||'').toLowerCase().includes(q));
+    const by={name:(a,b)=>(a.name||'').localeCompare(b.name||''),race:(a,b)=>(a.days??1e9)-(b.days??1e9),last:(a,b)=>(b.lastD||'').localeCompare(a.lastD||''),warn:(a,b)=>(b.f.filter(x=>x[0]==='r').length*10+b.f.length)-(a.f.filter(x=>x[0]==='r').length*10+a.f.length)||by.name(a,b)};
+    L.sort(by[o]);
+    $('#oe-sum').innerHTML=`<span><b>${A.length}</b> ${A.length===1?'atleta':'atleti'}</span><span><b>${A.filter(a=>a.f.some(x=>x[0]==='r')).length}</b> da controllare</span><span><b>${A.filter(a=>!a.hasPlan).length}</b> senza piano</span>`;
+    if(!A.length){$('#oe-l').innerHTML=`<div class="oe-empty"><h3>Nessun atleta ancora</h3><p class="hint">Manda il link di invito: quando un atleta crea l'account, lo trovi qui e puoi preparargli il piano.</p></div>`;return}
+    const opts=id=>A.filter(a=>a.hasPlan&&a.id!==id).map(a=>`<option value="${a.id}">${esc(a.name||'Atleta')}</option>`).join('');
+    $('#oe-l').innerHTML=L.map(a=>{const pc=a.plKm?Math.min(100,Math.round(a.dnKm/a.plKm*100)):0;
+      return`<article class="oe-ath${a.f.some(x=>x[0]==='r')?' warn':''}" data-id="${a.id}">
+      <div class="top2"><div><h3>${esc(a.name||'Atleta senza nome')}</h3><div class="hint">${a.goal?.name?`${esc(a.goal.name)} · ${fdate(a.goal.date,{day:'numeric',month:'short',year:'numeric'})}${a.days!=null?` · ${a.days>=0?a.days+' giorni':'conclusa'}`:''}`:'Gara non impostata'}</div></div></div>
+      ${a.hasPlan&&a.pStart>today()?`<div class="hint">Il piano inizia ${fdate(a.pStart,{weekday:'long',day:'numeric',month:'long'})}</div>`:a.hasPlan?`<div><div class="hint">Questa settimana: <b>${nf(a.dnKm)}</b> di ${nf(a.plKm)} km · ${a.dnN}/${a.plN} sedute</div><div class="oe-bar" aria-hidden="true"><i style="width:${pc}%"></i></div></div>`:''}
+      <div class="hint">${a.lastD?`Ultima uscita ${fdate(a.lastD,{weekday:'short',day:'numeric',month:'short'})}: ${nf(a.last.km)} km${a.last.rpe?` · RPE ${a.last.rpe}`:''}${a.last.notes?` · “${esc(String(a.last.notes).slice(0,80))}”`:''}`:'Nessuna uscita registrata'}</div>
+      <div class="oe-flags">${a.f.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>
+      <div class="oe-acts"><button type="button" class="pri" data-open>${a.hasPlan?'Apri':'Crea il piano'}</button>
+        ${opts(a.id)?`<select data-cp aria-label="Copia il piano da un altro atleta"><option value="">Copia il piano di…</option>${opts(a.id)}</select>`:''}
+        <button type="button" data-rm>Rimuovi</button></div></article>`}).join('')}
+  $('#oe-q').oninput=draw;$('#oe-o').onchange=draw;$('#oe-rf').onclick=()=>load();
+  $('#oe-l').onclick=async e=>{const art=e.target.closest('[data-id]');if(!art)return;const a=A.find(x=>x.id===art.dataset.id);
+    if(e.target.closest('[data-open]'))go('a='+a.id);
+    if(e.target.closest('[data-rm]')){if(!confirm(`Rimuovere ${a.name||'questo atleta'}? Non vedrai più i suoi dati; lui mantiene tutto e potrà gestire il piano da solo.`))return;const{error}=await sb.rpc('remove_athlete',{a:a.id});if(error)alert(errIt(error));else load()}};
+  $('#oe-l').onchange=async e=>{const s=e.target.closest('[data-cp]');if(!s||!s.value)return;const art=s.closest('[data-id]'),to=A.find(x=>x.id===art.dataset.id),src=A.find(x=>x.id===s.value);s.value='';
+    if(!confirm(`Copiare il piano di ${src.name} su ${to.name}?${to.hasPlan?' Il piano attuale di '+to.name+' viene sostituito (le uscite registrate restano).':''}${to.goal?' Il piano si sposta sulla data della gara di '+to.name+'.':' Anche la gara di '+src.name+' viene impostata.'}`))return;
+    const rows=[{owner:to.id,id:'pdef',data:{...src.D.pdef,at:Date.now()}},{owner:to.id,id:'plan',data:{ov:src.D.plan?.ov||{},off:+src.D.plan?.off||0,at:Date.now()}}];
+    if(!to.goal&&src.goal)rows.push({owner:to.id,id:'goal',data:{...src.goal,at:Date.now()}});
+    const{error}=await sb.from('docs').upsert(rows);if(error)alert(errIt(error));else load()};
+  load();
+  sb.channel('coach-'+OE.me).on('postgres_changes',{event:'*',schema:'public',table:'profiles'},()=>load()).subscribe();
+}
+
+/* ---------- avvio ---------- */
+async function start(session){
+  document.getElementById('oe-auth')?.remove();
+  const uid=session.user.id;OE.me=uid;OE.email=session.user.email;
+  let P=await getProfile(uid);
+  const pi=pendingInvite();
+  if(pi){try{localStorage.removeItem('oe-invito')}catch(e){}
+    if(P.role!=='coach'&&P.coach_id==null){const r=await join(pi);if(r.ok){P=await getProfile(uid);setTimeout(()=>window.toastOE?.(`Collegato a ${r.name}`),1500)}else alert(r.msg)}}
+  let wantCoach=null;try{wantCoach=localStorage.getItem('oe-role');localStorage.removeItem('oe-role')}catch(e){}
+  if(wantCoach==='coach'&&P.role!=='coach'&&!P.coach_id){const{error}=await sb.rpc('become_coach');if(!error)P=await getProfile(uid)}
+  OE.profile=P;OE.role=P.role;
+  const a=qs.get('a');
+  if(P.role==='coach'&&!a){coachScreen();fab();await maybeReset();return}
+  if(P.role==='coach'&&a&&a!=='me'){
+    const{data}=await sb.from('profiles').select('id,name').eq('id',a).eq('coach_id',uid).maybeSingle();
+    if(!data){alert('Atleta non trovato tra i tuoi.');go('');return}
+    target=data.id;OE.viewing={id:data.id,name:data.name};document.title=(data.name||'Atleta')+' · One Endurance';
+  }else{target=uid;OE.locked=P.role!=='coach'&&!!P.coach_id;document.documentElement.classList.toggle('locked',OE.locked)}
+  fab();gateOk();maybeReset()}
+const ready=()=>new Promise(r=>document.readyState==='loading'?addEventListener('DOMContentLoaded',r,{once:true}):r());
+(async()=>{
+  await ready();
+  const{data:{session}}=await sb.auth.getSession();
+  if(session)start(session);else authScreen();
+  let started=!!session;
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&s&&!started){started=true;start(s)}if(ev==='SIGNED_OUT'&&started)go('')});
+})();
+})();
