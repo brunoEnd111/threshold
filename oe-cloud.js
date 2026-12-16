@@ -155,9 +155,9 @@ async function svInvoke(body){
   const{data,error}=await sb.functions.invoke('strava',{body});
   if(error){let j=null;try{j=await error.context?.json()}catch(e){}const c=j?.error?.code||'';
     const code=/not_connected|needs_reauth|strava_auth/.test(c)?'oe_strava_reauth':c==='strava_rate_limit'?'oe_strava_rate':c==='strava_not_configured'||error.name==='FunctionsRelayError'||error.name==='FunctionsFetchError'&&/404/.test(String(error.message))?'oe_strava_off':'oe_strava_err';
-    throw Object.assign(new Error(j?.error?.message||error.message||'strava'),{code,raw:c})}
+    let st=error.context?.status;throw Object.assign(new Error(j?.error?.message||j?.message||j?.msg||error.message||'strava'),{code,raw:c||(st?'HTTP '+st:error.name)})}
   return data}
-async function stravaStatus(fresh){if(svSt&&!fresh)return svSt;try{svSt=await svInvoke({action:'status'})}catch(e){svSt={connected:false,unavailable:true,code:e.code}}return svSt}
+async function stravaStatus(fresh){if(svSt&&!fresh)return svSt;try{svSt=await svInvoke({action:'status'})}catch(e){svSt={connected:false,unavailable:true,code:e.code,raw:e.raw,detail:e.message}}return svSt}
 function stravaMcp(){
   return{
     describeTool:async()=>({name:'list_activities',inputSchema:{type:'object',properties:{range_start:{type:'string'},range_end:{type:'string'},first:{type:'integer'}}}}),
@@ -218,7 +218,9 @@ async function panel(pn){
   $('#oe-nms').onclick=async()=>{const n=$('#oe-nm').value.trim();const{error}=await sb.from('profiles').update({name:n}).eq('id',OE.me);if(error)msg(errIt(error),true);else{P.name=n;msg('Nome salvato')}};
   $('#oe-out').onclick=async()=>{await sb.auth.signOut();try{for(const k of Object.keys(localStorage))if(/^oe-cache-/.test(k))localStorage.removeItem(k)}catch(e){}go('')};
   (async()=>{const box=$('#oe-sv'),st=await stravaStatus(true);
-    if(st.unavailable&&st.code==='oe_strava_off'||!st.client_id&&!st.connected){box.innerHTML='<b>Strava</b><span class="hint">Il collegamento a Strava non è ancora attivo su questa app.</span>';return}
+    if(st.unavailable||!st.client_id&&!st.connected){
+      const r=String(st.raw||''),why=r==='strava_not_configured'?'Mancano i segreti STRAVA_CLIENT_ID e STRAVA_CLIENT_SECRET nella funzione (Edge Functions → Secrets).':r==='HTTP 404'||/NOT_FOUND|not found/i.test(st.detail||'')?'La funzione "strava" non è stata trovata: controlla che esista con questo nome esatto.':r==='HTTP 401'||r==='unauthorized'?'La funzione rifiuta l\'accesso: disattiva "Verify JWT" nelle sue impostazioni.':r==='FunctionsFetchError'||r==='FunctionsRelayError'?'La funzione non risponde: controlla che sia stata pubblicata (Deploy).':'Errore della funzione: '+esc(r+' '+(st.detail||''));
+      box.innerHTML=`<b>Strava</b><span class="hint">Il collegamento a Strava non è ancora attivo su questa app.</span><span class="hint" style="color:var(--miss)">${why}</span><div class="row2"><button type="button" id="oe-svr">Riprova</button></div>`;box.querySelector('#oe-svr').onclick=()=>panel(pn);return}
     if(st.connected){box.innerHTML=`<b>Strava</b><span class="hint">Collegato${st.name?' come <b>'+esc(st.name)+'</b>':''}. Usa "Compila da Strava" quando registri un'uscita e "Collega Strava" nella sezione scarpe del profilo.</span><div class="row2"><button type="button" id="oe-svd">Scollega Strava</button></div>`;
       box.querySelector('#oe-svd').onclick=async()=>{if(!confirm('Scollegare Strava? I dati già registrati restano.'))return;try{await svInvoke({action:'disconnect'});go(OE.role==='coach'?'a=me':'')}catch(e){msg('Non riuscito, riprova.',true)}}}
     else{box.innerHTML=`<b>Strava</b><span class="hint">Collega il tuo account per compilare le uscite e aggiornare i km delle scarpe in automatico.</span><div class="row2"><button type="button" id="oe-svc" style="background:#fc4c02;border-color:#fc4c02;color:#fff">Collega Strava</button></div>`;box.querySelector('#oe-svc').onclick=stravaConnect}})();
