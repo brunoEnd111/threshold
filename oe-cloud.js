@@ -174,11 +174,28 @@ async function panel(pn){
      P.coach_id?`<p class="hint">Allenatore: <b>${esc(cn)}</b>. Piano e obiettivo li prepara lui; tu registri uscite, readiness e scarpe.</p><div class="row2"><button type="button" id="oe-lv">Scollega allenatore</button></div>`:
      `<label>Hai un codice dal tuo allenatore?<input id="oe-cd" maxlength="8" autocapitalize="characters" placeholder="es. K7Q2MX"></label><div class="row2"><button type="button" id="oe-jn">Collegati</button></div>
       <details><summary>Sei un allenatore?</summary><p class="hint">Diventando allenatore ottieni il pannello atleti e un codice invito da dare ai tuoi atleti. Il tuo allenamento personale resta disponibile.</p><button type="button" id="oe-bc">Diventa allenatore</button></details>`}
+   <details><summary>Backup dei tuoi dati</summary><div style="display:grid;gap:8px;margin-top:8px">
+     <p class="hint">Esporta tutti i tuoi dati (piano, uscite, readiness, profilo, scarpe, foto) in un file, oppure importali da un backup, anche dalla versione di One Endurance su Claude.</p>
+     <div class="row2"><button type="button" id="oe-ex">Esporta backup</button><input type="file" id="oe-imf" accept=".json,application/json" hidden><button type="button" id="oe-im">Importa backup</button></div></div></details>
    <p class="oe-msg" id="oe-pm" role="status"></p>
    <div class="row2"><button type="button" id="oe-out">Esci</button></div>`;
   const $=s=>pn.querySelector(s),msg=(t,e)=>{const x=$('#oe-pm');x.textContent=t;x.classList.toggle('err',!!e)};
   $('#oe-nms').onclick=async()=>{const n=$('#oe-nm').value.trim();const{error}=await sb.from('profiles').update({name:n}).eq('id',OE.me);if(error)msg(errIt(error),true);else{P.name=n;msg('Nome salvato')}};
   $('#oe-out').onclick=async()=>{await sb.auth.signOut();try{for(const k of Object.keys(localStorage))if(/^oe-cache-/.test(k))localStorage.removeItem(k)}catch(e){}go('')};
+  $('#oe-ex').onclick=async()=>{msg('Preparo il backup…');try{const docs={};for(let from=0;;from+=1000){const{data,error}=await sb.from('docs').select('id,data').eq('owner',OE.me).range(from,from+999);if(error)throw error;for(const r of data)docs[r.id]=r.data;if(data.length<1000)break}
+    const b=new Blob([JSON.stringify({app:'one-endurance',v:1,docs})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`one-endurance-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();msg(`Backup pronto: ${Object.keys(docs).length} elementi`)}catch(e){msg(errIt(e),true)}};
+  $('#oe-im').onclick=()=>$('#oe-imf').click();
+  $('#oe-imf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+    try{const j=JSON.parse(await f.text()),D=j?.docs;if(j?.app!=='one-endurance'||!D||typeof D!=='object')throw new Error('formato');
+      const okId=/^(\d{4}-\d\d-\d\d|[rg]-\d{4}-\d\d-\d\d|pdef|plan|goal|profile|photo|gphoto|shoes)$/,img=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+      let rows=Object.entries(D).filter(([id,v])=>okId.test(id)&&v&&typeof v==='object'&&(!/photo$/.test(id)||img.test(v.src||''))).map(([id,data])=>({owner:OE.me,id,data,updated_at:new Date().toISOString()}));
+      const skip=OE.locked?rows.filter(r=>['pdef','plan','goal'].includes(r.id)).length:0;if(OE.locked)rows=rows.filter(r=>!['pdef','plan','goal'].includes(r.id));
+      if(!rows.length)throw new Error('vuoto');
+      const n=rows.filter(r=>/^\d{4}-/.test(r.id)).length;
+      if(!confirm(`Importare ${rows.length} elementi (${n} uscite registrate)? Dove c'è già un dato con la stessa data o lo stesso nome, viene sostituito da quello del backup.${skip?' Piano e obiettivo non vengono importati: li gestisce il tuo allenatore.':''}`))return;
+      msg('Importo…');for(let i=0;i<rows.length;i+=50){const{error}=await sb.from('docs').upsert(rows.slice(i,i+50));if(error)throw error}
+      try{localStorage.removeItem('oe-cache-'+OE.me)}catch(_){}msg('Importazione completata: ricarico…');setTimeout(()=>go(OE.role==='coach'?'a=me':''),900)}
+    catch(x){msg(x?.message==='formato'?'Questo file non è un backup di One Endurance.':x?.message==='vuoto'?'Nel file non ci sono dati da importare.':errIt(x),true)}};
   if($('#oe-lv'))$('#oe-lv').onclick=async()=>{if(!confirm('Scollegarti dal tuo allenatore? Non vedrà più i tuoi dati e potrai modificare il piano da solo.'))return;const{error}=await sb.rpc('leave_coach');if(error)msg(errIt(error),true);else go('')};
   if($('#oe-jn'))$('#oe-jn').onclick=async()=>{const c=$('#oe-cd').value.trim();if(!c)return;const r=await join(c);if(r.ok)go('');else msg(r.msg,true)};
   if($('#oe-bc'))$('#oe-bc').onclick=async()=>{if(!confirm('Diventare allenatore? Potrai seguire i tuoi atleti dal pannello.'))return;const{error}=await sb.rpc('become_coach');if(error)msg(errIt(error),true);else go('')};
