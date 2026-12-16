@@ -13,15 +13,15 @@ App web installabile sul telefono, con accesso via email e dati sincronizzati su
    - **Project URL** (es. `https://abcdefghijklm.supabase.co`)
    - la chiave **anon / publishable** (NON la `service_role` / secret).
 4. Incollale in `config.js`.
-5. In **Authentication → URL Configuration** imposta **Site URL** con l'indirizzo dove pubblicherai l'app (passo 2), es. `https://brunoend111.github.io/PerformanceHub/`, e aggiungilo anche in **Redirect URLs**. Serve per i link di conferma e di reimpostazione password.
+5. In **Authentication → URL Configuration** imposta **Site URL** con l'indirizzo dove pubblicherai l'app (passo 2), es. `https://brunoend111.github.io/threshold/`, e aggiungilo anche in **Redirect URLs**. Serve per i link di conferma e di reimpostazione password.
 
 > Le email di conferma del piano gratuito hanno un limite orario basso. Per 50 atleti va bene se si iscrivono un po' alla volta; in alternativa in **Authentication → Providers → Email** puoi disattivare "Confirm email", oppure collegare un servizio SMTP.
 
 ## 2. Pubblica l'app (GitHub Pages, gratuito)
 
-1. Crea un account su github.com e un repository pubblico, es. `PerformanceHub`.
+1. Crea un account su github.com e un repository pubblico, es. `threshold`.
 2. Carica **tutti i file di questa cartella** (anche `.nojekyll`, `icons/`, `supabase.js`, `config.js`).
-3. Nel repository: **Settings → Pages → Branch: main / (root) → Save**. Dopo un minuto l'app è su `https://brunoend111.github.io/PerformanceHub/`.
+3. Nel repository: **Settings → Pages → Branch: main / (root) → Save**. Dopo un minuto l'app è su `https://brunoend111.github.io/threshold/`.
 
 In alternativa: Netlify (trascina la cartella su app.netlify.com/drop).
 
