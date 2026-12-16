@@ -1,4 +1,4 @@
-// Performance Hub · funzione "strava" (Supabase Edge Function)
+// Threshold · funzione "strava" (Supabase Edge Function)
 // Custodisce il Client Secret di Strava e i token degli utenti; l'app non li vede mai.
 // Segreti richiesti (Edge Functions → Secrets): STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET
 // Azioni (POST, corpo JSON): status · exchange {code, scope} · activities {after, before} · gear · disconnect

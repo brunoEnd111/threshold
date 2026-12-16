@@ -1,4 +1,4 @@
-# Performance Hub · versione web (allenatore + atleti)
+# Threshold · versione web (allenatore + atleti)
 
 App web installabile sul telefono, con accesso via email e dati sincronizzati su Supabase.
 

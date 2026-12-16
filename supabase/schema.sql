@@ -1,4 +1,4 @@
--- Performance Hub · schema Supabase
+-- Threshold · schema Supabase
 -- Incolla tutto nel SQL Editor del progetto Supabase e premi "Run".
 -- Si può rieseguire: non cancella i dati esistenti.
 
