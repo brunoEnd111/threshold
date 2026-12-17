@@ -111,25 +111,25 @@ drop policy if exists "docs: leggo i miei e quelli dei miei atleti" on public.do
 create policy "docs: leggo i miei e quelli dei miei atleti" on public.docs
   for select using (owner = auth.uid() or public.is_coach_of(owner));
 
--- chi ha un allenatore non può cambiare piano e obiettivo: li gestisce l'allenatore
+-- chi ha un allenatore non può cambiare sport, piano e obiettivo: li gestisce l'allenatore
 drop policy if exists "docs: scrivo i miei e quelli dei miei atleti" on public.docs;
 create policy "docs: scrivo i miei e quelli dei miei atleti" on public.docs
   for insert with check (
     public.is_coach_of(owner)
-    or (owner = auth.uid() and (id not in ('pdef','plan','goal') or not public.has_coach(auth.uid())))
+    or (owner = auth.uid() and (id not in ('pdef','plan','goal','sport') or not public.has_coach(auth.uid())))
   );
 drop policy if exists "docs: aggiorno i miei e quelli dei miei atleti" on public.docs;
 create policy "docs: aggiorno i miei e quelli dei miei atleti" on public.docs
   for update using (owner = auth.uid() or public.is_coach_of(owner))
   with check (
     public.is_coach_of(owner)
-    or (owner = auth.uid() and (id not in ('pdef','plan','goal') or not public.has_coach(auth.uid())))
+    or (owner = auth.uid() and (id not in ('pdef','plan','goal','sport') or not public.has_coach(auth.uid())))
   );
 drop policy if exists "docs: cancello i miei e quelli dei miei atleti" on public.docs;
 create policy "docs: cancello i miei e quelli dei miei atleti" on public.docs
   for delete using (
     public.is_coach_of(owner)
-    or (owner = auth.uid() and (id not in ('pdef','plan','goal') or not public.has_coach(auth.uid())))
+    or (owner = auth.uid() and (id not in ('pdef','plan','goal','sport') or not public.has_coach(auth.uid())))
   );
 
 grant select, insert, update, delete on public.docs to authenticated, service_role;
