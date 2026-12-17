@@ -58,6 +58,9 @@ css.textContent=`
 .oe-bar{height:8px;border-radius:99px;background:var(--card);overflow:hidden}.oe-bar i{display:block;height:100%;background:var(--cyp)}
 .oe-flags{display:flex;gap:6px;flex-wrap:wrap}.oe-flags span{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--card)}
 .oe-flags .r{background:#e5244a;color:#fff}.oe-flags .y{background:#ffd23f;color:#14110a}.oe-flags .g{background:#12b76a;color:#fff}
+.oe-grp{border:2px solid var(--cyp,#c9901c);border-radius:14px;padding:18px;display:grid;gap:14px;margin-bottom:16px}.oe-gh{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
+#oe-gb{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.oe-gf{border:1px solid var(--line,#ddd);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}.oe-gf h3{margin:0}
+.oe-ck{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:500;white-space:nowrap}.oe-ck input{width:18px;height:18px;min-height:0}
 .oe-sp{margin-top:6px}.oe-sp select{min-height:34px;padding:4px 8px;font-size:14px}.oe-sp select.need{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f}
 .oe-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.oe-acts select{flex:1;min-width:150px;width:auto}
 .oe-empty{border:2px dashed var(--line);border-radius:14px;padding:24px;text-align:center}
@@ -290,15 +293,21 @@ async function coachScreen(){
       <div class="oe-acts"><button type="button" id="oe-cl">Copia link di invito</button><input readonly value="${esc(link)}" style="flex:1;min-width:220px" aria-label="Link di invito"></div>
     </div>
     <div class="oe-sum" id="oe-sum"></div>
-    <div class="oe-tools"><label>Cerca<input id="oe-q" placeholder="Nome atleta"></label><label>Sport<select id="oe-sf"><option value="">Tutti</option></select></label><label>Ordina<select id="oe-o"><option value="warn">Prima chi ha segnalazioni</option><option value="name">Nome</option><option value="race">Gara più vicina</option><option value="last">Ultima uscita</option></select></label><button type="button" id="oe-rf">Aggiorna</button></div>
+    <div class="oe-tools"><label>Cerca<input id="oe-q" placeholder="Nome atleta"></label><label>Squadra<select id="oe-tf"><option value="">Tutte</option></select></label><label>Sport<select id="oe-sf"><option value="">Tutti</option></select></label><label>Ordina<select id="oe-o"><option value="warn">Prima chi ha segnalazioni</option><option value="name">Nome</option><option value="race">Gara più vicina</option><option value="last">Ultima uscita</option></select></label><button type="button" id="oe-rf">Aggiorna</button></div>
+    <section class="oe-grp" id="oe-grp" hidden>
+      <div class="oe-gh"><div><h2 style="margin:0">Programma di squadra</h2><div class="hint">Seleziona gli atleti di squadra (casella sulla loro scheda, o "Seleziona tutti quelli mostrati" dopo aver filtrato) e assegna a tutti insieme sedute, settimana tipo e partite.</div></div><button type="button" id="oe-lib">Libreria della squadra</button></div>
+      <div class="oe-acts"><b id="oe-sn">Nessun atleta selezionato</b><button type="button" id="oe-sa">Seleziona tutti quelli mostrati</button><button type="button" id="oe-s0">Deseleziona</button></div>
+      <div id="oe-gb"></div><p class="oe-msg" id="oe-gm" role="status" hidden></p>
+    </section>
     <div class="oe-list" id="oe-l"><p class="hint">Carico gli atleti…</p></div>
   </div>`;
   const $=s=>el.querySelector(s);
   $('#oe-me').onclick=()=>go('a=me');
   $('#oe-cl').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#oe-cl').textContent='Link copiato'}catch(e){el.querySelector('input[readonly]').select()}};
-  let A=[];
+  let A=[],CL=[],GS=new Set(),gOpen=false;
   async function load(){
     const{data:ath,error}=await sb.from('profiles').select('id,name,created_at').eq('coach_id',OE.me).order('name');
+    {const{data:mp}=await sb.from('docs').select('data').eq('owner',OE.me).eq('id','plan').maybeSingle();const l=mp?.data?.tm?.lib;CL=Array.isArray(l)&&l.length?l:(window.OE_TM?.TSEED()||[])}
     if(error){$('#oe-l').innerHTML=`<p class="oe-msg err">${esc(errIt(error))}</p>`;return}
     const ids=ath.map(a=>a.id),t=today(),from=shD(t,-27);let docs=[];
     if(ids.length){
@@ -330,19 +339,22 @@ async function coachScreen(){
       const days=goal?.date?dBetween(t,goal.date):null;
       return{...a,so,spn:so?(so.free&&D.sport?.name?D.sport.name:so.n):'',gyN,gyD,pStart,goal,days,plKm,plN,dnKm,dnN:done.length,lastD,last,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan:!!D.pdef,D}});
     draw()}
+  let SHOWN=[];
   function draw(){
     const q=$('#oe-q').value.trim().toLowerCase(),o=$('#oe-o').value;
+    const tf=$('#oe-tf'),tv=tf.value,teams=[...new Set(A.map(a=>(a.D.profile?.team||'').trim()).filter(Boolean))].sort();
+    tf.innerHTML=`<option value="">Tutte</option>`+teams.map(x=>`<option>${esc(x)}</option>`).join('');tf.value=teams.includes(tv)?tv:'';tf.parentElement.hidden=!teams.length;
     const SO=window.OE_SPORTS||{SPORTS:[],SPG:{}},sf=$('#oe-sf'),sv=sf.value;
     sf.innerHTML=`<option value="">Tutti</option>`+Object.entries(SO.SPG).map(([g,gn])=>`<optgroup label="${esc(gn)}">${SO.SPORTS.filter(x=>x.g===g&&A.some(a=>a.so?.id===x.id)).map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</optgroup>`).join('')+(A.some(a=>!a.so)?`<option value="-">Sport da assegnare</option>`:'');
     sf.value=[...sf.options].some(o=>o.value===sv)?sv:'';const fv=sf.value;
-    let L=A.filter(a=>(!q||(a.name||'').toLowerCase().includes(q))&&(!fv||(fv==='-'?!a.so:a.so?.id===fv)));
+    let L=A.filter(a=>(!q||(a.name||'').toLowerCase().includes(q))&&(!fv||(fv==='-'?!a.so:a.so?.id===fv))&&(!tf.value||(a.D.profile?.team||'').trim()===tf.value));SHOWN=L;
     const by={name:(a,b)=>(a.name||'').localeCompare(b.name||''),race:(a,b)=>(a.days??1e9)-(b.days??1e9),last:(a,b)=>(b.lastD||'').localeCompare(a.lastD||''),warn:(a,b)=>(b.f.filter(x=>x[0]==='r').length*10+b.f.length)-(a.f.filter(x=>x[0]==='r').length*10+a.f.length)||by.name(a,b)};
     L.sort(by[o]);
     $('#oe-sum').innerHTML=`<span><b>${A.length}</b> ${A.length===1?'atleta':'atleti'}</span><span><b>${A.filter(a=>a.f.some(x=>x[0]==='r')).length}</b> da controllare</span><span><b>${A.filter(a=>!a.hasPlan).length}</b> senza piano</span>${A.some(a=>!a.so)?`<span><b>${A.filter(a=>!a.so).length}</b> senza sport</span>`:''}`;
     if(!A.length){$('#oe-l').innerHTML=`<div class="oe-empty"><h3>Nessun atleta ancora</h3><p class="hint">Manda il link di invito: quando un atleta crea l'account, lo trovi qui e puoi preparargli il piano.</p></div>`;return}
     const opts=x=>A.filter(a=>a.hasPlan&&a.id!==x.id&&!!a.team===!!x.team).map(a=>`<option value="${a.id}">${esc(a.name||'Atleta')}</option>`).join('');
     $('#oe-l').innerHTML=L.map(a=>{if(a.team)return`<article class="oe-ath${a.f.some(x=>x[0]==='r')?' warn':''}" data-id="${a.id}">
-      <div class="top2"><div><h3>${esc(a.name||'Atleta senza nome')}</h3><div class="oe-sp">${spSel(a)}</div><div class="hint">${esc(a.D.profile?.team||'')}${a.D.profile?.pos?' · '+esc(a.D.profile.pos):''}</div></div></div>
+      <div class="top2"><div><h3>${esc(a.name||'Atleta senza nome')}</h3><div class="oe-sp">${spSel(a)}</div><div class="hint">${esc(a.D.profile?.team||'')}${a.D.profile?.pos?' · '+esc(a.D.profile.pos):''}</div></div><label class="oe-ck"><input type="checkbox" data-sel${GS.has(a.id)?' checked':''}> Seleziona</label></div>
       ${a.hasPlan?`<div><div class="hint">Questa settimana: forza e cardio <b>${a.dn}/${a.as}</b> · carico 7 gg <b>${nf(a.ac,0)} UA</b>${a.ratio!=null&&a.ac?` · acuto:cronico ${a.ratio.toFixed(2)}`:''}</div><div class="oe-bar" aria-hidden="true"><i style="width:${a.as?Math.round(a.dn/a.as*100):0}%"></i></div></div>`:''}
       <div class="hint">${a.last?`Ultima attività ${fdate(a.last[0],{weekday:'short',day:'numeric',month:'short'})}: ${esc(a.last[1])}${a.last[2]?' · RPE '+esc(a.last[2]):''}`:'Nessuna attività registrata'}</div>
       <div class="oe-flags">${a.f.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>
@@ -357,14 +369,60 @@ async function coachScreen(){
       <div class="oe-flags">${a.f.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>
       <div class="oe-acts"><button type="button" class="pri" data-open>${a.hasPlan?'Apri':'Crea il piano'}</button>
         ${opts(a)?`<select data-cp aria-label="Copia il piano da un altro atleta"><option value="">Copia il piano di…</option>${opts(a)}</select>`:''}
-        <button type="button" data-rm>Rimuovi</button></div></article>`}).join('')}
+        <button type="button" data-rm>Rimuovi</button></div></article>`}).join('');grp()}
+  function grp(){const TA=A.filter(a=>a.team);$('#oe-grp').hidden=!TA.length;if(!TA.length)return;
+    for(const id of [...GS])if(!TA.some(a=>a.id===id))GS.delete(id);
+    $('#oe-sn').textContent=GS.size?`${GS.size} ${GS.size===1?'atleta selezionato':'atleti selezionati'}: ${TA.filter(a=>GS.has(a.id)).map(a=>a.name||'Atleta').join(', ')}`:'Nessun atleta selezionato';
+    const sopt=()=>['gym','cardio'].map(k=>`<optgroup label="${k==='gym'?'Palestra':'Cardio'}">${CL.filter(w=>w.k===k).map(w=>`<option value="${esc(w.id)}">${esc(w.name)}${w.desc?' · '+esc(w.desc):''}</option>`).join('')}</optgroup>`).join('');
+    if($('#oe-gb').childElementCount){const sl=$('#oe-gb [data-gs]'),v=sl.value;sl.innerHTML=sopt();if(CL.some(w=>w.id===v))sl.value=v;return}
+    const WD=['lun','mar','mer','gio','ven','sab','dom'],T=today(),wd=n=>`<div class="wdays" role="group" aria-label="Giorni della settimana" data-${n}>${WD.map((d,i)=>`<label><input type="checkbox" value="${i}">${d}</label>`).join('')}</div>`;
+    $('#oe-gb').innerHTML=`<div class="oe-gf"><h3>Assegna una seduta</h3>
+      <label>Seduta<select data-gs>${sopt()}</select></label>
+      ${wd('gwd')}<div class="row"><label>Dal<input type="date" data-gfr value="${T}"></label><label>Al<input type="date" data-gto value="${shD(T,27)}"></label></div>
+      <label class="chk"><input type="checkbox" data-gnomd checked> Non nei giorni partita</label><label class="chk"><input type="checkbox" data-gnomd1> Non il giorno prima della partita (MD-1)</label>
+      <p class="hint">I giorni partita sono quelli di ciascun atleta. La seduta viene copiata nella libreria dell'atleta: se l'ha già, viene sostituita con questa versione.</p>
+      <div class="oe-acts"><button type="button" class="pri" data-g="as">Assegna</button><button type="button" data-g="rm">Togli nell'intervallo</button><button type="button" data-g="up">Aggiorna solo la scheda</button></div></div>
+    <div class="oe-gf"><h3>Settimana tipo</h3><p class="hint">Allenamenti di squadra e giorno della partita: sostituisce la settimana tipo degli atleti selezionati.</p>
+      <div><b>Allenamenti di squadra</b>${wd('gtr')}</div><label>Giorno della partita<select data-gmd><option value="">Nessuno fisso</option>${WD.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></label>
+      <div class="oe-acts"><button type="button" class="pri" data-g="wk">Applica</button></div></div>
+    <div class="oe-gf"><h3>Partita</h3><div class="row"><label>Data<input type="date" data-gpd value="${T}"></label><label>Avversario o nota<input data-gpt maxlength="40" placeholder="es. vs Rossi FC"></label></div>
+      <div class="oe-acts"><button type="button" class="pri" data-g="pm">Aggiungi la partita</button><button type="button" data-g="px">Togli la partita</button></div></div>`;}
+  const tmN=t=>({lib:Array.isArray(t?.lib)?t.lib:[],days:t?.days&&typeof t.days==='object'?t.days:{},wk:{tr:Array.isArray(t?.wk?.tr)?t.wk.tr:[],md:Number.isInteger(t?.wk?.md)?t.wk.md:null},ev:t?.ev&&typeof t.ev==='object'?t.ev:{}});
+  const wdi=d=>(pd(d).getDay()+6)%7;
+  const evK=(tm,d)=>{const e=tm.ev[d];if(e)return e.k==='none'?null:e.k;if(tm.wk.md===wdi(d))return'match';if(tm.wk.tr.includes(wdi(d)))return'tr';return null};
+  const gmsg=(t,err)=>{const m=$('#oe-gm');m.hidden=false;m.textContent=t;m.className='oe-msg'+(err?' err':'')};
+  async function bulk(fn,okMsg){const ids=[...GS];if(!ids.length){gmsg('Seleziona almeno un atleta.',true);return}
+    const{data,error}=await sb.from('docs').select('owner,data').in('owner',ids).eq('id','plan');if(error){gmsg(errIt(error),true);return}
+    const rows=[];let n=0;for(const id of ids){const pl=data.find(r=>r.owner===id)?.data||{ov:{},off:0},tm=tmN(JSON.parse(JSON.stringify(pl.tm||null)));const c=fn(tm,id);if(c===false)continue;n+=typeof c==='number'?c:0;rows.push({owner:id,id:'plan',data:{...pl,tm,at:Date.now()}})}
+    if(!rows.length){gmsg('Nessuna modifica da fare.',true);return}
+    const{error:e2}=await sb.from('docs').upsert(rows);if(e2){gmsg(errIt(e2),true);return}gmsg(okMsg(rows.length,n));load()}
+  $('#oe-lib').onclick=()=>go('a=lib');
+  $('#oe-sa').onclick=()=>{for(const a of SHOWN)if(a.team)GS.add(a.id);draw()};$('#oe-s0').onclick=()=>{GS.clear();draw()};
+  $('#oe-tf').onchange=draw;
+  $('#oe-gb').onclick=async e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=$('#oe-gb'),q=s2=>g.querySelector(s2),act=b.dataset.g,W=n=>[...g.querySelectorAll(`[data-${n}] input:checked`)].map(i=>+i.value);
+    b.disabled=true;try{
+    if(act==='as'||act==='rm'||act==='up'){const w=CL.find(x=>x.id===q('[data-gs]').value);if(!w){gmsg('Scegli una seduta.',true);return}
+      if(act==='up'){await bulk(tm=>{const i=tm.lib.findIndex(x=>x.id===w.id);if(i<0)return false;tm.lib[i]=JSON.parse(JSON.stringify(w))},n=>`"${w.name}" aggiornata per ${n} ${n===1?'atleta':'atleti'}.`);return}
+      const wd=W('gwd');let fr=q('[data-gfr]').value,to=q('[data-gto]').value;if(!fr||!to){gmsg('Scegli le date.',true);return}if(fr>to)[fr,to]=[to,fr];
+      if(act==='as'&&!wd.length){gmsg('Scegli almeno un giorno della settimana.',true);return}
+      const ds=[];for(let d=fr;d<=to&&ds.length<400;d=shD(d,1))if(!wd.length||wd.includes(wdi(d)))ds.push(d);
+      const nomd=q('[data-gnomd]').checked,nomd1=q('[data-gnomd1]').checked;
+      if(act==='as')await bulk(tm=>{const i=tm.lib.findIndex(x=>x.id===w.id),cp=JSON.parse(JSON.stringify(w));if(i<0)tm.lib.push(cp);else tm.lib[i]=cp;let n=0;
+        for(const d of ds){if(nomd&&evK(tm,d)==='match'||nomd1&&evK(tm,shD(d,1))==='match')continue;const a=tm.days[d]||[];if(!a.includes(w.id)){tm.days[d]=[...a,w.id];n++}}return n},(r,n)=>`"${w.name}" assegnata a ${r} ${r===1?'atleta':'atleti'} (${n} giorni in tutto).`);
+      else await bulk(tm=>{let n=0;for(const d of ds){const a=tm.days[d];if(a&&a.includes(w.id)){tm.days[d]=a.filter(x=>x!==w.id);if(!tm.days[d].length)delete tm.days[d];n++}}return n||false},(r,n)=>`"${w.name}" tolta: ${n} giorni su ${r} ${r===1?'atleta':'atleti'}.`);return}
+    if(act==='wk'){const tr=W('gtr'),mv=q('[data-gmd]').value;await bulk(tm=>{tm.wk={tr,md:mv===''?null:+mv}},r=>`Settimana tipo applicata a ${r} ${r===1?'atleta':'atleti'}.`);return}
+    if(act==='pm'||act==='px'){const d=q('[data-gpd]').value,t2=q('[data-gpt]').value.trim().slice(0,40);if(!d){gmsg('Scegli la data.',true);return}
+      if(act==='pm')await bulk(tm=>{tm.ev[d]={k:'match',...(t2?{t:t2}:{})}},r=>`Partita del ${fdate(d,{day:'numeric',month:'long'})} aggiunta a ${r} ${r===1?'atleta':'atleti'}.`);
+      else await bulk(tm=>{let ch=false;if(tm.ev[d]?.k==='match'){delete tm.ev[d];ch=true}if(tm.wk.md===wdi(d)){tm.ev[d]={k:'none'};ch=true}return ch?0:false},r=>`Partita del ${fdate(d,{day:'numeric',month:'long'})} tolta per ${r} ${r===1?'atleta':'atleti'}.`)}
+    }finally{b.disabled=false}};
   function spSel(a){const SO=window.OE_SPORTS||{SPORTS:[],SPG:{}};
     return`<select data-sp aria-label="Sport di ${esc(a.name||'atleta')}"${a.so?'':' class="need"'}>${a.so?'':'<option value="">Assegna lo sport…</option>'}${Object.entries(SO.SPG).map(([g,gn])=>`<optgroup label="${esc(gn)}">${SO.SPORTS.filter(x=>x.g===g).map(x=>`<option value="${x.id}"${a.so?.id===x.id?' selected':''}>${esc(x.id===a.so?.id?a.spn:x.n)}</option>`).join('')}</optgroup>`).join('')}</select>`}
   $('#oe-q').oninput=draw;$('#oe-o').onchange=draw;$('#oe-sf').onchange=draw;$('#oe-rf').onclick=()=>load();
   $('#oe-l').onclick=async e=>{const art=e.target.closest('[data-id]');if(!art)return;const a=A.find(x=>x.id===art.dataset.id);
     if(e.target.closest('[data-open]'))go('a='+a.id);
     if(e.target.closest('[data-rm]')){if(!confirm(`Rimuovere ${a.name||'questo atleta'}? Non vedrai più i suoi dati; lui mantiene tutto e potrà gestire il piano da solo.`))return;const{error}=await sb.rpc('remove_athlete',{a:a.id});if(error)alert(errIt(error));else load()}};
-  $('#oe-l').onchange=async e=>{const sp=e.target.closest('[data-sp]');
+  $('#oe-l').onchange=async e=>{const ck=e.target.closest('[data-sel]');if(ck){const id=ck.closest('[data-id]').dataset.id;if(ck.checked)GS.add(id);else GS.delete(id);grp();return}
+    const sp=e.target.closest('[data-sp]');
     if(sp){const art=sp.closest('[data-id]'),a=A.find(x=>x.id===art.dataset.id),o=(window.OE_SPORTS?.SPORTS||[]).find(x=>x.id===sp.value);if(!o)return;
       const data={id:o.id,at:Date.now()};if(o.free){const nm=prompt('Quale sport di squadra?',a.so?.id==='squadra'?a.spn:'');if(nm&&nm.trim())data.name=nm.trim().slice(0,40)}
       sp.disabled=true;const{error}=await sb.from('docs').upsert({owner:a.id,id:'sport',data});if(error){alert(errIt(error));draw()}else load();return}
@@ -393,7 +451,8 @@ async function start(session){
   await stravaReturn();
   const a=qs.get('a')||(qs.get('strava')&&P.role==='coach'?'me':null);
   if(P.role==='coach'&&!a){coachScreen();fab();await maybeReset();return}
-  if(P.role==='coach'&&a&&a!=='me'){
+  if(P.role==='coach'&&a==='lib'){OE.teamLib=true;document.title='Libreria della squadra · Threshold'}
+  if(P.role==='coach'&&a&&a!=='me'&&a!=='lib'){
     const{data}=await sb.from('profiles').select('id,name').eq('id',a).eq('coach_id',uid).maybeSingle();
     if(!data){alert('Atleta non trovato tra i tuoi.');go('');return}
     target=data.id;OE.viewing={id:data.id,name:data.name};document.title=(data.name||'Atleta')+' · Threshold';
