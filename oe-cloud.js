@@ -389,7 +389,12 @@ async function coachScreen(){
       <div><b>Allenamenti di squadra</b>${wd('gtr')}</div><label>Giorno della partita<select data-gmd><option value="">Nessuno fisso</option>${WD.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></label>
       <div class="oe-acts"><button type="button" class="pri" data-g="wk">Applica</button></div></div>
     <div class="oe-gf"><h3>Partita o gara</h3><label>Tipo<select data-gpk><option value="match">Partita (sport di squadra)</option><option value="race">Gara (running e triathlon)</option></select></label><div class="row"><label>Data<input type="date" data-gpd value="${T}"></label><label>Avversario, nome o distanza<input data-gpt maxlength="40" placeholder="es. vs Rossi FC, 70.3 Pescara"></label></div>
-      <div class="oe-acts"><button type="button" class="pri" data-g="pm">Aggiungi</button><button type="button" data-g="px">Togli</button></div></div>`;}
+      <div class="oe-acts"><button type="button" class="pri" data-g="pm">Aggiungi</button><button type="button" data-g="px">Togli</button></div></div>
+    <div class="oe-gf"><h3>Importa da Excel o CSV</h3><p class="hint">Un programma intero per tutti gli atleti selezionati: una riga per blocco o esercizio. Colonne: Data (o Settimana e Giorno), Tipo, Seduta, Descrizione, Durata, Distanza, Blocco o esercizio, Serie, Rip. distanza o durata, Intensità o carico, Recupero, Note.</p>
+      <div class="oe-acts"><button type="button" data-g="tpl">Scarica il modello</button></div>
+      <label>File (.xlsx o .csv)<input type="file" data-gif accept=".xlsx,.csv,text/csv"></label><label>Inizio della settimana 1 (solo con Settimana e Giorno)<input type="date" data-gis></label>
+      <label class="chk"><input type="checkbox" data-gir> Sostituisci le sedute già assegnate nelle date del file</label>
+      <div class="oe-acts"><button type="button" class="pri" data-g="imp">Importa per i selezionati</button></div></div>`;}
   const tmN=t=>({lib:Array.isArray(t?.lib)?t.lib:[],days:t?.days&&typeof t.days==='object'?t.days:{},wk:{tr:Array.isArray(t?.wk?.tr)?t.wk.tr:[],md:Number.isInteger(t?.wk?.md)?t.wk.md:null},ev:t?.ev&&typeof t.ev==='object'?t.ev:{}});
   const wdi=d=>(pd(d).getDay()+6)%7;
   const evK=(tm,d)=>{const e=tm.ev[d];if(e)return e.k==='none'?null:e.k==='race'?'match':e.k;if(tm.wk.md===wdi(d))return'match';if(tm.wk.tr.includes(wdi(d)))return'tr';return null};
@@ -413,6 +418,10 @@ async function coachScreen(){
       if(act==='as')await bulk(tm=>{const i=tm.lib.findIndex(x=>x.id===w.id),cp=JSON.parse(JSON.stringify(w));if(i<0)tm.lib.push(cp);else tm.lib[i]=cp;let n=0;
         for(const d of ds){if(nomd&&evK(tm,d)==='match'||nomd1&&evK(tm,shD(d,1))==='match')continue;const a=tm.days[d]||[];if(!a.includes(w.id)){tm.days[d]=[...a,w.id];n++}}return n},(r,n)=>`"${w.name}" assegnata a ${r} ${r===1?'atleta':'atleti'} (${n} giorni in tutto).`);
       else await bulk(tm=>{let n=0;for(const d of ds){const a=tm.days[d];if(a&&a.includes(w.id)){tm.days[d]=a.filter(x=>x!==w.id);if(!tm.days[d].length)delete tm.days[d];n++}}return n||false},(r,n)=>`"${w.name}" tolta: ${n} giorni su ${r} ${r===1?'atleta':'atleti'}.`);return}
+    if(act==='tpl'){window.OE_TM?.template();return}
+    if(act==='imp'){const fl=q('[data-gif]').files[0];if(!fl){gmsg('Scegli il file.',true);return}
+      const P=await window.OE_TM.read(fl,q('[data-gis]').value);if(P.err){gmsg(P.err,true);return}const rp=q('[data-gir]').checked;
+      await bulk(tm=>{const r=window.OE_TM.merge(tm,P,{replace:rp});return r.nd},(r,n)=>`Importato per ${r} ${r===1?'atleta':'atleti'}: ${P.ss.length} sedute dal file (${n} assegnazioni in tutto)${P.ev.length?`, ${P.ev.length} tra gare e partite`:''}.${P.warn.length?` ${P.warn.length} ${P.warn.length===1?"riga ignorata":"righe ignorate"}.`:''}`);q('[data-gif]').value='';return}
     if(act==='wk'){const tr=W('gtr'),mv=q('[data-gmd]').value;await bulk((tm,id)=>{if(A.find(a=>a.id===id)?.tri)return false;tm.wk={tr,md:mv===''?null:+mv}},r=>`Settimana tipo applicata a ${r} ${r===1?'atleta':'atleti'}.`);return}
     if(act==='pm'||act==='px'){const d=q('[data-gpd]').value,t2=q('[data-gpt]').value.trim().slice(0,40);if(!d){gmsg('Scegli la data.',true);return}
       const pk=q('[data-gpk]').value,pn=pk==='race'?'Gara':'Partita';
