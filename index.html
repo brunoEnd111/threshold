@@ -357,8 +357,8 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
       <div class="row">
         <label>Data<input id="ob-date" type="date" required></label>
         <label>Ora di partenza<input id="ob-start" type="time"></label>
-        <label>Km<input id="ob-km" type="number" min="1" max="500" step="0.1" inputmode="decimal" required></label>
-        <label>Dislivello D+ (m)<input id="ob-dp" type="number" min="0" max="30000" step="10" inputmode="numeric"></label>
+        <label>Km<input id="ob-km" type="number" min="1" max="500" step="0.01" inputmode="decimal" required></label>
+        <label>Dislivello D+ (m)<input id="ob-dp" type="number" min="0" max="30000" step="1" inputmode="numeric"></label>
         <label>Tempo obiettivo (h:mm)<input id="ob-time" placeholder="es. 12:00" inputmode="numeric"></label>
       </div>
     </div>
@@ -420,8 +420,8 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
         <div class="row">
           <label>Data<input id="g-date" type="date" required></label>
           <label>Ora di partenza<input id="g-start" type="time"></label>
-          <label>Km<input id="g-km" type="number" min="1" max="500" step="0.1" inputmode="decimal" required></label>
-          <label>Dislivello D+ (m)<input id="g-dp" type="number" min="0" max="30000" step="10" inputmode="numeric"></label>
+          <label>Km<input id="g-km" type="number" min="1" max="500" step="0.01" inputmode="decimal" required></label>
+          <label>Dislivello D+ (m)<input id="g-dp" type="number" min="0" max="30000" step="1" inputmode="numeric"></label>
           <label>Tempo obiettivo (h:mm)<input id="g-time" placeholder="12:00" inputmode="numeric"></label>
         </div>
         <label>Note<textarea id="g-notes" placeholder="Materiale obbligatorio, ristori, tempo limite…"></textarea></label>
@@ -456,7 +456,7 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
         <label>Sesso<select id="u-sex"><option value="">—</option><option value="F">Donna</option><option value="M">Uomo</option><option value="X">Preferisco non dirlo</option></select></label>
       </div>
       <div class="row">
-        <label>Peso (kg)<input id="u-kg" type="number" min="35" max="150" step="0.5" inputmode="decimal"></label>
+        <label>Peso (kg)<input id="u-kg" type="number" min="35" max="150" step="0.1" inputmode="decimal"></label>
         <label>Altezza (cm)<input id="u-cm" type="number" min="120" max="220" inputmode="numeric"></label>
         <label>FC massima (bpm)<input id="u-fcmax" type="number" min="120" max="230" inputmode="numeric"></label>
         <label>FC a riposo abituale<input id="u-fcrest" type="number" min="25" max="100" inputmode="numeric"></label>
@@ -492,7 +492,7 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
         <label>Nome e modello<input id="sh-name" required maxlength="60" placeholder="es. Speedgoat 6"></label>
         <label>Tipo<select id="sh-type"><option value="trail">Trail</option><option value="strada">Strada</option></select></label>
         <label>Km già percorsi<input id="sh-start" type="number" min="0" max="5000" inputmode="numeric" placeholder="0"></label>
-        <label>Durata prevista (km)<input id="sh-max" type="number" min="100" max="3000" step="50" inputmode="numeric" placeholder="700"></label>
+        <label>Durata prevista (km)<input id="sh-max" type="number" min="100" max="3000" step="1" inputmode="numeric" placeholder="700"></label>
       </div>
       <label id="sh-sl" hidden>Scarpa su Strava<select id="sh-sid"><option value="">Non collegata</option></select></label>
       <p class="hint" id="sh-sh" hidden>Se è collegata, i km arrivano da Strava: in "Km già percorsi" metti solo quelli fatti senza registrarli su Strava.</p>
@@ -543,8 +543,8 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
         <label><input type="radio" name="st" value="skip"><span>Saltato</span></label>
       </div>
       <div class="row">
-        <label>Km<input id="f-km" type="number" step="0.1" min="0" inputmode="decimal"></label>
-        <label>D+ (m)<input id="f-dp" type="number" step="10" min="0" inputmode="numeric"></label>
+        <label>Km<input id="f-km" type="number" step="0.01" min="0" inputmode="decimal"></label>
+        <label>D+ (m)<input id="f-dp" type="number" step="1" min="0" inputmode="numeric"></label>
         <label>Tempo (h:mm)<input id="f-tm" placeholder="1:25" inputmode="numeric"></label>
         <label>RPE<select id="f-rpe"><option value="">—</option></select></label>
         <label>FC media<input id="f-hr" type="number" min="60" max="220" inputmode="numeric"></label>
@@ -554,9 +554,9 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
       <fieldset id="nutri">
         <legend>Alimentazione e idratazione</legend>
         <div class="row">
-          <label>Carboidrati (g/h)<input id="f-cho" type="number" min="0" step="5" inputmode="numeric"></label>
-          <label>Liquidi (ml/h)<input id="f-liq" type="number" min="0" step="50" inputmode="numeric"></label>
-          <label>Sodio (mg/h)<input id="f-na" type="number" min="0" step="50" inputmode="numeric"></label>
+          <label>Carboidrati (g/h)<input id="f-cho" type="number" min="0" step="1" inputmode="numeric"></label>
+          <label>Liquidi (ml/h)<input id="f-liq" type="number" min="0" step="1" inputmode="numeric"></label>
+          <label>Sodio (mg/h)<input id="f-na" type="number" min="0" step="1" inputmode="numeric"></label>
         </div>
         <label>Cosa hai preso<input id="f-food" placeholder="Es. 3 gel, 1 barretta, 1 l di bevanda isotonica, 2 capsule di sali"></label>
         <div class="seg" role="radiogroup" aria-label="Tolleranza intestinale">
@@ -688,7 +688,7 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const today=()=>ymd(new Date());
-const nf=(n,d=1)=>Number(n||0).toLocaleString('it-IT',{maximumFractionDigits:d});
+const nf=(n,d=2)=>Number(n||0).toLocaleString('it-IT',{maximumFractionDigits:d});
 const fdate=(s,o={weekday:'long',day:'numeric',month:'long'})=>pd(s).toLocaleDateString('it-IT',o);
 const GDEF={name:'Tuscany Crossing 103K',date:'2027-04-17',start:'05:00',km:103,dp:3750,time:720,notes:'D+ da verificare: 3.750 m nel piano, 3.620 m su ultraracecalendar.com. Conferma sul sito ufficiale insieme a materiale obbligatorio, ristori e tempo limite.'};
 let goal={...GDEF};try{const g=JSON.parse(localStorage.getItem('tc103-goal')||'null');if(g&&g.name&&/^\d{4}-\d\d-\d\d$/.test(g.date))goal=g}catch(e){}
@@ -1067,7 +1067,7 @@ function renderPlan(){
   if(editPlan===sel){if($('#p-t'))return;
     $('#plan').innerHTML=`<div class="pedit"><div class="hint">${esc(fdate(x.d))} · modifica della seduta</div>
     <label>Allenamento<input id="p-t" value="${esc(x.t)}"></label>
-    <div class="row"><label>Km previsti<input id="p-km" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(x.km)}"></label><label>D+ previsto (m)<input id="p-dp" type="number" min="0" step="10" inputmode="numeric" value="${esc(x.dp)}"></label></div>
+    <div class="row"><label>Km previsti<input id="p-km" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(x.km)}"></label><label>D+ previsto (m)<input id="p-dp" type="number" min="0" step="1" inputmode="numeric" value="${esc(x.dp)}"></label></div>
     <label>Dettagli / intensità<textarea id="p-x" rows="5">${esc(x.x)}</textarea></label>
     ${m?`<div class="orig">Originale: ${esc(o.t)} · ${nf(o.km)} km · ${nf(o.dp,0)} m D+</div>`:''}
     <div class="acts"><button type="button" class="pri" id="p-save">Salva seduta</button><button type="button" id="p-cancel">Annulla</button>${m?'<button type="button" id="p-reset">Ripristina originale</button>':''}</div></div>`;return}
@@ -1201,7 +1201,7 @@ function durEst(x,S){
   const bp=zInfo(S.bz).mid,long=S.parts.filter(p=>!p.short);let km=eff,q=0;
   if(S.qMin&&long.length){const qp=long.reduce((a,p)=>a+zInfo(p.z).mid,0)/long.length;km=Math.max(0,eff-S.qMin*60/qp);q=S.qMin}
   const tr=/trail|sentier|collinar|salit|back-to-back/i.test((x.t||'')+' '+(x.x||''))?1.08:1;
-  return{min:(km*bp/60)*tr+q,how:`dai tuoi ritmi: ${nf(eff,1)} km-sforzo (km + D+/100) al passo di zona${tr>1?', +8% per il terreno':''}`}}
+  return{min:(km*bp/60)*tr+q,how:`dai tuoi ritmi: ${nf(eff,2)} km-sforzo (km + D+/100) al passo di zona${tr>1?', +8% per il terreno':''}`}}
 function sessHTML(x){
   if(!x||isRace(x)&&x.race==='main'||!x.km)return'';
   const S=sessPlan(x),eff=x.km+(x.dp||0)/100,zl=[{z:S.bz,txt:S.parts.length?'parte facile, riscaldamento e defaticamento':'tutta la seduta'},...S.parts];
@@ -1309,7 +1309,7 @@ function rowsFromTable(T,race){
     rows=B.map(r=>{const w=parseInt(r[iW]),g=DOW[nkey(r[iG]).slice(0,3)]??(parseInt(r[iG])-1);return w>0&&g>=0&&g<7?{d:shD(st,(w-1)*7+g),r}:null}).filter(Boolean)}
   else return{err:'Manca la colonna Data (oppure Settimana e Giorno).'};
   if(!rows.length)return{err:'Nessuna riga con una data valida.'};
-  return{rows:rows.map(({d,r})=>({d,t:String(r[iT]??'').trim().slice(0,80),km:iK>=0?Math.round(numC(r[iK])*10)/10:0,dp:iP>=0?Math.round(numC(r[iP])):0,x:iX>=0?String(r[iX]??'').trim().slice(0,600):'',ph:iF>=0?String(r[iF]??'').trim().slice(0,40):'',race:iR>=0&&/^(s|si|sì|x|1|yes|y|gara|prep)/i.test(String(r[iR]??'').trim())?'prep':0}))}}
+  return{rows:rows.map(({d,r})=>({d,t:String(r[iT]??'').trim().slice(0,80),km:iK>=0?Math.round(numC(r[iK])*100)/100:0,dp:iP>=0?Math.round(numC(r[iP])):0,x:iX>=0?String(r[iX]??'').trim().slice(0,600):'',ph:iF>=0?String(r[iF]??'').trim().slice(0,40):'',race:iR>=0&&/^(s|si|sì|x|1|yes|y|gara|prep)/i.test(String(r[iR]??'').trim())?'prep':0}))}}
 $('#ob-file').onchange=async e=>{
   const f=e.target.files[0];obRows=null;const msg=t=>$('#ob-fmsg').textContent=t;if(!f)return;
   const race=$('#ob-date').value;if(!race){msg('Inserisci prima la data della gara, poi scegli il file.');e.target.value='';return}
@@ -1779,7 +1779,7 @@ function tTable(w,G){const c=w.k!=='gym';
     return`<tr><td><b>${esc(e.n)}</b>${e.note?`<div class="hint">${esc(e.note)}</div>`:''}${done?`<div class="gdone">Fatto: ${esc(done)}</div>`:''}</td><td>${esc(e.s&&e.r?e.s+' × '+e.r:e.s||e.r||'—')}</td><td>${esc(e.l||'—')}</td><td>${esc(e.rec||'—')}</td></tr>`}).join('')}</tbody></table>`}
 const kPill=w=>`<span class="gpill k-${w.k}">${TKN[w.k]||''}${w.k==='cardio'&&w.mode?' · '+esc(w.mode):''}</span>`;
 const wInfo=w=>[w.desc,w.dist,w.min].filter(Boolean).map(esc).join(' · ');
-function stPill(s,k){return s?.st?`<span class="pill ${s.st==='ok'?'ok':'skip'}">${s.st==='ok'?'Fatta':'Saltata'}${s.dist?' · '+nf(s.dist,k==='swim'?0:1)+' '+dUnit(k):''}${s.min?' · '+esc(s.min)+'′':''}${s.rpe?' · RPE '+esc(s.rpe):''}</span>`:''}
+function stPill(s,k){return s?.st?`<span class="pill ${s.st==='ok'?'ok':'skip'}">${s.st==='ok'?'Fatta':'Saltata'}${s.dist?' · '+nf(s.dist,k==='swim'?0:2)+' '+dUnit(k):''}${s.min?' · '+esc(s.min)+'′':''}${s.rpe?' · RPE '+esc(s.rpe):''}</span>`:''}
 const rpeOpts=v=>`<option value="">—</option>${[...Array(10)].map((_,i)=>`<option${+v===i+1?' selected':''}>${i+1}</option>`).join('')}`;
 
 /* Home */
@@ -1841,7 +1841,7 @@ function tmDay(){
     <details class="glog"><summary>Registra ${w.k==='gym'?'carichi':'la seduta'} e sensazioni</summary><div class="glogf">
       ${window.__svOn&&!ro&&(isEnd(w.k)||w.k==='cardio')?`<div class="acts"><button type="button" class="sv sm" data-tsv>Compila da Strava</button></div><div class="svbox" data-tsvbox hidden><p class="hint" data-tsvmsg role="status"></p><div data-tsvlist></div></div>`:''}
       ${w.ex.map((e,i)=>`<label>${esc(e.n)}<input data-gl="${esc(w.id)}:${i}" value="${esc(G.ex?.[w.id+':'+i]||'')}" placeholder="${esc(w.k==='gym'?(e.l?'es. '+e.l:'es. 3×8 a 40 kg'):w.k==='swim'?'es. 1′32″/100 m':w.k==='bike'?'es. 245 W medi':w.k==='run'?'es. 4′05″/km':'es. completato')}" maxlength="60"></label>`).join('')}
-      <div class="row"><label>Durata (min)<input data-tmin type="number" min="0" max="900" inputmode="numeric" value="${esc(s?.min||'')}" placeholder="${pMin(w.min)||''}"></label>${w.k==='run'&&RUNM()&&shoes.some(x=>!x.ret)?`<label>Scarpe<select data-tshoe><option value="">—</option>${shoes.filter(x=>!x.ret||x.id===s?.shoe).map(x=>`<option value="${esc(x.id)}"${s?.shoe===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${isEnd(w.k)?`<label>Distanza (${dUnit(w.k)})<input data-tdist type="number" min="0" step="${w.k==='swim'?'25':'0.1'}" inputmode="decimal" value="${esc(s?.dist||'')}"></label>`:''}<label>RPE seduta<select data-trpe>${rpeOpts(s?.rpe)}</select></label></div>
+      <div class="row"><label>Durata (min)<input data-tmin type="number" min="0" max="900" inputmode="numeric" value="${esc(s?.min||'')}" placeholder="${pMin(w.min)||''}"></label>${w.k==='run'&&RUNM()&&shoes.some(x=>!x.ret)?`<label>Scarpe<select data-tshoe><option value="">—</option>${shoes.filter(x=>!x.ret||x.id===s?.shoe).map(x=>`<option value="${esc(x.id)}"${s?.shoe===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${isEnd(w.k)?`<label>Distanza (${dUnit(w.k)})<input data-tdist type="number" min="0" step="${w.k==='swim'?'1':'0.01'}" inputmode="decimal" value="${esc(s?.dist||'')}"></label>`:''}<label>RPE seduta<select data-trpe>${rpeOpts(s?.rpe)}</select></label></div>
       <label>Note<textarea data-tnote maxlength="400" placeholder="Sensazioni, dolori, esercizi modificati…">${esc(s?.note||'')}</textarea></label>
       <div class="acts"><button type="button" class="pri" data-tsave>Salva e segna come fatta</button></div></div></details>
     <div class="acts">${s?.st!=='ok'?'<button type="button" class="sm pri" data-tst="ok">Segna come fatta</button>':''}${s?.st!=='skip'?'<button type="button" class="sm" data-tst="skip">Saltata</button>':''}${s?'<button type="button" class="sm" data-tst="">Annulla</button>':''}</div></div>`}).join('');
@@ -2021,10 +2021,10 @@ function tmLoad(){
       <div class="tcv">${x.tot?nf(x.tot,0):''}</div><div class="tcs" style="height:${Math.round(x.tot/mx*H)}px">${[...SER].reverse().map(([k])=>x.S[k]?`<i class="k-${k}" style="flex:${x.S[k]}"></i>`:'').join('')}</div>
       <div class="hint">${esc(fdate(x.m,{day:'numeric',month:'short'}))}</div></div>`).join('')}</div>`;
   $('#tc-vol').hidden=!tri;
-  if(tri)$('#tc-vt').innerHTML=`<thead><tr><th>Settimana</th>${VK.map(k=>`<th>${TKN[k]}</th>`).join('')}<th>Palestra</th><th>Ore totali</th><th>Carico</th></tr></thead><tbody>${[...wk].reverse().map(x=>`<tr><td>${esc(fdate(x.m,{day:'numeric',month:'short'}))}</td>${VK.map(k=>`<td>${x.V[k].dist?nf(x.V[k].dist,k==='swim'?0:1)+' '+dUnit(k):'—'}${x.V[k].min?` <span class="hint">· ${fmtMin(x.V[k].min)}</span>`:''}</td>`).join('')}<td>${x.V.gym.min?fmtMin(x.V.gym.min):'—'}</td><td>${x.V.tot?fmtMin(x.V.tot):'—'}</td><td>${x.tot?nf(x.tot,0)+' UA':'—'}</td></tr>`).join('')}</tbody>`;
+  if(tri)$('#tc-vt').innerHTML=`<thead><tr><th>Settimana</th>${VK.map(k=>`<th>${TKN[k]}</th>`).join('')}<th>Palestra</th><th>Ore totali</th><th>Carico</th></tr></thead><tbody>${[...wk].reverse().map(x=>`<tr><td>${esc(fdate(x.m,{day:'numeric',month:'short'}))}</td>${VK.map(k=>`<td>${x.V[k].dist?nf(x.V[k].dist,k==='swim'?0:2)+' '+dUnit(k):'—'}${x.V[k].min?` <span class="hint">· ${fmtMin(x.V[k].min)}</span>`:''}</td>`).join('')}<td>${x.V.gym.min?fmtMin(x.V.gym.min):'—'}</td><td>${x.V.tot?fmtMin(x.V.tot):'—'}</td><td>${x.tot?nf(x.tot,0)+' UA':'—'}</td></tr>`).join('')}</tbody>`;
   const rows=[];for(let i=0;i<14;i++){const d=addD(t,-i),l=logs[d];
     if(l&&l.k&&l.st==='ok')rows.push([d,evTxt({k:l.k,t:TMD.ev[d]?.t}),l.min,l.rpe,'']);
-    for(const id of Object.keys(gym[d]?.s||{})){const s=gym[d].s[id],w=tById(id);if(s.st==='ok')rows.push([d,(w?TKN[w.k]+' · '+w.name:'Seduta'),s.min||pMin(w?.min),s.rpe,s.dist?nf(s.dist,w?.k==='swim'?0:1)+' '+dUnit(w?.k):''])}}
+    for(const id of Object.keys(gym[d]?.s||{})){const s=gym[d].s[id],w=tById(id);if(s.st==='ok')rows.push([d,(w?TKN[w.k]+' · '+w.name:'Seduta'),s.min||pMin(w?.min),s.rpe,s.dist?nf(s.dist,w?.k==='swim'?0:2)+' '+dUnit(w?.k):''])}}
   $('#tc-tab').innerHTML=`<thead><tr><th>Giorno</th><th>Attività</th>${tri?'<th>Distanza</th>':''}<th>Minuti</th><th>RPE</th><th>Carico</th></tr></thead><tbody>${rows.length?rows.map(([d,n,mn,rp,di])=>`<tr><td>${esc(fdate(d,{weekday:'short',day:'numeric',month:'short'}))}</td><td>${esc(n)}</td>${tri?`<td>${esc(di||'—')}</td>`:''}<td>${esc(mn||'—')}</td><td>${esc(rp||'—')}</td><td>${mn&&rp?nf(mn*rp,0)+' UA':'—'}</td></tr>`).join(''):`<tr><td colspan="${tri?6:5}" class="hint">Ancora nessuna seduta registrata con minuti e RPE.</td></tr>`}</tbody>`}
 
 /* Importazione sedute da Excel o CSV */
