@@ -255,6 +255,9 @@ function planMap(pdef,goal,plan){
   for(const r of rows){const d=shD(r.d,off);m[d]={t:r.main?goal.name:r.t,km:r.main?(+goal.km||r.km):r.km}}
   const ov=plan?.ov||{},sh=off-(+plan?.off||0);
   for(const k in ov){const d=shD(k,sh);if(m[d])m[d]={...m[d],...ov[k]}}
+  const sd=plan?.str?.days||{},lib=plan?.str?.lib,ids=new Set((Array.isArray(lib)&&lib.length?lib:[{id:'A'},{id:'B'}]).map(w=>w.id));
+  for(const d in m){const k=shD(d,-sh);const a=sd[k];
+    m[d].gym=Array.isArray(a)?a.some(i=>ids.has(i)):(ids.has(/palestra\s*b\b|forza\s*b\b/i.test(m[d].t||'')?'B':'A')&&/\bforza\b|palestra/i.test(m[d].t||''))}
   return m}
 const isSess=x=>x&&(+x.km>0||!/^(riposo|recupero|da definire)/i.test(x.t||''));
 async function coachScreen(){
@@ -283,12 +286,14 @@ async function coachScreen(){
       const q1=sb.from('docs').select('owner,id,data').in('owner',ids).in('id',['goal','pdef','plan','profile']);
       const q2=sb.from('docs').select('owner,id,data').in('owner',ids).gte('id',from).lt('id','3');
       const q3=sb.from('docs').select('owner,id,data').in('owner',ids).gte('id','r-'+from).lt('id','r-3');
-      const rs=await Promise.all([q1,q2,q3]);for(const r of rs)if(r.data)docs.push(...r.data)}
+      const q4=sb.from('docs').select('owner,id,data').in('owner',ids).gte('id','g-'+from).lt('id','g-3');
+      const rs=await Promise.all([q1,q2,q3,q4]);for(const r of rs)if(r.data)docs.push(...r.data)}
     const mon=(()=>{const x=pd(t);x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)})();
-    A=ath.map(a=>{const D={},L={},Rd={};for(const d of docs)if(d.owner===a.id){if(/^\d{4}-/.test(d.id))L[d.id]=d.data;else if(/^r-/.test(d.id))Rd[d.id.slice(2)]=d.data;else D[d.id]=d.data}
+    A=ath.map(a=>{const D={},L={},Rd={},Gy={};for(const d of docs)if(d.owner===a.id){if(/^\d{4}-/.test(d.id))L[d.id]=d.data;else if(/^r-/.test(d.id))Rd[d.id.slice(2)]=d.data;else if(/^g-\d/.test(d.id))Gy[d.id.slice(2)]=d.data;else D[d.id]=d.data}
       const goal=D.goal,pm=planMap(D.pdef,goal,D.plan),pStart=Object.keys(pm).sort()[0],wk=[...Array(7)].map((_,i)=>shD(mon,i));
       const pl=wk.map(d=>pm[d]).filter(Boolean),plKm=pl.reduce((s,x)=>s+(+x.km||0),0),plN=pl.filter(isSess).length;
       const done=wk.filter(d=>d<=t&&L[d]&&L[d].st!=='skip'),dnKm=done.reduce((s,d)=>s+(+L[d].km||0),0);
+      const gyN=wk.filter(d=>pm[d]?.gym).length,gyD=wk.filter(d=>pm[d]?.gym&&Gy[d]?.st==='ok').length;
       const missed=wk.filter(d=>d<t&&isSess(pm[d])&&(!L[d]||L[d].st==='skip')).length;
       const lastD=Object.keys(L).filter(d=>d<=t&&L[d].st!=='skip').sort().at(-1),last=lastD?L[lastD]:null;
       const rdD=Object.keys(Rd).sort().at(-1),rdl=rdD?Rd[rdD]:null;
@@ -301,7 +306,7 @@ async function coachScreen(){
       if(missed)f.push(['y',`${missed} ${missed===1?'seduta saltata':'sedute saltate'}`]);
       if(D.pdef&&pStart&&pStart<=shD(t,-7)&&(!lastD||lastD<shD(t,-6)))f.push(['y','Nessuna uscita da 7 giorni']);
       const days=goal?.date?dBetween(t,goal.date):null;
-      return{...a,pStart,goal,days,plKm,plN,dnKm,dnN:done.length,lastD,last,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan:!!D.pdef,D}});
+      return{...a,gyN,gyD,pStart,goal,days,plKm,plN,dnKm,dnN:done.length,lastD,last,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan:!!D.pdef,D}});
     draw()}
   function draw(){
     const q=$('#oe-q').value.trim().toLowerCase(),o=$('#oe-o').value;
@@ -314,7 +319,7 @@ async function coachScreen(){
     $('#oe-l').innerHTML=L.map(a=>{const pc=a.plKm?Math.min(100,Math.round(a.dnKm/a.plKm*100)):0;
       return`<article class="oe-ath${a.f.some(x=>x[0]==='r')?' warn':''}" data-id="${a.id}">
       <div class="top2"><div><h3>${esc(a.name||'Atleta senza nome')}</h3><div class="hint">${a.goal?.name?`${esc(a.goal.name)} · ${fdate(a.goal.date,{day:'numeric',month:'short',year:'numeric'})}${a.days!=null?` · ${a.days>=0?a.days+' giorni':'conclusa'}`:''}`:'Gara non impostata'}</div></div></div>
-      ${a.hasPlan&&a.pStart>today()?`<div class="hint">Il piano inizia ${fdate(a.pStart,{weekday:'long',day:'numeric',month:'long'})}</div>`:a.hasPlan?`<div><div class="hint">Questa settimana: <b>${nf(a.dnKm)}</b> di ${nf(a.plKm)} km · ${a.dnN}/${a.plN} sedute</div><div class="oe-bar" aria-hidden="true"><i style="width:${pc}%"></i></div></div>`:''}
+      ${a.hasPlan&&a.pStart>today()?`<div class="hint">Il piano inizia ${fdate(a.pStart,{weekday:'long',day:'numeric',month:'long'})}</div>`:a.hasPlan?`<div><div class="hint">Questa settimana: <b>${nf(a.dnKm)}</b> di ${nf(a.plKm)} km · ${a.dnN}/${a.plN} sedute${a.gyN?` · palestra ${a.gyD}/${a.gyN}`:''}</div><div class="oe-bar" aria-hidden="true"><i style="width:${pc}%"></i></div></div>`:''}
       <div class="hint">${a.lastD?`Ultima uscita ${fdate(a.lastD,{weekday:'short',day:'numeric',month:'short'})}: ${nf(a.last.km)} km${a.last.rpe?` · RPE ${a.last.rpe}`:''}${a.last.notes?` · “${esc(String(a.last.notes).slice(0,80))}”`:''}`:'Nessuna uscita registrata'}</div>
       <div class="oe-flags">${a.f.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>
       <div class="oe-acts"><button type="button" class="pri" data-open>${a.hasPlan?'Apri':'Crea il piano'}</button>
@@ -326,7 +331,7 @@ async function coachScreen(){
     if(e.target.closest('[data-rm]')){if(!confirm(`Rimuovere ${a.name||'questo atleta'}? Non vedrai più i suoi dati; lui mantiene tutto e potrà gestire il piano da solo.`))return;const{error}=await sb.rpc('remove_athlete',{a:a.id});if(error)alert(errIt(error));else load()}};
   $('#oe-l').onchange=async e=>{const s=e.target.closest('[data-cp]');if(!s||!s.value)return;const art=s.closest('[data-id]'),to=A.find(x=>x.id===art.dataset.id),src=A.find(x=>x.id===s.value);s.value='';
     if(!confirm(`Copiare il piano di ${src.name} su ${to.name}?${to.hasPlan?' Il piano attuale di '+to.name+' viene sostituito (le uscite registrate restano).':''}${to.goal?' Il piano si sposta sulla data della gara di '+to.name+'.':' Anche la gara di '+src.name+' viene impostata.'}`))return;
-    const rows=[{owner:to.id,id:'pdef',data:{...src.D.pdef,at:Date.now()}},{owner:to.id,id:'plan',data:{ov:src.D.plan?.ov||{},off:+src.D.plan?.off||0,at:Date.now()}}];
+    const rows=[{owner:to.id,id:'pdef',data:{...src.D.pdef,at:Date.now()}},{owner:to.id,id:'plan',data:{ov:src.D.plan?.ov||{},off:+src.D.plan?.off||0,...(src.D.plan?.str?{str:src.D.plan.str}:{}),at:Date.now()}}];
     if(!to.goal&&src.goal)rows.push({owner:to.id,id:'goal',data:{...src.goal,at:Date.now()}});
     const{error}=await sb.from('docs').upsert(rows);if(error)alert(errIt(error));else load()};
   load();
