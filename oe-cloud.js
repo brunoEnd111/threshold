@@ -37,13 +37,16 @@ css.textContent=`
 .oe-tabs{display:flex;gap:6px}.oe-tabs button[aria-pressed=true]{background:var(--cyp);border-color:var(--cyp);color:var(--on)}
 .oe-msg{min-height:1.4em}.oe-msg.err{color:var(--miss);font-weight:600}
 .oe-link{background:none;border:none;padding:0;min-height:0;text-decoration:underline;color:inherit;cursor:pointer;justify-self:start}
-.oe-fab{position:fixed;left:12px;bottom:12px;z-index:38;display:flex;gap:6px;align-items:center;background:#1b1c1f;color:#fff;border-radius:999px;padding:5px;box-shadow:0 4px 18px #0005}
+.oe-fab{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:38;display:flex;gap:6px;align-items:center;background:#1b1c1f;color:#fff;border-radius:999px;padding:5px;box-shadow:0 4px 18px #0005}
 .oe-fab>button{all:unset;box-sizing:border-box;cursor:pointer;color:#fff;height:38px;padding:0 14px;border-radius:999px;font:600 15px/38px system-ui,sans-serif;white-space:nowrap}
 .oe-fab>button:focus-visible{outline:2px solid var(--cyp);outline-offset:2px}.oe-fab>span{color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
 .oe-fab>button:hover{background:#ffffff1a}.oe-fab>.who,.oe-fab>.who:hover{background:var(--cyp);color:var(--on)}
-.oe-panel{position:fixed;left:12px;bottom:62px;z-index:39;width:min(360px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 40px #0006;max-height:calc(100vh - 90px);overflow:auto}
+.oe-panel{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(64px + env(safe-area-inset-bottom));z-index:39;width:min(360px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 40px #0006;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
 .oe-panel h3{margin:0}.oe-panel .row2{display:flex;gap:8px;flex-wrap:wrap}
 .oe-coach{position:fixed;inset:0;z-index:35;overflow:auto;background:var(--bg)}
+/* spazio sotto i contenuti: la barra in basso non copre mai l'ultimo pulsante */
+html.oe-fab-on body::after,html.oe-fab-on .oe-coach::after,html.oe-fab-on .onb::after{content:'';display:block;height:calc(76px + env(safe-area-inset-bottom))}
+html.oe-fab-on .toast{bottom:calc(72px + env(safe-area-inset-bottom))}html.oe-fab-on{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .oe-ch{background:#1b1c1f;color:#fff;padding:18px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .oe-ch h1{font-size:28px;margin:0}.oe-ch .hint{color:#c9c9c4}
 .oe-cw{max-width:1200px;margin:0 auto;padding:20px max(5vw,16px) 90px;display:grid;gap:18px}
@@ -231,6 +234,7 @@ async function remindBox(box){
 
 /* ---------- pulsante account e pannello ---------- */
 function fab(){
+  document.documentElement.classList.add('oe-fab-on');
   const f=document.createElement('div');f.className='oe-fab';
   const P=OE.profile,nm=(P.name||OE.email||'Account').split(' ')[0];
   f.innerHTML=(OE.role==='coach'&&qs.get('a')?`<button type="button" id="oe-back">← Atleti</button>`:'')+(OE.viewing?`<span style="padding:0 8px;font-size:14px">Stai seguendo <b>${esc(OE.viewing.name||'atleta')}</b></span>`:'')+`<button type="button" class="who" id="oe-acc" aria-expanded="false">${esc(nm)}</button>`;
