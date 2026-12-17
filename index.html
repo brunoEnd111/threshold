@@ -102,6 +102,31 @@ label{font-size:14px;font-weight:500;color:var(--mut);display:grid;gap:4px}
 .wdays label:has(input:checked){background:#a855f7;border-color:#a855f7;color:#fff}.wdays input{width:16px;height:16px;min-height:0;accent-color:#fff}
 .gymcard ol{margin:0;padding-inline-start:20px;display:grid;gap:4px}.gymcard ol li span{color:var(--mut);margin-left:6px;font-variant-numeric:tabular-nums}
 .gpill{background:#a855f7;color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+html[data-sg=squadra] .rno{display:none!important}html:not([data-sg=squadra]) .tmo{display:none!important}
+.gpill.k-cardio{background:#257de0}.gpill.k-tr{background:var(--cyp);color:var(--on)}.gpill.k-match{background:var(--g9);color:var(--wheat)}.gpill.k-off{background:var(--line);color:var(--ink)}
+.tmh{display:grid;gap:4px;margin-bottom:18px}.tmh h1{margin:0}
+.tm-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:22px}.tm-side{display:grid;gap:12px}
+@media(max-width:800px){.tm-grid{grid-template-columns:1fr}}
+.tm-today{border:1px solid var(--line);box-shadow:none;align-content:start}.th-s{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tev-l{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill.md{background:var(--g9);color:var(--wheat)}
+.tm-h{margin:0 0 10px}
+.tdays .day{min-height:126px;cursor:pointer}.tdays .day small{font-weight:600}
+.day .gtag{font-size:11.5px;font-weight:700;line-height:1.2;border-left:3px solid #a855f7;padding-left:5px;margin-top:3px;color:var(--ink)}
+.day .gtag.k-cardio{border-color:#257de0}.day .gtag.ok{color:var(--mut)}.day .gtag.ok::before{content:'✓ ';color:var(--ok)}.day .gtag.sk{opacity:.55;border-style:dashed}
+.tm-dayw{display:grid;gap:16px;margin-top:16px}
+.tday{border-color:var(--line);background:none}.tday .gw{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.tday .gwh{display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap}.tdh h3{margin:0}
+.tlog{align-items:end}.tlog .wide{grid-column:span 2}.tlog .acts{grid-column:1/-1}@media(max-width:560px){.tlog .wide{grid-column:1/-1}}
+.tsched{margin-top:18px}.tsched summary{cursor:pointer}.tsched[open] summary{margin-bottom:10px}.tsched>div{display:grid;gap:12px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;color:var(--ink)}.chk input{width:18px;height:18px;min-height:0}
+.tfilt{margin:4px 0 14px;max-width:420px}
+.tm-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:22px}
+.flag{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:12px;font-weight:700;margin-right:4px}.flag.g{background:#12b76a;color:#fff}.flag.y{background:#ffd23f;color:#14110a}.flag.r{background:#e5244a;color:#fff}
+.tchart{margin-bottom:22px}.tcl{display:flex;gap:16px;font-size:14px;color:var(--mut);margin-bottom:10px}.tcl i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.k-team{background:var(--cyp)}.k-sc{background:#a855f7}
+.tcb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:end;min-height:210px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.tcc{display:grid;gap:4px;justify-items:center;align-content:end;text-align:center;font-size:12px}.tcv{font-size:12px;font-variant-numeric:tabular-nums}
+.tcs{width:min(100%,44px);display:flex;flex-direction:column;gap:2px}.tcs i{display:block;min-height:2px}.tcs i:first-child{border-radius:4px 4px 0 0}
 .gnote{border-left:3px solid #a855f7;padding-left:8px;font-size:14px}
 .day .gt{font-size:12px;font-weight:700;color:#a855f7}.day .gt.ok{color:var(--mut)}
 .ttip.gym{border-left:3px solid #a855f7;padding-left:8px}.ttip.gym b{color:#a855f7}
@@ -345,8 +370,8 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
     <p class="hint">I tuoi dati restano nel tuo archivio privato: nessun altro utente li vede.</p>
   </form>
 </section>
-<nav class="top" aria-label="Sezioni"><div class="wrap"><b>Threshold</b><div class="tabs" id="tabs"><a href="#home">Home</a><a href="#allenamento">Allenamento</a><a href="#palestra">Palestra</a><a href="#andamento">Riepilogo</a><a href="#alimentazione">Nutrizione</a><a href="#guida">Guida</a><a href="#obiettivo">Obiettivo</a><a href="#profilo">Profilo</a></div></div></nav>
-<header class="band hero" data-v="home">
+<nav class="top" aria-label="Sezioni"><div class="wrap"><b>Threshold</b><div class="tabs" id="tabs"><a href="#home">Home</a><a href="#allenamento">Allenamento</a><a href="#palestra" class="rno">Palestra</a><a href="#palestra" class="tmo">Sedute</a><a href="#andamento" class="rno">Riepilogo</a><a href="#andamento" class="tmo">Carico</a><a href="#alimentazione" class="rno">Nutrizione</a><a href="#guida" class="rno">Guida</a><a href="#obiettivo" class="rno">Obiettivo</a><a href="#profilo">Profilo</a></div></div></nav>
+<header class="band hero rno" data-v="home">
   <div class="wrap">
     <div>
       <div class="who"><a class="av" id="av" href="#profilo" aria-label="Apri il profilo"></a><strong id="hiname" hidden></strong></div>
@@ -375,8 +400,8 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
 </header>
 
 <main>
-<section class="band" id="riepilogo" data-v="home"><div class="wrap"><div class="side" id="hside"></div></div></section>
-<section class="band" id="obiettivo" data-v="obiettivo"><div class="wrap prof">
+<section class="band rno" id="riepilogo" data-v="home"><div class="wrap"><div class="side" id="hside"></div></div></section>
+<section class="band rno" id="obiettivo" data-v="obiettivo"><div class="wrap prof">
   <div class="gcard">
     <div class="ghead" id="ghead"><div class="gscene" id="gscene" aria-hidden="true"></div><div class="gtxt"><div class="kick" id="gk"></div><h2 id="gt"></h2><div id="gs"></div></div></div>
     <dl class="gnums" id="gnums"></dl>
@@ -433,7 +458,8 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
         <label>HRV media (RMSSD, ms)<input id="u-hrv" type="number" min="5" max="250" inputmode="numeric" placeholder="Se la conosci"></label>
       </div>
       <p class="hint" style="margin-top:-6px">Se non conosci la tua HRV media lascia vuoto: la calcolo dalle readiness che compili. Dopo 7 giorni di dati vale la media calcolata; prima uso quella inserita. Usa sempre lo stesso dispositivo.</p>
-      <div class="row">
+      <div class="row tmo"><label>Squadra<input id="u-team" maxlength="60" placeholder="es. ASD Rossi, Under 19"></label><label>Ruolo<input id="u-pos" maxlength="40" placeholder="es. difensore centrale, playmaker"></label></div>
+      <div class="rno" style="display:contents"><div class="row">
         <label>Km a settimana attuali<input id="u-vol" type="number" min="0" max="300" inputmode="numeric" placeholder="es. 60"></label>
         <label>Lungo più lungo<input id="u-long" placeholder="es. 30 km, 1.000 m D+"></label>
         <label>Trail 50 km<input id="u-pb50" placeholder="es. 5h30"></label>
@@ -445,13 +471,13 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
         <label>Mezza maratona<input id="u-pb21" placeholder="h:mm:ss, es. 1:32:00" inputmode="numeric"></label>
         <label>Maratona<input id="u-pb42" placeholder="h:mm:ss, es. 3:15:00" inputmode="numeric"></label>
       </div>
-      <p class="hint" style="margin-top:-6px">Usa tempi recenti, degli ultimi 6–12 mesi: servono a stimare la soglia anaerobica e le zone di allenamento.</p>
+      <p class="hint" style="margin-top:-6px">Usa tempi recenti, degli ultimi 6–12 mesi: servono a stimare la soglia anaerobica e le zone di allenamento.</p></div>
       <label>Dispositivo per HRV e FC<input id="u-dev" placeholder="Usa sempre lo stesso strumento"></label>
       <label>Note di salute (infortuni, allergie, intolleranze)<textarea id="u-notes"></textarea></label>
       <div class="acts"><button class="pri">Salva profilo</button><button type="button" id="ucancel">Annulla</button></div>
     </form>
   </div>
-  <div class="pcard sh" id="shoes">
+  <div class="pcard sh rno" id="shoes">
     <div class="wkbar" style="margin:0"><div><h2>Le tue scarpe</h2><div class="hint">Scegli la scarpa quando registri un'uscita: i km si sommano e vedi quanto è consumata.</div></div><div class="acts"><button type="button" id="sh-st" class="sv" hidden>Collega Strava</button><button type="button" id="sh-add">Aggiungi scarpa</button></div></div>
     <p class="hint" id="sh-msg" role="status" hidden></p>
     <form id="shf" hidden autocomplete="off">
@@ -467,7 +493,7 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
     </form>
     <div class="shl" id="shl"></div>
   </div>
-  <div class="pcard zc" id="zones">
+  <div class="pcard zc rno" id="zones">
     <div><h2>Zone di allenamento</h2><div class="hint">Calcolate dalla soglia anaerobica: passo dai tuoi tempi personali, frequenza cardiaca dalla FC alla soglia.</div></div>
     <div class="zk" id="zk"></div>
     <div class="scroll"><table class="zt"><thead><tr><th>Zona</th><th>FC (bpm)</th><th>Passo (/km)</th><th>A cosa serve</th></tr></thead><tbody id="zrows"></tbody></table></div>
@@ -475,7 +501,7 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
   </div>
 </div></section>
 
-<section class="band" id="settimana" data-v="allenamento"><div class="wrap">
+<section class="band rno" id="settimana" data-v="allenamento"><div class="wrap">
   <div class="wkbar">
     <div><h2 id="wtitle">Settimana</h2><div class="hint" id="wphase"></div></div>
     <div class="nav"><button id="prev" aria-label="Settimana precedente">← Prec.</button><button id="now">Oggi</button><button id="next" aria-label="Settimana successiva">Succ. →</button><button id="reord" aria-pressed="false">Riordina</button></div>
@@ -539,7 +565,31 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
   </div>
 </div></section>
 
-<section class="band chart" id="andamento" data-v="andamento"><div class="wrap">
+<section class="band tmo" id="tm-home" data-v="home"><div class="wrap">
+  <div class="tmh"><div class="kick" id="th-date"></div><h1 id="th-name">Il tuo allenamento</h1><div class="hint" id="th-sport"></div></div>
+  <div class="tm-grid"><article class="today tm-today" id="th-today" aria-live="polite"></article><div class="tm-side" id="th-side"></div></div>
+  <h2 class="tm-h">Questa settimana</h2><div class="days tdays" id="th-week"></div>
+</div></section>
+<section class="band tmo" id="tm-week" data-v="allenamento"><div class="wrap">
+  <div class="wkbar"><div><h2 id="tw-title">Settimana</h2><div class="hint" id="tw-sub"></div></div>
+    <div class="nav"><button type="button" id="tw-prev" aria-label="Settimana precedente">← Prec.</button><button type="button" id="tw-now">Oggi</button><button type="button" id="tw-next" aria-label="Settimana successiva">Succ. →</button></div></div>
+  <div class="days tdays" id="tw-days"></div>
+  <div class="wsum" id="tw-sum"></div>
+  <div class="tm-dayw"><section class="gymcard tday" id="tw-day" aria-label="Giornata"></section><div id="tw-ready"></div></div>
+  <details class="pcard tsched" id="tw-sched"><summary><b>Impegni di squadra</b> · settimana tipo</summary><div id="tw-schedb"></div></details>
+</div></section>
+<section class="band tmo" id="tm-lib" data-v="palestra"><div class="wrap">
+  <div class="wkbar"><div><h2>Sedute</h2><div class="hint" id="tl-lead"></div></div><div class="acts" id="tl-new"><button type="button" class="pri" data-tnew="gym">Nuova seduta di palestra</button><button type="button" class="pri" data-tnew="cardio">Nuova seduta cardio</button></div></div>
+  <div class="seg tfilt" role="radiogroup" aria-label="Filtra le sedute"><label><input type="radio" name="tf" value="" checked><span>Tutte</span></label><label><input type="radio" name="tf" value="gym"><span>Palestra</span></label><label><input type="radio" name="tf" value="cardio"><span>Cardio</span></label></div>
+  <div class="glib" id="tl-list"></div>
+</div></section>
+<section class="band tmo" id="tm-load" data-v="andamento"><div class="wrap">
+  <h2>Carico di allenamento</h2><p class="lead">Carico di ogni seduta = RPE × minuti, in unità arbitrarie (UA). Conta allenamenti di squadra, partite e sedute di forza e cardio registrate.</p>
+  <div class="tm-kpi" id="tc-kpi"></div>
+  <h3>Carico per settimana</h3><div class="tchart" id="tc-chart"></div>
+  <h3>Ultimi 14 giorni</h3><div class="scroll"><table class="gtab" id="tc-tab"></table></div>
+</div></section>
+<section class="band chart rno" id="andamento" data-v="andamento"><div class="wrap">
   <h2>Piano e fatto, settimana per settimana</h2>
   <p class="lead">Km pianificati (tratteggio) e km registrati (pieno). Tocca una colonna per aprire quella settimana.</p>
   <div class="kpis" id="kpis"></div>
@@ -552,18 +602,18 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
   <div class="zw" id="zweeks"></div>
 </div></section>
 
-<section class="band" id="alimentazione" data-v="alimentazione"><div class="wrap">
+<section class="band rno" id="alimentazione" data-v="alimentazione"><div class="wrap">
   <h2>Prove di alimentazione nei lunghi</h2>
   <p class="lead">Ogni uscita con dati di alimentazione registrati. Il segno arancione è l'obiettivo di carboidrati indicato dal piano per quella seduta. La guida: partire da 50–60 g/h e salire verso 70–90 g/h solo se tollerati.</p>
   <div id="ntab"></div>
 </div></section>
 
-<section class="band" id="palestra" data-v="palestra"><div class="wrap">
+<section class="band rno" id="palestra" data-v="palestra"><div class="wrap">
   <div class="wkbar"><div><h2>Palestra</h2><div class="hint" id="gl-lead">Le sedute di forza del piano: esercizi, serie, ripetizioni, carichi e recuperi. Assegnale ai giorni, separate dalla corsa.</div></div><button type="button" class="pri" id="gl-new">Nuova seduta</button></div>
   <div class="glib" id="glib"></div>
 </div></section>
 
-<section class="band guide" id="guida" data-v="guida"><div class="wrap">
+<section class="band guide rno" id="guida" data-v="guida"><div class="wrap">
   <h2>Guida del piano</h2>
   <p class="lead tpl">Dal foglio "Guida e obiettivo" e dal foglio "Integrazioni" del piano di esempio.</p><p class="lead ctm">Indicazioni generali per allenarti verso la tua gara: intensità, alimentazione, forza, sicurezza e readiness.</p>
   <div class="gg">
@@ -612,7 +662,7 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
 
 <script src="config.js?v=11145592"></script>
 <script src="supabase.js?v=8001c92b"></script>
-<script src="oe-cloud.js?v=5fcd9775"></script>
+<script src="oe-cloud.js?v=e7b8eeca"></script>
 <script>
 {
 const PLAN={"ph":["Costruzione aerobica","Scarico","Forza e resistenza","Specificità trail","Specificità e ritmo","Picco specifico","Specificità finale","Riduzione pre-Ultrabericus","Ultrabericus","Recupero post gara","Richiamo specifico","Taper","Settimana gara"],"d":[[1,0,"2026-11-09","Riposo",0,0,"Riposo completo; mobilità facoltativa."],[1,0,"2026-11-10","Salite brevi",12,250,"Riscaldamento + 10 × 2' in salita a RPE 7, recupero in discesa + defaticamento."],[1,0,"2026-11-11","Facile + forza",12,150,"Corsa facile RPE 2–3. Palestra A: squat, stacco rumeno, calf raise, core; carichi controllati."],[1,0,"2026-11-12","Soglia aerobica",15,200,"3 × 10' a RPE 6 su percorso corribile, recupero 3'; totale con riscaldamento/defaticamento."],[1,0,"2026-11-13","Rigenerante",8,100,"Facile RPE 2–3."],[1,0,"2026-11-14","Lungo trail",27,850,"Trail facile RPE 3–4; cura discese e alimentazione."],[1,0,"2026-11-15","Facile",8,100,"Facile su terreno morbido; niente progressione."],[2,0,"2026-11-16","Riposo",0,0,"Riposo completo."],[2,0,"2026-11-17","Salite medie",14,300,"6 × 4' in salita a RPE 7, recupero in discesa."],[2,0,"2026-11-18","Facile + forza",13,150,"Facile + palestra A, senza arrivare a cedimento."],[2,0,"2026-11-19","Medio collinare",16,250,"2 × 15' a RPE 5–6, recupero 5'."],[2,0,"2026-11-20","Rigenerante",8,100,"Facile RPE 2–3."],[2,0,"2026-11-21","Lungo trail",29,1000,"RPE 3–4; ultimi 20' a RPE 4–5 solo se brillante."],[2,0,"2026-11-22","Facile",8,100,"Facile, gambe sciolte."],[3,0,"2026-11-23","Riposo",0,0,"Riposo completo."],[3,0,"2026-11-24","Salite lunghe",15,350,"5 × 5' in salita a RPE 7, recupero in discesa."],[3,0,"2026-11-25","Facile + forza",14,150,"Facile + palestra B: step-up, split squat leggero, polpacci, core."],[3,0,"2026-11-26","Soglia",17,250,"3 × 12' a RPE 6–7 su terreno regolare, recupero 4'."],[3,0,"2026-11-27","Rigenerante",8,100,"Molto facile."],[3,0,"2026-11-28","Lungo trail",32,1200,"RPE 3–4; prova alimentazione 60–75 g carboidrati/h."],[3,0,"2026-11-29","Facile",8,100,"Facile; evitare discese aggressive."],[4,1,"2026-11-30","Riposo",0,0,"Riposo completo."],[4,1,"2026-12-01","Facile + allunghi",11,150,"Facile + 6 × 20'' brillanti, recupero completo."],[4,1,"2026-12-02","Facile + forza leggera",10,100,"Palestra leggera, dimezza le serie."],[4,1,"2026-12-03","Collinare facile",14,200,"RPE 3–4 continuo."],[4,1,"2026-12-04","Rigenerante",7,50,"Molto facile."],[4,1,"2026-12-05","Lungo ridotto",23,700,"Facile, senza finale veloce."],[4,1,"2026-12-06","Facile",7,50,"Facile o riposo se stanchezza."],[5,2,"2026-12-07","Riposo",0,0,"Riposo completo."],[5,2,"2026-12-08","Salite lunghe",15,400,"4 x 6' in salita a RPE 7; alterna corsa e power hiking."],[5,2,"2026-12-09","Facile + forza",14,200,"Facile + palestra A."],[5,2,"2026-12-10","Soglia collinare",17,300,"2 × 20' a RPE 6, percorso ondulato."],[5,2,"2026-12-11","Rigenerante",8,100,"Facile."],[5,2,"2026-12-12","Lungo trail",34,1400,"RPE 3–4; alimentazione 65–75 g/h."],[5,2,"2026-12-13","Facile",10,100,"Facile, niente lavori di qualità."],[6,2,"2026-12-14","Riposo",0,0,"Riposo completo."],[6,2,"2026-12-15","Salite",16,450,"4 x 7' in salita a RPE 7, discesa controllata."],[6,2,"2026-12-16","Facile + forza",15,200,"Facile + palestra B."],[6,2,"2026-12-17","Medio progressivo",18,300,"Progressivo: facile, poi 30' a RPE 5–6."],[6,2,"2026-12-18","Rigenerante",8,100,"Molto facile."],[6,2,"2026-12-19","Lungo trail",36,1500,"RPE 3–4; ultimi 30' a RPE 4 se recupero ottimo."],[6,2,"2026-12-20","Facile",10,150,"Facile collinare."],[7,2,"2026-12-21","Forza B + mobilità",0,0,"[Integrato] Palestra B 30–40': core, stabilità, glutei, spalle, polpacci. Nessuna corsa e nessun carico pesante sulle gambe: la forza pesante resta il mercoledì (Palestra A)."],[7,2,"2026-12-22","Salite lunghe",16,500,"4 × 8' in salita a RPE 7; cura la tecnica."],[7,2,"2026-12-23","Facile + forza",16,200,"Facile + palestra A, carichi moderati."],[7,2,"2026-12-24","Soglia",19,300,"3 × 15' a RPE 6–7, recupero 4'."],[7,2,"2026-12-25","Rigenerante",8,100,"Facile."],[7,2,"2026-12-26","Lungo trail",38,1600,"RPE 3–4; test materiale e 70–80 g carboidrati/h se tollerati."],[7,2,"2026-12-27","Back-to-back",10,150,"Facile, gambe affaticate: non forzare."],[8,1,"2026-12-28","Forza B + mobilità",0,0,"[Integrato] Palestra B 30–40': core, stabilità, glutei, spalle, polpacci – scarico: 2 serie, carichi leggeri. Nessuna corsa e nessun carico pesante sulle gambe: la forza pesante resta il mercoledì (Palestra A)."],[8,1,"2026-12-29","Facile + allunghi",12,150,"Facile + 6 allunghi da 20''."],[8,1,"2026-12-30","Facile + forza leggera",12,150,"Palestra leggera, poche serie."],[8,1,"2026-12-31","Collinare facile",16,250,"RPE 3–4."],[8,1,"2027-01-01","Rigenerante",7,50,"Facile."],[8,1,"2027-01-02","Lungo ridotto",25,900,"Facile, alimentazione regolare."],[8,1,"2027-01-03","Facile",8,100,"Facile o riposo aggiuntivo."],[9,3,"2027-01-04","Forza B + mobilità",0,0,"[Integrato] Palestra B 30–40': core, stabilità, glutei, spalle, polpacci. Nessuna corsa e nessun carico pesante sulle gambe: la forza pesante resta il mercoledì (Palestra A)."],[9,3,"2027-01-05","Salite + ritmo",16,500,"5 × 7' salita a RPE 7; ultimi 10' a ritmo regolare se brillante."],[9,3,"2027-01-06","Facile + forza",15,200,"Palestra A, ultima settimana con carichi moderati."],[9,3,"2027-01-07","Soglia",18,350,"2 × 20' a RPE 6–7 su terreno corribile."],[9,3,"2027-01-08","Rigenerante",8,100,"Facile."],[9,3,"2027-01-09","Lungo trail",36,1600,"RPE 3–4; pratica power hiking e discese efficienti."],[9,3,"2027-01-10","Back-to-back",14,300,"[Integrato] 14 km a gambe stanche, RPE 2–3; cammina le salite ripide come in gara. Se il lungo di sabato ha lasciato troppa fatica, ripiega sui 10 km originali. Originale: Facile collinare."],[10,3,"2027-01-11","Forza B + mobilità",0,0,"[Integrato] Palestra B 30–40': core, stabilità, glutei, spalle, polpacci. Nessuna corsa e nessun carico pesante sulle gambe: la forza pesante resta il mercoledì (Palestra A)."],[10,3,"2027-01-12","Salite lunghe",17,550,"6 × 6' in salita a RPE 7."],[10,3,"2027-01-13","Facile + forza",16,200,"Facile + palestra B."],[10,3,"2027-01-14","Medio collinare",19,350,"40' complessivi a RPE 5–6, frazionabili."],[10,3,"2027-01-15","Rigenerante",8,100,"Molto facile."],[10,3,"2027-01-16","Lungo trail",40,1800,"RPE 3–4; 75–85 g carboidrati/h solo se già tollerati. [Integrato] Prova il kit completo da gara (zaino, scarpe, calze, abbigliamento)."],[10,3,"2027-01-17","Back-to-back",16,300,"[Integrato] 16 km a gambe stanche, RPE 2–3; cammina le salite ripide come in gara. Se il lungo di sabato ha lasciato troppa fatica, ripiega sui 10 km originali. Originale: Facile, senza finale veloce."],[11,3,"2027-01-18","Forza B + mobilità",0,0,"[Integrato] Palestra B 30–40': core, stabilità, glutei, spalle, polpacci. Nessuna corsa e nessun carico pesante sulle gambe: la forza pesante resta il mercoledì (Palestra A)."],[11,3,"2027-01-19","Salite",17,600,"4 × 9' in salita a RPE 7; power hiking nei tratti ripidi."],[11,3,"2027-01-20","Facile + forza",16,200,"Palestra A, riduci leggermente i carichi."],[11,3,"2027-01-21","Soglia",20,350,"3 × 15' a RPE 6–7 su fondo corribile."],[11,3,"2027-01-22","Rigenerante",8,100,"Facile."],[11,3,"2027-01-23","Lungo trail",42,2000,"Lungo chiave; RPE 3–4, nessuna gara. Prova completa di alimentazione/materiale."],[11,3,"2027-01-24","Back-to-back",18,350,"[Integrato] 18 km a gambe stanche, RPE 2–3; cammina le salite ripide come in gara. Se il lungo di sabato ha lasciato troppa fatica, ripiega sui 10 km originali. Originale: Facile collinare, solo se recupero buono."],[12,1,"2027-01-25","Forza B + mobilità",0,0,"[Integrato] Palestra B 30–40': core, stabilità, glutei, spalle, polpacci – scarico: 2 serie, carichi leggeri. Nessuna corsa e nessun carico pesante sulle gambe: la forza pesante resta il mercoledì (Palestra A)."],[12,1,"2027-01-26","Salite brevi",13,250,"8 × 2' a RPE 6, senza forzare."],[12,1,"2027-01-27","Facile + forza leggera",12,150,"Palestra leggera, 2 serie per esercizio."],[12,1,"2027-01-28","Collinare facile",17,300,"RPE 3–4."],[12,1,"2027-01-29","Rigenerante",7,50,"Facile."],[12,1,"2027-01-30","Lungo ridotto",28,1100,"Facile, prova alimentazione."],[12,1,"2027-01-31","Facile",8,100,"Facile."],[13,4,"2027-02-01","Riposo",0,0,"Riposo completo."],[13,4,"2027-02-02","Salite lunghe",16,550,"5 × 8' salita a RPE 7."],[13,4,"2027-02-03","Facile + forza",15,200,"Palestra B, carichi moderati."],[13,4,"2027-02-04","Ritmo sostenuto",19,350,"3 × 15' a RPE 6–7; recupero 4'."],[13,4,"2027-02-05","Rigenerante",8,100,"Facile."],[13,4,"2027-02-06","Lungo trail",38,1900,"RPE 3–4; inserisci 3 × 20' a RPE 5 su tratti corribili, separati da facile."],[13,4,"2027-02-07","Back-to-back",16,300,"[Integrato] 16 km a gambe stanche, RPE 2–3; cammina le salite ripide come in gara. Se il lungo di sabato ha lasciato troppa fatica, ripiega sui 10 km originali. Originale: Facile collinare."],[14,4,"2027-02-08","Riposo",0,0,"Riposo completo."],[14,4,"2027-02-09","Salite + potenza aerobica",17,600,"10 × 3' salita a RPE 8, recupero completo in discesa."],[14,4,"2027-02-10","Facile + forza",15,200,"Ultima palestra strutturata: poche serie, niente cedimento."],[14,4,"2027-02-11","Soglia",20,400,"2 × 20' a RPE 6–7, recupero 5'."],[14,4,"2027-02-12","Rigenerante",8,100,"Facile."],[14,4,"2027-02-13","Lungo trail",42,2100,"RPE 3–4; prova attrezzatura, alimentazione e gestione dei ristori."],[14,4,"2027-02-14","Back-to-back",18,350,"[Integrato] 18 km a gambe stanche, RPE 2–3; cammina le salite ripide come in gara. Se il lungo di sabato ha lasciato troppa fatica, ripiega sui 10 km originali. Originale: Facile, senza forzare."],[15,5,"2027-02-15","Riposo",0,0,"Riposo completo."],[15,5,"2027-02-16","Salite lunghe",17,650,"5 × 8' salita a RPE 7; discesa controllata."],[15,5,"2027-02-17","Facile + forza",16,200,"Palestra mantenimento, 2–3 serie, carichi non massimali."],[15,5,"2027-02-18","Ritmo collinare",20,400,"45' totali a RPE 5–6 su terreno corribile."],[15,5,"2027-02-19","Rigenerante",8,100,"Facile."],[15,5,"2027-02-20","Lungo trail",44,2200,"Lungo massimo del piano; solo se pienamente recuperato. RPE 3–4. [Integrato] Prova generale: stessa colazione, stessa nutrizione e stesso kit previsti per la gara."],[15,5,"2027-02-21","Back-to-back",20,400,"[Integrato] 20 km a gambe stanche, RPE 2–3; cammina le salite ripide come in gara. Se il lungo di sabato ha lasciato troppa fatica, ripiega sui 10 km originali. Originale: Facile; annulla se il lungo ha lasciato fatica eccessiva."],[16,1,"2027-02-22","Riposo",0,0,"Riposo completo."],[16,1,"2027-02-23","Facile + allunghi",13,200,"Facile + 6 × 20''."],[16,1,"2027-02-24","Facile + forza leggera",12,150,"Poche serie, carichi leggeri."],[16,1,"2027-02-25","Collinare",17,300,"RPE 3–4."],[16,1,"2027-02-26","Rigenerante",7,50,"Facile."],[16,1,"2027-02-27","Lungo ridotto",28,1300,"RPE 3–4."],[16,1,"2027-02-28","Facile",8,100,"Facile."],[17,6,"2027-03-01","Riposo",0,0,"Riposo completo."],[17,6,"2027-03-02","Salite",16,600,"5 × 7' salita a RPE 7."],[17,6,"2027-03-03","Facile + forza",14,150,"Palestra leggera di mantenimento."],[17,6,"2027-03-04","Soglia controllata",18,350,"2 × 15' a RPE 6, senza affaticarti."],[17,6,"2027-03-05","Rigenerante",8,100,"Facile."],[17,6,"2027-03-06","Lungo trail",38,1900,"RPE 3–4, simulazione alimentazione e materiale."],[17,6,"2027-03-07","Back-to-back",14,250,"[Integrato] 14 km a gambe stanche, RPE 2–3; cammina le salite ripide come in gara. Se il lungo di sabato ha lasciato troppa fatica, ripiega sui 10 km originali. Originale: Facile."],[18,7,"2027-03-08","Riposo",0,0,"Riposo completo."],[18,7,"2027-03-09","Salite brevi",13,300,"4 × 5' salita a RPE 6–7."],[18,7,"2027-03-10","Facile",12,150,"Facile; niente palestra pesante."],[18,7,"2027-03-11","Medio controllato",15,250,"2 × 12' a RPE 5–6."],[18,7,"2027-03-12","Rigenerante",7,50,"Facile."],[18,7,"2027-03-13","Lungo ridotto",28,1200,"Facile, chiudi con sensazione di freschezza."],[18,7,"2027-03-14","Facile",8,100,"Facile."],[19,8,"2027-03-15","Facile",8,80,"Facile RPE 2–3."],[19,8,"2027-03-16","Richiamo",10,150,"4 × 3' salita a RPE 6, recupero ampio."],[19,8,"2027-03-17","Facile",6,50,"Facile."],[19,8,"2027-03-18","Attivazione",5,50,"Facile + 4 allunghi brevi."],[19,8,"2027-03-19","Riposo",0,0,"Riposo e preparazione materiale."],[19,8,"2027-03-20","ULTRABERICUS 60 KM",60,0,"Allenamento specifico controllato, non gara a tutta. RPE 3–4, alimentazione e attrezzatura gara. D+ da verificare sul percorso ufficiale."],[19,8,"2027-03-21","Recupero",0,0,"Riposo completo; camminata leggera facoltativa."],[20,9,"2027-03-22","Riposo",0,0,"Riposo."],[20,9,"2027-03-23","Riposo/cammino",0,0,"Camminata leggera solo se piacevole e senza dolore."],[20,9,"2027-03-24","Facoltativo",5,50,"Solo se cammino e scale sono normali e non c'è dolore; altrimenti riposo."],[20,9,"2027-03-25","Facoltativo",6,60,"Facile solo se recupero evidente."],[20,9,"2027-03-26","Riposo",0,0,"Riposo."],[20,9,"2027-03-27","Facile",8,100,"Solo se completamente recuperato; altrimenti camminata o riposo."],[20,9,"2027-03-28","Facile",6,80,"Solo se recuperato; niente back-to-back obbligatorio."],[21,10,"2027-03-29","Riposo",0,0,"Riposo."],[21,10,"2027-03-30","Salite leggere",10,250,"6 × 2' salita a RPE 6, solo con recupero completo."],[21,10,"2027-03-31","Facile",8,100,"Facile + mobilità."],[21,10,"2027-04-01","Collinare",12,250,"RPE 3–4; inserisci 10' a RPE 5 se brillante."],[21,10,"2027-04-02","Rigenerante",6,50,"Facile."],[21,10,"2027-04-03","Lungo breve",18,800,"Trail facile, nessun finale veloce."],[21,10,"2027-04-04","Facile",6,50,"Facile o riposo se persiste fatica."],[22,11,"2027-04-05","Riposo",0,0,"Riposo."],[22,11,"2027-04-06","Richiamo ritmo",9,150,"3 × 5' a RPE 6, recupero 3'."],[22,11,"2027-04-07","Facile",8,100,"Facile + mobilità."],[22,11,"2027-04-08","Facile collinare",10,150,"RPE 3–4."],[22,11,"2027-04-09","Rigenerante",5,50,"Molto facile."],[22,11,"2027-04-10","Trail breve",14,500,"Facile, attrezzatura e alimentazione senza stress."],[22,11,"2027-04-11","Facile",5,50,"Facile."],[23,12,"2027-04-12","Riposo",0,0,"Riposo."],[23,12,"2027-04-13","Attivazione",7,100,"Facile + 4 allunghi da 15–20''."],[23,12,"2027-04-14","Facile",5,50,"Molto facile."],[23,12,"2027-04-15","Attivazione",4,30,"20–30' facili, qualche breve allungo facoltativo."],[23,12,"2027-04-16","Riposo",0,0,"Riposo, viaggio e preparazione materiale. [Integrato] Pettorale, zaino, cibo e frontale pronti; carboidrati alti nei due giorni prima, poche fibre, niente cibi nuovi."],[23,12,"2027-04-17","TUSCANY CROSSING 103K",103,3750,"Obiettivo aspirazionale 12h; partire controllato, gestire alimentazione e soste. Il D+ è quello dichiarato dall'organizzazione. [Integrato] Partenza alle 05:00: frontale con batteria di scorta, antivento e strato caldo (storico 7–16 °C); formato semi-autonomo con tratti isolati, parti con scorta adeguata di cibo e acqua. D+ ufficiale riportato da ultraracecalendar.com: 3.620 m (la cella G riporta 3.750 m): verifica sul sito ufficiale."],[23,12,"2027-04-18","—",0,0,"Recupero post gara."]]};
@@ -673,6 +723,8 @@ let logs={},col=null,mode='wait',sel=null,wk=1,ro=false;
 let gphoto=null;try{const v=localStorage.getItem('tc103-gphoto');if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v||''))gphoto=v}catch(e){}
 let kg=null,rd={},keep={},prof={},photo=null,shoes=[],gym={};try{gym=JSON.parse(localStorage.getItem('tc103-gym-v1')||'{}')||{}}catch(e){}try{const v=JSON.parse(localStorage.getItem('tc103-shoes')||'[]');if(Array.isArray(v))shoes=v}catch(e){}const okPhoto=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v);try{const v=localStorage.getItem('tc103-photo');if(okPhoto(v))photo=v}catch(e){}try{prof=JSON.parse(localStorage.getItem('tc103-profile')||'{}')||{}}catch(e){}try{kg=+localStorage.getItem('tc103-kg')||null}catch(e){}
 let STR={lib:[],days:{}};
+const tmNorm=t=>({lib:Array.isArray(t?.lib)?t.lib:[],days:t?.days&&typeof t.days==='object'?t.days:{},wk:{tr:Array.isArray(t?.wk?.tr)?t.wk.tr:[],md:Number.isInteger(t?.wk?.md)?t.wk.md:null},ev:t?.ev&&typeof t.ev==='object'?t.ev:{}});
+let TMD=tmNorm(null);try{TMD=tmNorm(JSON.parse(localStorage.getItem('tc103-tm')||'null'))}catch(e){}
 /* Sport dell'atleta: lo assegna l'allenatore (o l'atleta da solo, se non ne ha uno) */
 const SPORTS=[
   {id:'run',n:'Running',g:'corsa',d:'Strada e pista: dai 5 km alla maratona'},
@@ -687,7 +739,7 @@ let sport=null;try{sport=JSON.parse(localStorage.getItem('tc103-sport')||'null')
 const spOk=x=>x&&SPORTS.some(o=>o.id===x.id)?x:null;
 const spDef=()=>SPORTS.find(o=>o.id===(spOk(sport)?.id||'trail'));
 const spName=x=>{const o=SPORTS.find(o=>o.id===x?.id);return o?(o.free&&x.name?x.name:o.n):''};
-function applySport(){const o=spDef();document.documentElement.dataset.sport=o.id;document.documentElement.dataset.sg=o.g;window.OE_SPORT={...o,name:spName(sport)||o.n,set:!!spOk(sport)}}
+function applySport(){const o=spDef(),was=document.documentElement.dataset.sg;document.documentElement.dataset.sport=o.id;document.documentElement.dataset.sg=o.g;window.OE_SPORT={...o,name:spName(sport)||o.n,set:!!spOk(sport)};if(was&&was!==o.g&&typeof render==='function'){try{render();route()}catch(e){}}}
 applySport();
 let ov={},hist=[],reorder=false,editPlan=null,planReady=false,pq=Promise.resolve();
 const LSP='tc103-plan-v1';
@@ -698,9 +750,9 @@ function setDay(n,d,v){if(same(v,ORIG[d]))delete n[d];else n[d]=v}
 function savePlan(){
   if(LOCK())return Promise.resolve();
   const snap=JSON.parse(JSON.stringify(ov));
-  const str=JSON.parse(JSON.stringify({lib:STR.lib,days:STR.days}));
-  if(mode==='db'){pq=pq.then(()=>col.doc('plan').set({ov:snap,off:OFF,kg,str,at:Date.now()})).catch(e=>{toast('Salvataggio del piano non riuscito');if(e?.code==='invalid_argument'){ro=true;status('Non hai il permesso di salvare in questo archivio.')}});return pq}
-  try{localStorage.setItem(LSP,JSON.stringify(snap));localStorage.setItem('tc103-plan-off',OFF);localStorage.setItem('tc103-str',JSON.stringify(str))}catch(e){}return Promise.resolve();
+  const str=JSON.parse(JSON.stringify({lib:STR.lib,days:STR.days})),tm=JSON.parse(JSON.stringify(TMD));
+  if(mode==='db'){pq=pq.then(()=>col.doc('plan').set({ov:snap,off:OFF,kg,str,tm,at:Date.now()})).catch(e=>{toast('Salvataggio del piano non riuscito');if(e?.code==='invalid_argument'){ro=true;status('Non hai il permesso di salvare in questo archivio.')}});return pq}
+  try{localStorage.setItem(LSP,JSON.stringify(snap));localStorage.setItem('tc103-plan-off',OFF);localStorage.setItem('tc103-str',JSON.stringify(str));localStorage.setItem('tc103-tm',JSON.stringify(tm))}catch(e){}return Promise.resolve();
 }
 function saveKg(){try{localStorage.setItem('tc103-kg',kg||'')}catch(e){}if(mode==='db'&&planReady&&!ro)savePlan()}
 function changePlan(next,msg){
@@ -744,7 +796,7 @@ async function boot(){
     const sdoc=s.docs.find(d=>d.id==='shoes');shoes=Array.isArray(sdoc?.data()?.list)?sdoc.data().list:[];renderShoes();
     const gpd=s.docs.find(d=>d.id==='gphoto');gphoto=okPhoto(gpd?.data()?.src)?gpd.data().src:null;renderGPhoto();
     const fdoc=s.docs.find(d=>d.id==='photo');photo=okPhoto(fdoc?.data()?.src)?fdoc.data().src:null;
-    const pdoc=s.docs.find(d=>d.id==='plan');const poff=+(pdoc?.data()?.off||0);ov=shiftKeys(pdoc?.data()?.ov||{},OFF-poff);{const sd=pdoc?.data()?.str;STR={lib:Array.isArray(sd?.lib)?sd.lib:[],days:shiftKeys(sd?.days||{},OFF-poff)}}const mig=poff!==OFF&&(Object.keys(ov).length>0||Object.keys(STR.days).length>0);if(pdoc?.data()?.kg)kg=pdoc.data().kg;if(+prof.kg)kg=+prof.kg;applyOv();renderProfile();drawCtx();
+    const pdoc=s.docs.find(d=>d.id==='plan');const poff=+(pdoc?.data()?.off||0);ov=shiftKeys(pdoc?.data()?.ov||{},OFF-poff);TMD=tmNorm(pdoc?.data()?.tm);{const sd=pdoc?.data()?.str;STR={lib:Array.isArray(sd?.lib)?sd.lib:[],days:shiftKeys(sd?.days||{},OFF-poff)}}const mig=poff!==OFF&&(Object.keys(ov).length>0||Object.keys(STR.days).length>0);if(pdoc?.data()?.kg)kg=pdoc.data().kg;if(+prof.kg)kg=+prof.kg;applyOv();renderProfile();drawCtx();
     if(!s.metadata.fromCache){planReady=true;if(mig&&!ro)savePlan();clearTimeout(timer);status('Le tue registrazioni sono salvate nel tuo archivio privato e le ritrovi su ogni dispositivo.')}
     render();if(!$('#f').contains(document.activeElement))fillForm();
   },e=>{clearTimeout(timer);status('Archivio non raggiungibile ('+e.code+'). Riprova più tardi.')});
@@ -879,11 +931,12 @@ function renderReady(){
   $('#rf').hidden=!open;$('#rtoggle').hidden=open;$('#rtoggle').textContent=a?'Modifica':'Compila';
   if(!a){$('#rsum').textContent='Non ancora compilata: un minuto al risveglio.';$('#rres').innerHTML='';return}
   $('#rsum').innerHTML=`<span class="pill ${a.state}">${a.state[0].toUpperCase()+a.state.slice(1)}${a.ill?' · malattia':''}</span><span>${a.n} ${a.n===1?'segnale':'segnali'} su 4 · ${esc(STATE[a.state])}</span>`;
-  const v=variant(sel,a.state),applied=!!ov[sel]&&/\(variante\)/.test(x.t);
+  const v=x&&!TM()?variant(sel,a.state):null,applied=!!x&&!TM()&&!!ov[sel]&&/\(variante\)/.test(x.t);
   const sig=a.g.map(s=>`<li class="${s.on?'on':''}"><span><b>${s.g}</b>${s.on?' · sfavorevole':''}${(s.why||[]).map(w=>`<small>${esc(w)}</small>`).join('')}${s.note?`<small>${esc(s.note)}</small>`:''}${!s.has&&!(s.why||[]).length&&!s.note?'<small>Nessun dato</small>':''}</span></li>`).join('');
   const kmd=o=>`${o.km?nf(o.km)+' km':'nessun km'}${o.dp?' · '+nf(o.dp,0)+' m D+':''}`;
   let vh='';
-  if(isRace(x))vh=a.state!=='verde'?`<div class="vari"><h4>Giorno di gara</h4><p>Nessuna variante automatica. Con malattia o febbre non partire e senti il medico.</p></div>`:'';
+  if(!x||TM())vh='';
+  else if(isRace(x))vh=a.state!=='verde'?`<div class="vari"><h4>Giorno di gara</h4><p>Nessuna variante automatica. Con malattia o febbre non partire e senti il medico.</p></div>`:'';
   else if(applied)vh=`<div class="vari"><h4>Variante applicata · ${esc(x.t)}</h4><p>${kmd(x)}</p><div class="acts"><button type="button" class="sm" id="ra-undo">Torna alla seduta del piano</button></div></div>`;
   else if(v&&!keep[sel])vh=`<div class="vari"><h4>Suggerito: ${esc(v.t)}</h4><p>${kmd(v)} · al posto di ${esc(ORIG[sel].t)} (${kmd(ORIG[sel])})</p><p class="hint">${esc(v.x)}</p><div class="acts"><button type="button" class="pri sm" id="ra-apply">Applica la variante</button><button type="button" class="sm" id="ra-keep">Mantieni il piano</button></div></div>`;
   else if(v&&keep[sel])vh=`<div class="hint">Hai mantenuto il piano. <button type="button" class="sm" id="ra-show">Mostra la variante</button></div>`;
@@ -951,6 +1004,7 @@ function detHTML(x){
 
 /* render */
 function render(){
+  if(TM()){renderTeam();return}leaveTeam();
   if(PSRC==='wait'||PSRC==='none'){showOnb(false);return}
   if(onbMode!=='replace')$('#onb').hidden=true;
   const t=today(),td=byDate[t];
@@ -1050,7 +1104,7 @@ function toast(m,undo){const t=$('#toast');$('#tmsg').textContent=m;$('#tundo').
 $('#tundo').onclick=()=>{if(!hist.length)return;ov=JSON.parse(hist.pop());applyOv();editPlan=null;render();if(!$('#f').contains(document.activeElement))fillForm();savePlan();toast('Modifica annullata')};
 
 /* profilo */
-const UF=['name','dob','sex','kg','cm','fcmax','fcrest','fcthr','hrv','vol','long','pb5','pb10','pb21','pb42','pb50','dev','notes'];
+const UF=['name','team','pos','dob','sex','kg','cm','fcmax','fcrest','fcthr','hrv','vol','long','pb5','pb10','pb21','pb42','pb50','dev','notes'];
 const SEX={F:'Donna',M:'Uomo',X:'Non indicato'};
 const age=d=>{if(!d)return'';const b=pd(d),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||n.getMonth()===b.getMonth()&&n.getDate()<b.getDate())a--;return a>0&&a<120?a:''};
 function hrvInfo(){const t=today(),b=baseOf(addD(t,1),r=>+r.hrv),w=[];for(let i=0;i<7;i++){const v=+rd[addD(t,-i)]?.hrv;if(v)w.push(v)}return{b,w:stats(w)}}
@@ -1492,6 +1546,7 @@ function renderProfile(){
     ...PBD.map(([k,l,dk])=>{const t=pbSec(P[k],dk);return[l,t?esc(fmtS(t))+` <span class="hint">· ${esc(fmtP(t/dk))}/km</span>`:(P[k]?'<span class="hint">formato non valido</span>':''),'']}),
     ['FC alla soglia',P.fcthr?v(P.fcthr,' bpm'):'','stimata nelle zone']];
   items[7][2]='inseriscila o compila la readiness';
+  if(TM()){const RUN=['Km a settimana','Lungo più lungo','Trail 50 km','FC alla soglia',...PBD.map(x=>x[1])];for(let i=items.length-1;i>=0;i--)if(RUN.includes(items[i][0]))items.splice(i,1);items.splice(1,0,['Squadra',v(P.team)],['Ruolo',v(P.pos)])}
   $('#uview').innerHTML=items.map(([l,x,e])=>`<div><dt>${l}</dt><dd class="${x?'':'e'}">${x||(e?esc(e):'—')}</dd></div>`).join('')+(P.notes?`<div style="grid-column:1/-1"><dt>Note di salute</dt><dd>${esc(P.notes)}</dd></div>`:'');
   renderGoal();
   $('#hiname').hidden=!P.name;$('#hiname').textContent=P.name?`Ciao ${P.name}`:'';
@@ -1609,10 +1664,251 @@ $('#gf').onsubmit=e=>{
 $('#g-time').addEventListener('input',e=>e.target.setCustomValidity(''));
 renderGoal();
 
+/* ===== Sport di squadra: forza e condizionamento ===== */
+const TM=()=>document.documentElement.dataset.sg==='squadra';
+const TSEED=()=>[
+  {id:'tF',k:'gym',name:'Forza arti inferiori',desc:'Forza e prevenzione infortuni',min:'45′',note:'Riscaldamento 10′: mobilità di anche e caviglie, attivazione dei glutei. Chiudi ogni serie con 2 ripetizioni di margine.',ex:[
+    {n:'Squat',s:'4',r:'5',l:'RPE 7–8',rec:'2′',note:''},{n:'Stacco rumeno',s:'3',r:'6',l:'RPE 7',rec:'2′',note:''},
+    {n:'Affondo bulgaro',s:'3',r:'8 per gamba',l:'',rec:'90″',note:''},{n:'Nordic hamstring curl',s:'3',r:'5',l:'corpo libero',rec:'90″',note:'Prevenzione dei flessori'},
+    {n:'Copenhagen plank',s:'3',r:'20″ per lato',l:'',rec:'60″',note:'Prevenzione degli adduttori'},{n:'Calf raise su una gamba',s:'3',r:'12 per gamba',l:'',rec:'60″',note:''}]},
+  {id:'tP',k:'gym',name:'Potenza e stabilità',desc:'Esplosività, core, equilibrio',min:'35′',note:'Lontano dalla partita: non oltre MD-2.',ex:[
+    {n:'Salti sul box',s:'4',r:'4',l:'massima esplosività',rec:'90″',note:'Atterraggio morbido'},{n:'Salto in lungo da fermo',s:'3',r:'4',l:'',rec:'90″',note:''},
+    {n:'Hip thrust',s:'3',r:'8',l:'RPE 7',rec:'90″',note:''},{n:'Pallof press',s:'3',r:'10 per lato',l:'',rec:'45″',note:''},
+    {n:'Equilibrio su una gamba con disturbo',s:'3',r:'30″ per gamba',l:'',rec:'30″',note:''}]},
+  {id:'tI',k:'cardio',mode:'Campo',name:'Intermittente 15″/15″',desc:'Potenza aerobica',min:'25′',note:'Riscaldamento 10′ progressivo. VAM = velocità aerobica massima.',ex:[
+    {n:'15″ di corsa e 15″ di recupero',s:'2',r:'8′',l:'100–110% VAM',rec:'3′ tra le serie',note:'Recupero da fermo o camminando'}]},
+  {id:'t4',k:'cardio',mode:'Corsa',name:'Ripetute 4 × 4′',desc:'Capacità aerobica alta',min:'40′',note:'Riscaldamento 10′, defaticamento 5′.',ex:[
+    {n:'Corsa',s:'4',r:'4′',l:'90–95% FC max',rec:'3′ di corsa lenta',note:''}]},
+  {id:'tA',k:'cardio',mode:'Bici',name:'Aerobico di recupero',desc:'Recupero attivo, il giorno dopo la partita',min:'30′',note:'Intensità bassa: devi riuscire a parlare.',ex:[
+    {n:'Bici o cyclette',s:'1',r:'30′',l:'60–70% FC max',rec:'',note:''}]}];
+const TKN={gym:'Palestra',cardio:'Cardio'},TMODES=['Corsa','Campo','Bici','Vogatore','Nuoto','Ellittica','Altro'];
+const EVN={tr:'Allenamento di squadra',match:'Partita',off:'Riposo'};
+const tLib=()=>TMD.lib.length?TMD.lib:TSEED();
+const tById=id=>tLib().find(w=>w.id===id);
+const wdi=d=>(pd(d).getDay()+6)%7,monOf=d=>addD(d,-wdi(d));
+const pMin=s=>{const m=String(s||'').match(/\d+/);return m?+m[0]:0};
+const tIds=d=>(TMD.days[d]||[]).filter(id=>tById(id));
+function tEv(d){const e=TMD.ev[d];if(e)return e.k==='none'?null:e;const w=wdi(d);if(TMD.wk.md===w)return{k:'match'};if(TMD.wk.tr.includes(w))return{k:'tr'};return null}
+function mdTag(d){const k=i=>tEv(addD(d,i))?.k==='match';if(k(0))return'MD';
+  let n=0,p=0;for(let i=1;i<=5;i++)if(k(i)){n=i;break}for(let i=1;i<=3;i++)if(k(-i)){p=i;break}
+  if(p&&(p<=2||!n))return'MD+'+p;return n?'MD-'+n:''}
+const tSess=(d,id)=>gym[d]?.s?.[id]||null;
+function tLoad(d){let team=0,sc=0;const l=logs[d];if(l&&l.st==='ok'&&+l.min&&+l.rpe)team=+l.min*+l.rpe;
+  for(const id of Object.keys(gym[d]?.s||{})){const s=gym[d].s[id];if(s.st!=='ok'||!+s.rpe)continue;const m=+s.min||pMin(tById(id)?.min);sc+=m*+s.rpe}
+  return{team,sc,tot:team+sc}}
+function changeTM(fn,msg){
+  if(LOCK()){toast('Le sedute le gestisce il tuo allenatore');return false}
+  if(!planReady||ro){toast('Attendi il caricamento dei dati, poi riprova');return false}
+  if(!TMD.lib.length)TMD.lib=TSEED();fn(TMD);render();savePlan();if(msg)toast(msg);return true}
+let tsel=today(),tlEdit=null,tlAssign=null,tlF='';
+const DL=(d,o)=>fdate(d,o||{weekday:'long',day:'numeric',month:'long'});
+const evTxt=(e)=>e?(e.k==='match'?'Partita'+(e.t?' · '+e.t:''):EVN[e.k]):'';
+function tTable(w,G){const c=w.k==='cardio';
+  return`<table class="gtab"><thead><tr><th>${c?'Blocco':'Esercizio'}</th><th>${c?'Serie × durata':'Serie × rip.'}</th><th>${c?'Intensità':'Carico'}</th><th>Rec.</th></tr></thead><tbody>${w.ex.map((e,i)=>{const done=G?.[w.id+':'+i];
+    return`<tr><td><b>${esc(e.n)}</b>${e.note?`<div class="hint">${esc(e.note)}</div>`:''}${done?`<div class="gdone">Fatto: ${esc(done)}</div>`:''}</td><td>${esc(e.s&&e.r?e.s+' × '+e.r:e.s||e.r||'—')}</td><td>${esc(e.l||'—')}</td><td>${esc(e.rec||'—')}</td></tr>`}).join('')}</tbody></table>`}
+const kPill=w=>`<span class="gpill k-${w.k}">${TKN[w.k]}${w.k==='cardio'&&w.mode?' · '+esc(w.mode):''}</span>`;
+function stPill(s){return s?.st?`<span class="pill ${s.st==='ok'?'ok':'skip'}">${s.st==='ok'?'Fatta':'Saltata'}${s.rpe?' · RPE '+esc(s.rpe):''}${s.min?' · '+esc(s.min)+'′':''}</span>`:''}
+const rpeOpts=v=>`<option value="">—</option>${[...Array(10)].map((_,i)=>`<option${+v===i+1?' selected':''}>${i+1}</option>`).join('')}`;
+
+/* Home */
+function tmHome(){
+  const t=today(),ev=tEv(t),md=mdTag(t),ids=tIds(t),V=window.OE?.viewing;
+  $('#th-date').textContent=DL(t);
+  $('#th-name').textContent=V?`Allenamento di ${V.name||'atleta'}`:prof.name?`Ciao ${prof.name}`:'Il tuo allenamento';
+  $('#th-sport').textContent=`${window.OE_SPORT?.name||'Sport di squadra'} · forza e condizionamento`;
+  const tl=logs[t];
+  $('#th-today').innerHTML=`<div class="acts"><span class="pill">Oggi</span>${md?`<span class="pill md">${md}</span>`:''}${(()=>{const a=assess(t);return a?`<span class="pill ${a.state}">Readiness ${({verde:'verde',giallo:'gialla',rosso:'rossa'})[a.state]}</span>`:''})()}</div>
+    ${ev?`<div class="tev-l"><span class="gpill k-${ev.k}">${esc(evTxt(ev))}</span>${tl?.st==='ok'?` <span class="hint">registrato · ${esc(tl.min||'—')}′ · RPE ${esc(tl.rpe||'—')}</span>`:''}</div>`:''}
+    ${ids.length?ids.map(id=>{const w=tById(id),s=tSess(t,id);return`<div class="th-s">${kPill(w)}<b>${esc(w.name)}</b><span class="hint">${esc(w.min||'')}</span>${stPill(s)}</div>`}).join(''):`<p class="hint">${ev?'Nessuna seduta di forza o cardio oggi.':'Nessun impegno oggi.'}</p>`}
+    <div class="acts"><button type="button" class="pri" data-topen="${t}">${ids.length||ev?'Apri la giornata':'Vai alla settimana'}</button></div>`;
+  const m=monOf(t),wk=[...Array(7)].map((_,i)=>addD(m,i)),as=wk.flatMap(d=>tIds(d).map(id=>[d,id])),dn=as.filter(([d,id])=>tSess(d,id)?.st==='ok').length;
+  const ld=wk.reduce((s,d)=>s+tLoad(d).tot,0),a=assess(t);
+  let nm=null;for(let i=0;i<=21;i++){const d=addD(t,i);if(tEv(d)?.k==='match'){nm=d;break}}
+  $('#th-side').innerHTML=`<div class="mini"><div class="hint">Readiness di oggi</div>${a?`<div class="rbox ${a.state}"><span class="num">${a.state[0].toUpperCase()+a.state.slice(1)}</span></div><div class="hint">${esc(STATE[a.state])}</div>`:'<div>Non ancora compilata.</div>'}<div><a href="#allenamento" data-topen="${t}">${a?'Vedi i dettagli':'Compila la readiness'}</a></div></div>
+    <div class="mini"><div class="hint">Questa settimana</div><div class="num">${dn}/${as.length}</div><div class="hint">sedute di forza e cardio fatte · carico ${nf(ld,0)} UA</div><div><a href="#andamento">Vedi il carico</a></div></div>
+    <div class="mini"><div class="hint">Prossima partita</div>${nm?`<div class="num">${nm===t?'Oggi':esc(DL(nm,{weekday:'short',day:'numeric',month:'short'}))}</div><div class="hint">${esc(TMD.ev[nm]?.t||'')}</div>`:'<div>Non in calendario.</div>'}</div>`;
+  $('#th-week').innerHTML=wk.map(d=>tDayBtn(d,false)).join('')}
+function tDayBtn(d,pressed){const ev=tEv(d),ids=tIds(d),md=mdTag(d),t=today(),a=rd[d]&&assess(d);
+  return`<button type="button" class="day${d===t?' td':''}" data-topen="${d}"${pressed?` aria-pressed="${d===tsel}"`:''}><b>${esc(fdate(d,{weekday:'short'}))}${a?`<span class="dot ${a.state}" title="Readiness ${a.state}"></span>`:''}</b><span class="num">${pd(d).getDate()}</span>
+    <em>${ev?esc(ev.k==='match'?'Partita':ev.k==='tr'?'Squadra':'Riposo'):'—'}</em><small>${md||'&nbsp;'}</small>
+    ${ids.map(id=>{const w=tById(id),s=tSess(d,id);return`<span class="gtag k-${w.k}${s?.st==='ok'?' ok':s?.st==='skip'?' sk':''}">${esc(w.name)}</span>`}).join('')}</button>`}
+
+/* Settimana e giornata */
+function tmWeek(){
+  const m=monOf(tsel),wk=[...Array(7)].map((_,i)=>addD(m,i));
+  $('#tw-title').textContent=`Settimana ${pd(m).getDate()} ${fdate(m,{month:'short'})} – ${fdate(addD(m,6),{day:'numeric',month:'short'})}`;
+  const nmt=wk.filter(d=>tEv(d)?.k==='match').length,ntr=wk.filter(d=>tEv(d)?.k==='tr').length;
+  $('#tw-sub').textContent=[ntr?`${ntr} ${ntr===1?'allenamento':'allenamenti'} di squadra`:'',nmt?`${nmt} ${nmt===1?'partita':'partite'}`:''].filter(Boolean).join(' · ')||'Nessun impegno di squadra in calendario';
+  $('#tw-days').innerHTML=wk.map(d=>tDayBtn(d,true)).join('');
+  const as=wk.flatMap(d=>tIds(d).map(id=>[d,id])),dn=as.filter(([d,id])=>tSess(d,id)?.st==='ok').length,L=wk.reduce((s,d)=>{const x=tLoad(d);s.t+=x.team;s.s+=x.sc;return s},{t:0,s:0});
+  $('#tw-sum').innerHTML=`<span>Forza e cardio <b>${dn}/${as.length}</b></span><span>Carico squadra <b>${nf(L.t,0)} UA</b></span><span>Carico forza e cardio <b>${nf(L.s,0)} UA</b></span>`;
+  tmDay();tmSched()}
+function tmDay(){
+  const d=tsel,ev=tEv(d),ex=TMD.ev[d],ids=tIds(d),ed=canStr(),l=logs[d],md=mdTag(d),G=gym[d]||{};
+  const wd=wdi(d),base=TMD.wk.md===wd?'Partita':TMD.wk.tr.includes(wd)?'Allenamento di squadra':'nessun impegno';
+  let h=`<div class="tdh"><div><h3>${esc(DL(d))}</h3><div class="hint">${[md,ev?evTxt(ev):'Nessun impegno di squadra'].filter(Boolean).map(esc).join(' · ')}</div></div></div>`;
+  if(ed)h+=`<div class="row tev-ed"><label>Impegno di squadra<select data-tev><option value="">Come da settimana tipo (${esc(base)})</option>${[['tr','Allenamento di squadra'],['match','Partita'],['off','Riposo'],['none','Nessun impegno']].map(([k,n])=>`<option value="${k}"${ex?.k===k?' selected':''}>${n}</option>`).join('')}</select></label>
+    ${ev?.k==='match'?`<label>Avversario o nota<input data-tvs maxlength="40" value="${esc(ex?.t||'')}" placeholder="es. vs Rossi FC, trasferta"></label>`:''}</div>`;
+  if(ev&&ev.k!=='off'){const lg=l&&l.k?l:null;
+    h+=`<div class="gw tteam"><div class="gwh"><div><span class="gpill k-${ev.k}">${esc(evTxt(ev))}</span></div>${lg?`<span class="pill ${lg.st==='ok'?'ok':'skip'}">${lg.st==='ok'?`Registrato · ${esc(lg.min||'—')}′ · RPE ${esc(lg.rpe||'—')} · ${nf((+lg.min||0)*(+lg.rpe||0),0)} UA`:'Non partecipato'}</span>`:''}</div>
+    <form class="row tlog" data-tlog autocomplete="off"><label>Minuti giocati / allenati<input name="min" type="number" min="0" max="300" inputmode="numeric" value="${esc(lg?.min||'')}" placeholder="es. 90"></label>
+    <label>RPE della seduta<select name="rpe">${rpeOpts(lg?.rpe)}</select></label><label class="wide">Note<input name="notes" maxlength="200" value="${esc(lg?.notes||'')}" placeholder="Sensazioni, dolori, minuti in campo…"></label>
+    <div class="acts"><button class="pri sm">Salva</button><button type="button" class="sm" data-tskip>Non ho partecipato</button>${lg?'<button type="button" class="sm" data-tdel>Annulla</button>':''}</div></form>
+    <p class="hint">RPE da 1 (molto facile) a 10 (massimo sforzo), circa 30 minuti dopo la fine. Serve a calcolare il carico.</p></div>`}
+  h+=ids.map(id=>{const w=tById(id),s=tSess(d,id);
+    return`<div class="gw" data-ts="${esc(id)}"><div class="gwh"><div>${kPill(w)} <h3 style="display:inline">${esc(w.name)}</h3><div class="hint">${[w.desc,w.min].filter(Boolean).map(esc).join(' · ')}</div></div><div class="acts">${stPill(s)}${ed?`<button type="button" class="sm" data-trm>Togli</button>`:''}</div></div>
+    ${tTable(w,G.ex)}${w.note?`<div class="gnote">${esc(w.note)}</div>`:''}${s?.note?`<div class="gnote"><b>Note:</b> ${esc(s.note)}</div>`:''}
+    <details class="glog"><summary>Registra ${w.k==='gym'?'carichi':'la seduta'} e sensazioni</summary><div class="glogf">
+      ${w.ex.map((e,i)=>`<label>${esc(e.n)}<input data-gl="${esc(w.id)}:${i}" value="${esc(G.ex?.[w.id+':'+i]||'')}" placeholder="${esc(w.k==='gym'?(e.l?'es. '+e.l:'es. 3×8 a 40 kg'):'es. completato, 2 serie su 2')}" maxlength="60"></label>`).join('')}
+      <div class="row"><label>Durata (min)<input data-tmin type="number" min="0" max="300" inputmode="numeric" value="${esc(s?.min||'')}" placeholder="${pMin(w.min)||''}"></label><label>RPE seduta<select data-trpe>${rpeOpts(s?.rpe)}</select></label></div>
+      <label>Note<textarea data-tnote maxlength="400" placeholder="Sensazioni, dolori, esercizi modificati…">${esc(s?.note||'')}</textarea></label>
+      <div class="acts"><button type="button" class="pri" data-tsave>Salva e segna come fatta</button></div></div></details>
+    <div class="acts">${s?.st!=='ok'?'<button type="button" class="sm pri" data-tst="ok">Segna come fatta</button>':''}${s?.st!=='skip'?'<button type="button" class="sm" data-tst="skip">Saltata</button>':''}${s?'<button type="button" class="sm" data-tst="">Annulla</button>':''}</div></div>`}).join('');
+  if(!ids.length)h+=`<p class="hint">Nessuna seduta di forza o cardio in questo giorno.</p>`;
+  if(ed){const opts=tLib().filter(w=>!ids.includes(w.id));if(opts.length)h+=`<label class="gadd">Aggiungi una seduta<select data-tadd><option value="">Scegli…</option>${['gym','cardio'].map(k=>`<optgroup label="${TKN[k]}">${opts.filter(w=>w.k===k).map(w=>`<option value="${esc(w.id)}">${esc(w.name)}${w.desc?' · '+esc(w.desc):''}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
+    h+=`<a href="#palestra" class="hint">Crea o modifica le sedute nella scheda Sedute</a>`}
+  $('#tw-day').innerHTML=h}
+function tmSched(){const W=TMD.wk,ed=canStr();
+  $('#tw-schedb').innerHTML=ed?`<p class="hint">La settimana tipo della squadra: la uso per segnare allenamenti e partite su tutte le settimane e calcolare MD-1, MD+1… Puoi cambiare il singolo giorno dalla giornata.</p>
+    <div><b>Allenamenti di squadra</b><div class="wdays" data-wtr>${WD.map((n,i)=>`<label><input type="checkbox" value="${i}"${W.tr.includes(i)?' checked':''}>${n}</label>`).join('')}</div></div>
+    <div class="row"><label>Giorno della partita<select data-wmd><option value="">Nessuno fisso</option>${WD.map((n,i)=>`<option value="${i}"${W.md===i?' selected':''}>${n}</option>`).join('')}</select></label></div>
+    <div class="acts"><button type="button" class="pri sm" data-wsave>Salva la settimana tipo</button></div>`
+  :`<p>${W.tr.length?'Allenamenti: <b>'+W.tr.map(i=>WD[i]).join(', ')+'</b>':'Allenamenti non impostati'}${W.md!=null?' · Partita: <b>'+WD[W.md]+'</b>':''}</p><p class="hint">${LOCK()?'La imposta il tuo allenatore.':''}</p>`}
+function tOpen(d){tsel=d;if(location.hash!=='#allenamento')location.hash='allenamento';render();setTimeout(()=>$('#tw-day').scrollIntoView({block:'start'}),0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-topen]');if(!b||!TM())return;e.preventDefault();tOpen(b.dataset.topen)});
+$('#tw-prev').onclick=()=>{tsel=addD(tsel,-7);render()};$('#tw-next').onclick=()=>{tsel=addD(tsel,7);render()};$('#tw-now').onclick=()=>{tsel=today();render()};
+$('#tw-sched').addEventListener('click',e=>{if(!e.target.closest('[data-wsave]'))return;const tr=[...$('#tw-sched').querySelectorAll('[data-wtr] input:checked')].map(i=>+i.value),mv=$('#tw-sched [data-wmd]').value;
+  changeTM(T=>{T.wk={tr,md:mv===''?null:+mv}},'Settimana tipo salvata')});
+async function putTS(d,id,v,msg){const G=JSON.parse(JSON.stringify(gym[d]||{}));G.s=G.s||{};if(v)G.s[id]=v;else delete G.s[id];G.at=Date.now();
+  const empty=!Object.keys(G.s).length&&!Object.keys(G.ex||{}).length;await putGym(d,empty?null:G,msg)}
+$('#tw-day').addEventListener('click',async e=>{const d=tsel;
+  if(e.target.closest('[data-tskip]')){if(ro)return;try{await put(d,{k:tEv(d)?.k||'tr',st:'skip',at:Date.now()});toast('Segnato: non hai partecipato')}catch(_){toast('Salvataggio non riuscito')}return}
+  if(e.target.closest('[data-tdel]')){if(ro)return;try{await del(d);toast('Registrazione annullata')}catch(_){toast('Salvataggio non riuscito')}return}
+  const c=e.target.closest('[data-ts]');if(!c)return;const id=c.dataset.ts,w=tById(id);
+  if(e.target.closest('[data-trm]')){changeTM(T=>{T.days[d]=tIds(d).filter(x=>x!==id);if(!T.days[d].length)delete T.days[d]},'Seduta tolta da questo giorno');return}
+  if(e.target.closest('[data-tsave]')){if(ro)return;const G=JSON.parse(JSON.stringify(gym[d]||{}));G.ex=G.ex||{};
+    c.querySelectorAll('[data-gl]').forEach(i=>{const v=i.value.trim();if(v)G.ex[i.dataset.gl]=v.slice(0,60);else delete G.ex[i.dataset.gl]});
+    G.s=G.s||{};const mn=c.querySelector('[data-tmin]').value,rp=c.querySelector('[data-trpe]').value;
+    G.s[id]={st:'ok',min:mn?+mn:pMin(w.min)||null,rpe:rp?+rp:null,note:c.querySelector('[data-tnote]').value.trim().slice(0,400),at:Date.now()};G.at=Date.now();
+    await putGym(d,G,'Seduta registrata');return}
+  const b=e.target.closest('[data-tst]');if(!b||ro)return;const st=b.dataset.tst,s=tSess(d,id)||{};
+  if(st==='ok'&&!s.rpe){const dt=c.querySelector('details.glog');dt.open=true;c.querySelector('[data-trpe]').focus();toast('Inserisci RPE e durata, poi salva');return}
+  await putTS(d,id,st?{...s,st,min:s.min||(st==='ok'?pMin(w.min)||null:null),at:Date.now()}:null,st==='ok'?'Seduta segnata come fatta':st==='skip'?'Seduta segnata come saltata':'Stato annullato')});
+$('#tw-day').addEventListener('submit',async e=>{const f=e.target.closest('[data-tlog]');if(!f)return;e.preventDefault();if(ro)return;
+  const min=+f.min.value||null,rpe=+f.rpe.value||null;if(!min||!rpe){toast('Inserisci minuti e RPE');return}
+  try{await put(tsel,{k:tEv(tsel)?.k||'tr',st:'ok',min,rpe,notes:f.notes.value.trim().slice(0,200),at:Date.now()});toast(`Registrato: ${min*rpe} UA`)}catch(_){toast('Salvataggio non riuscito')}});
+$('#tw-day').addEventListener('change',e=>{const d=tsel;
+  const a=e.target.closest('[data-tadd]');if(a&&a.value){const id=a.value,w=tById(id);changeTM(T=>{T.days[d]=[...tIds(d),id]},`${w?.name||'Seduta'} aggiunta`);return}
+  const ev=e.target.closest('[data-tev]');if(ev){const k=ev.value;changeTM(T=>{if(k)T.ev[d]={k,...(k==='match'&&T.ev[d]?.t?{t:T.ev[d].t}:{})};else delete T.ev[d]},'Impegno aggiornato');return}
+  const vs=e.target.closest('[data-tvs]');if(vs){const t=vs.value.trim().slice(0,40);changeTM(T=>{T.ev[d]={...(T.ev[d]||{k:'match'}),k:'match',...(t?{t}:{})};if(!t)delete T.ev[d].t},'Partita aggiornata')}});
+
+/* Libreria */
+const tNew=k=>({id:'new',k,mode:k==='cardio'?'Corsa':'',name:'',desc:'',min:'',note:'',ex:[k==='gym'?{n:'',s:'3',r:'10',l:'',rec:'',note:''}:{n:'',s:'1',r:'',l:'',rec:'',note:''}]});
+function tUses(id){const t=today(),ds=Object.keys(TMD.days).filter(d=>TMD.days[d].includes(id)).sort();return{n:ds.length,next:ds.find(d=>d>=t)}}
+function tmLib(){
+  const ed=canStr();$('#tl-new').hidden=!ed;
+  $('#tl-lead').textContent=LOCK()?'Le sedute di forza e cardio del tuo allenatore. Le trovi nei giorni assegnati, dove le registri.':'Palestra e cardio, a supporto degli allenamenti con la squadra. Crea le sedute e assegnale ai giorni.';
+  document.querySelectorAll('#tm-lib [name=tf]').forEach(i=>i.checked=i.value===tlF);
+  const L=tLib().filter(w=>!tlF||w.k===tlF);
+  $('#tl-list').innerHTML=(tlEdit&&tlEdit.id==='new'?tEditHTML(tlEdit):'')+L.map(w=>{if(tlEdit?.id===w.id)return tEditHTML(w);const u=tUses(w.id);
+    return`<article class="gcardl" data-tw="${esc(w.id)}"><div class="gwh"><div>${kPill(w)}<h3>${esc(w.name)}</h3><div class="hint">${[w.desc,w.min].filter(Boolean).map(esc).join(' · ')}</div></div>
+      <span class="pill">${u.n?`${u.n} ${u.n===1?'giorno':'giorni'}${u.next?' · prossima '+esc(fdate(u.next,{weekday:'short',day:'numeric',month:'short'})):''}`:'Non assegnata'}</span></div>
+      ${tTable(w,null)}${w.note?`<div class="gnote">${esc(w.note)}</div>`:''}
+      ${ed?`<div class="acts"><button type="button" class="sm" data-te>Modifica</button><button type="button" class="sm" data-ta aria-expanded="${tlAssign===w.id}">Assegna ai giorni</button><button type="button" class="sm" data-td>Duplica</button><button type="button" class="sm" data-tx>Elimina</button></div>`:''}
+      ${tlAssign===w.id?tAssignHTML(w):''}</article>`}).join('')||'<p class="hint">Nessuna seduta di questo tipo.</p>';
+  if(!TMD.lib.length&&ed)$('#tl-list').insertAdjacentHTML('afterbegin','<p class="hint">Sono sedute di esempio: modificale, eliminale o creane di nuove. Vengono salvate alla prima modifica.</p>')}
+function tExRow(e,i,k){const c=k==='cardio';return`<fieldset class="exrow"><legend>${c?'Blocco':'Esercizio'} ${i+1}</legend>
+  <label class="exn">${c?'Blocco':'Esercizio'}<input data-k="n" required maxlength="60" value="${esc(e.n)}" placeholder="${c?'es. 15″ corsa / 15″ recupero':'es. Squat'}"></label>
+  <label>Serie<input data-k="s" maxlength="10" value="${esc(e.s)}" placeholder="${c?'2':'3'}"></label>
+  <label>${c?'Durata o distanza':'Ripetizioni'}<input data-k="r" maxlength="30" value="${esc(e.r)}" placeholder="${c?'es. 8′, 6 × 200 m':'8 per gamba'}"></label>
+  <label>${c?'Intensità':'Carico'}<input data-k="l" maxlength="30" value="${esc(e.l)}" placeholder="${c?'es. 90% FC max, 100% VAM':'es. 60 kg, RPE 7'}"></label>
+  <label>Recupero<input data-k="rec" maxlength="20" value="${esc(e.rec)}" placeholder="${c?'3′':'90″'}"></label>
+  <label class="exnote">Note<input data-k="note" maxlength="120" value="${esc(e.note)}" placeholder="tecnica, varianti…"></label>
+  <div class="exact"><button type="button" class="sm" data-exup aria-label="Sposta su">↑</button><button type="button" class="sm" data-exdn aria-label="Sposta giù">↓</button><button type="button" class="sm" data-exrm aria-label="Togli">Togli</button></div></fieldset>`}
+function tEditHTML(w){const c=w.k==='cardio';
+  return`<form class="gcardl gedit" data-twf="${esc(w.id)}" data-k="${w.k}" autocomplete="off"><h3>${w.id==='new'?'Nuova seduta':'Modifica seduta'} · ${TKN[w.k]}</h3>
+    <div class="row"><label>Nome<input name="name" required maxlength="50" value="${esc(w.name)}" placeholder="${c?'es. Intermittente 10″/20″':'es. Forza arti inferiori'}"></label><label>Descrizione<input name="desc" maxlength="80" value="${esc(w.desc||'')}" placeholder="${c?'es. Potenza aerobica':'es. Forza e prevenzione'}"></label><label>Durata<input name="min" maxlength="20" value="${esc(w.min||'')}" placeholder="es. 45′"></label>
+    ${c?`<label>Modalità<select name="mode">${TMODES.map(m=>`<option${w.mode===m?' selected':''}>${m}</option>`).join('')}</select></label>`:''}</div>
+    <div class="exrows">${w.ex.map((e,i)=>tExRow(e,i,w.k)).join('')}</div>
+    <div class="acts"><button type="button" class="sm" data-exadd>+ ${c?'Blocco':'Esercizio'}</button></div>
+    <label>Note per l'atleta<textarea name="note" maxlength="400" placeholder="Riscaldamento, progressione, indicazioni…">${esc(w.note||'')}</textarea></label>
+    <div class="acts"><button class="pri">Salva seduta</button><button type="button" data-tcancel>Annulla</button></div></form>`}
+function tAssignHTML(w){const t=today();
+  return`<div class="gassign"><b>Assegna "${esc(w.name)}"</b><div class="wdays" role="group" aria-label="Giorni della settimana">${WD.map((d,i)=>`<label><input type="checkbox" value="${i}">${d}</label>`).join('')}</div>
+    <div class="row"><label>Dal<input type="date" data-from value="${t}"></label><label>Al<input type="date" data-to value="${addD(t,27)}"></label></div>
+    <label class="chk"><input type="checkbox" data-nomd checked> Non nei giorni partita</label><label class="chk"><input type="checkbox" data-nomd1> Non il giorno prima della partita (MD-1)</label>
+    <div class="acts"><button type="button" class="pri sm" data-taok>Assegna</button><button type="button" class="sm" data-taclear>Togli da tutti i giorni dell'intervallo</button></div></div>`}
+function tReadEdit(f){const ex=[...f.querySelectorAll('.exrow')].map(r=>{const o={};r.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());return o});
+  return{k:f.dataset.k,name:f.name.value.trim(),desc:f.desc.value.trim(),min:f.min.value.trim(),note:f.note.value.trim(),...(f.mode?{mode:f.mode.value}:{}),ex}}
+$('#tl-new').onclick=e=>{const b=e.target.closest('[data-tnew]');if(!b||!canStr())return;tlEdit=tNew(b.dataset.tnew);tlAssign=null;tlF='';render();$('#tl-list [name=name]')?.focus()};
+$('#tm-lib').addEventListener('change',e=>{if(e.target.name==='tf'){tlF=e.target.value;tmLib()}});
+$('#tl-list').onclick=e=>{
+  const f=e.target.closest('[data-twf]');
+  if(f){const v=tReadEdit(f),rows=()=>{f.querySelector('.exrows').innerHTML=v.ex.map((x,i)=>tExRow(x,i,v.k)).join('')};
+    if(e.target.closest('[data-exadd]')){v.ex.push({n:'',s:v.k==='gym'?'3':'1',r:'',l:'',rec:'',note:''});rows();f.querySelectorAll('.exrow')[v.ex.length-1].querySelector('input').focus();return}
+    const row=e.target.closest('.exrow'),i=row?[...f.querySelectorAll('.exrow')].indexOf(row):-1;
+    if(e.target.closest('[data-exrm]')){if(v.ex.length<2)return;v.ex.splice(i,1)}
+    else if(e.target.closest('[data-exup]')){if(i<1)return;[v.ex[i-1],v.ex[i]]=[v.ex[i],v.ex[i-1]]}
+    else if(e.target.closest('[data-exdn]')){if(i>=v.ex.length-1)return;[v.ex[i+1],v.ex[i]]=[v.ex[i],v.ex[i+1]]}
+    else if(e.target.closest('[data-tcancel]')){tlEdit=null;tmLib();return}else return;
+    rows();return}
+  const c=e.target.closest('[data-tw]');if(!c)return;const id=c.dataset.tw,w=tById(id);
+  if(e.target.closest('[data-te]')){tlEdit=JSON.parse(JSON.stringify(w));tlAssign=null;tmLib();return}
+  if(e.target.closest('[data-ta]')){tlAssign=tlAssign===id?null:id;tmLib();return}
+  if(e.target.closest('[data-td]')){const nw={...JSON.parse(JSON.stringify(w)),id:gNewId(),name:(w.name+' (copia)').slice(0,50)};changeTM(T=>T.lib.splice(T.lib.findIndex(x=>x.id===id)+1,0,nw),'Seduta duplicata');return}
+  if(e.target.closest('[data-tx]')){const u=tUses(id);if(!confirm(`Eliminare "${w.name}"?${u.n?` È assegnata a ${u.n} ${u.n===1?'giorno':'giorni'}: verrà tolta anche da lì.`:''} Le sedute già registrate restano.`))return;
+    changeTM(T=>{T.lib=T.lib.filter(x=>x.id!==id);for(const d in T.days){T.days[d]=T.days[d].filter(x=>x!==id);if(!T.days[d].length)delete T.days[d]}},'Seduta eliminata');return}
+  const box=e.target.closest('.gassign');if(!box)return;
+  const wd=[...box.querySelectorAll('.wdays input:checked')].map(i=>+i.value);let fr=box.querySelector('[data-from]').value,to=box.querySelector('[data-to]').value;
+  if(!fr||!to){toast('Scegli le date');return}if(fr>to)[fr,to]=[to,fr];
+  const ds=[];for(let d=fr;d<=to&&ds.length<400;d=addD(d,1))if(!wd.length||wd.includes(wdi(d)))ds.push(d);
+  if(e.target.closest('[data-taok]')){if(!wd.length){toast('Scegli almeno un giorno della settimana');return}
+    const nomd=box.querySelector('[data-nomd]').checked,nomd1=box.querySelector('[data-nomd1]').checked;
+    const tg=ds.filter(d=>!(nomd&&tEv(d)?.k==='match')&&!(nomd1&&tEv(addD(d,1))?.k==='match'));
+    changeTM(T=>{for(const d of tg)T.days[d]=[...new Set([...tIds(d),id])]},`"${w.name}" assegnata a ${tg.length} ${tg.length===1?'giorno':'giorni'}`);tlAssign=null;tmLib()}
+  if(e.target.closest('[data-taclear]')){const tg=ds.filter(d=>tIds(d).includes(id));if(!tg.length){toast('Nessun giorno da togliere');return}
+    changeTM(T=>{for(const d of tg){T.days[d]=tIds(d).filter(x=>x!==id);if(!T.days[d].length)delete T.days[d]}},`"${w.name}" tolta da ${tg.length} ${tg.length===1?'giorno':'giorni'}`)}};
+$('#tl-list').onsubmit=e=>{e.preventDefault();const f=e.target.closest('[data-twf]');if(!f)return;const v=tReadEdit(f);v.ex=v.ex.filter(x=>x.n);
+  if(!v.name){toast('Dai un nome alla seduta');return}if(!v.ex.length){toast('Aggiungi almeno un esercizio o blocco');return}
+  const id=f.dataset.twf;tlEdit=null;
+  if(id==='new'){const nw={id:gNewId(),...v};changeTM(T=>T.lib.unshift(nw),'Seduta creata: ora assegnala ai giorni');tlAssign=nw.id;tmLib()}
+  else changeTM(T=>{const i=T.lib.findIndex(x=>x.id===id);if(i>=0)T.lib[i]={...T.lib[i],...v}},'Seduta salvata')};
+
+/* Carico */
+function tmLoad(){
+  const t=today(),m0=monOf(t),W=[...Array(8)].map((_,i)=>addD(m0,-7*(7-i)));
+  const wk=W.map(m=>{const ds=[...Array(7)].map((_,i)=>addD(m,i));const L=ds.reduce((s,d)=>{const x=tLoad(d);s.t+=x.team;s.s+=x.sc;return s},{t:0,s:0});
+    const as=ds.filter(d=>d<=t).flatMap(d=>tIds(d).map(id=>[d,id]));return{m,...L,tot:L.t+L.s,as:as.length,dn:as.filter(([d,id])=>tSess(d,id)?.st==='ok').length}});
+  const sum=(a,b)=>{let s=0;for(let d=a;d<=b;d=addD(d,1))s+=tLoad(d).tot;return s};
+  const ac=sum(addD(t,-6),t),ch=sum(addD(t,-27),t)/4,hist=sum(addD(t,-27),addD(t,-21))>0,r=ch&&hist?ac/ch:null;
+  const z=r==null?null:r<0.8?['y','basso: il carico sta calando']:r<=1.3?['g','nella fascia di sicurezza']:r<=1.5?['y','in aumento: attenzione']:['r','alto: rischio maggiore di infortunio'];
+  const c4=wk.slice(-4).reduce((s,x)=>({a:s.a+x.as,d:s.d+x.dn}),{a:0,d:0});
+  $('#tc-kpi').innerHTML=`<div class="mini"><div class="hint">Carico ultimi 7 giorni</div><div class="num">${nf(ac,0)} UA</div><div class="hint">media delle ultime 4 settimane ${nf(ch,0)} UA</div></div>
+    <div class="mini"><div class="hint">Rapporto acuto : cronico</div><div class="num">${r==null?'—':nf(r,2)}</div><div class="hint">${z?`<span class="flag ${z[0]}">${z[0]==='g'?'✓':'!'}</span> ${esc(z[1])}`:'Serve almeno un mese di sedute registrate'}</div></div>
+    <div class="mini"><div class="hint">Forza e cardio · 4 settimane</div><div class="num">${c4.d}/${c4.a}</div><div class="hint">${c4.a?Math.round(c4.d/c4.a*100)+'% delle sedute assegnate fatte':'nessuna seduta assegnata'}</div></div>`;
+  const mx=Math.max(1,...wk.map(x=>x.tot)),H=160;
+  $('#tc-chart').innerHTML=`<div class="tcl" aria-hidden="true"><span><i class="k-team"></i>Squadra e partite</span><span><i class="k-sc"></i>Forza e cardio</span></div>
+    <div class="tcb" role="img" aria-label="Carico settimanale delle ultime 8 settimane: dettagli nella tabella sotto">${wk.map(x=>`<div class="tcc" title="Settimana dal ${esc(fdate(x.m,{day:'numeric',month:'short'}))}: squadra ${nf(x.t,0)} UA · forza e cardio ${nf(x.s,0)} UA · totale ${nf(x.tot,0)} UA">
+      <div class="tcv">${x.tot?nf(x.tot,0):''}</div><div class="tcs" style="height:${Math.round(x.tot/mx*H)}px">${x.s?`<i class="k-sc" style="flex:${x.s}"></i>`:''}${x.t?`<i class="k-team" style="flex:${x.t}"></i>`:''}</div>
+      <div class="hint">${esc(fdate(x.m,{day:'numeric',month:'short'}))}</div></div>`).join('')}</div>`;
+  const rows=[];for(let i=0;i<14;i++){const d=addD(t,-i),l=logs[d];
+    if(l&&l.k&&l.st==='ok')rows.push([d,evTxt({k:l.k,t:TMD.ev[d]?.t}),l.min,l.rpe]);
+    for(const id of Object.keys(gym[d]?.s||{})){const s=gym[d].s[id],w=tById(id);if(s.st==='ok')rows.push([d,w?w.name:'Seduta',s.min||pMin(w?.min),s.rpe])}}
+  $('#tc-tab').innerHTML=`<thead><tr><th>Giorno</th><th>Attività</th><th>Minuti</th><th>RPE</th><th>Carico</th></tr></thead><tbody>${rows.length?rows.map(([d,n,mn,rp])=>`<tr><td>${esc(fdate(d,{weekday:'short',day:'numeric',month:'short'}))}</td><td>${esc(n)}</td><td>${esc(mn||'—')}</td><td>${esc(rp||'—')}</td><td>${mn&&rp?nf(mn*rp,0)+' UA':'—'}</td></tr>`).join(''):'<tr><td colspan="5" class="hint">Ancora nessuna seduta registrata con minuti e RPE.</td></tr>'}</tbody>`}
+
+let rdHome=null;
+function renderTeam(){
+  $('#onb').hidden=true;
+  if(!rdHome){const r=$('#readiness');rdHome=[r.parentNode,r.nextSibling]}
+  $('#tw-ready').appendChild($('#readiness'));
+  sel=tsel;tmHome();tmWeek();tmLib();tmLoad();renderReady();renderSide()}
+function leaveTeam(){if(rdHome&&$('#readiness').parentNode!==rdHome[0])rdHome[0].insertBefore($('#readiness'),rdHome[1]);
+  if(!byDate[sel]){const t=today();sel=byDate[t]?t:(t<DAYS[0].d?DAYS[0].d:DAYS[DAYS.length-1].d);wk=weekOf(sel)}}
+
 /* viste */
 const VIEWS=['home','allenamento','palestra','andamento','alimentazione','guida','obiettivo','profilo'];
 function route(){
-  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';
+  const h=location.hash.slice(1);let v=VIEWS.includes(h)?h:'home';if(TM()&&['alimentazione','guida','obiettivo'].includes(v))v='home';
   document.querySelectorAll('[data-v]').forEach(el=>el.hidden=el.dataset.v!==v);
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   window.scrollTo(0,0);

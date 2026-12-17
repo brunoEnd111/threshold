@@ -260,6 +260,24 @@ function planMap(pdef,goal,plan){
   for(const d in m){const k=shD(d,-sh);const a=sd[k];
     m[d].gym=Array.isArray(a)?a.some(i=>ids.has(i)):(ids.has(/palestra\s*b\b|forza\s*b\b/i.test(m[d].t||'')?'B':'A')&&/\bforza\b|palestra/i.test(m[d].t||''))}
   return m}
+function wk0(){const t=today(),x=pd(t);x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)}
+function teamCard(a,D,L,Rd,Gy,so,mon,t){
+  const tm=D.plan?.tm||{},lib=Array.isArray(tm.lib)?tm.lib:[],ids=new Set(lib.map(w=>w.id)),days=tm.days||{},wk=[...Array(7)].map((_,i)=>shD(mon,i));
+  const as=wk.flatMap(d=>(days[d]||[]).filter(i=>ids.has(i)).map(i=>[d,i])),dn=as.filter(([d,i])=>Gy[d]?.s?.[i]?.st==='ok').length;
+  const mn=w=>{const m=String(w?.min||'').match(/\d+/);return m?+m[0]:0};
+  const ld=d=>{let s=0;const l=L[d];if(l?.k&&l.st==='ok')s+=(+l.min||0)*(+l.rpe||0);for(const[i,x]of Object.entries(Gy[d]?.s||{}))if(x.st==='ok')s+=(+x.min||mn(lib.find(w=>w.id===i)))*(+x.rpe||0);return s};
+  let ac=0,ch=0,hs=0;for(let i=0;i<28;i++){const v=ld(shD(t,-i));ch+=v;if(i<7)ac+=v;if(i>=21)hs+=v}const ratio=ch&&hs?ac/(ch/4):null;
+  const acts=[];for(const d of Object.keys(L))if(L[d].k&&L[d].st==='ok')acts.push([d,L[d].k==='match'?'Partita':'Squadra',L[d].rpe]);
+  for(const d of Object.keys(Gy))for(const[i,x]of Object.entries(Gy[d]?.s||{}))if(x.st==='ok')acts.push([d,lib.find(w=>w.id===i)?.name||'Seduta',x.rpe]);
+  acts.sort((x,y)=>y[0].localeCompare(x[0]));const last=acts.find(x=>x[0]<=t);
+  const rdD=Object.keys(Rd).sort().at(-1),rdl=rdD?Rd[rdD]:null,f=[],hasPlan=!!(lib.length||Object.keys(days).length);
+  if(!hasPlan)f.push(['y','Programma da preparare']);
+  if(rdl?.lv==='rosso'&&rdD>=shD(t,-1))f.push(['r','Readiness rossa']);else if(rdl?.lv==='giallo'&&rdD>=shD(t,-1))f.push(['y','Readiness gialla']);else if(rdl?.lv==='verde'&&rdD>=shD(t,-1))f.push(['g','Readiness verde']);
+  if((rdl?.ctx||[]).includes('ill')&&rdD>=shD(t,-2))f.push(['r','Malattia']);
+  const miss=as.filter(([d,i])=>d<t&&Gy[d]?.s?.[i]?.st!=='ok').length;if(miss)f.push(['y',`${miss} ${miss===1?'seduta S&C non fatta':'sedute S&C non fatte'}`]);
+  if(ratio!=null&&ch>0&&ratio>1.5)f.push(['r',`Carico in forte aumento (${ratio.toFixed(2)})`]);else if(ratio!=null&&ch>0&&ratio>1.3)f.push(['y',`Carico in aumento (${ratio.toFixed(2)})`]);
+  if(acts.some(x=>x[0]>=shD(t,-6)&&+x[2]>=9))f.push(['y','RPE ≥ 9']);
+  return{...a,team:true,so,spn:so.free&&D.sport?.name?D.sport.name:so.n,days:null,goal:null,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan,D,as:as.length,dn,ac,ratio,last,lastD:last?.[0]}}
 const isSess=x=>x&&(+x.km>0||!/^(riposo|recupero|da definire)/i.test(x.t||''));
 async function coachScreen(){
   const el=document.createElement('section');el.className='oe-coach';el.id='oe-coach';document.body.appendChild(el);
@@ -282,7 +300,7 @@ async function coachScreen(){
   async function load(){
     const{data:ath,error}=await sb.from('profiles').select('id,name,created_at').eq('coach_id',OE.me).order('name');
     if(error){$('#oe-l').innerHTML=`<p class="oe-msg err">${esc(errIt(error))}</p>`;return}
-    const ids=ath.map(a=>a.id),t=today(),from=shD(t,-13);let docs=[];
+    const ids=ath.map(a=>a.id),t=today(),from=shD(t,-27);let docs=[];
     if(ids.length){
       const q1=sb.from('docs').select('owner,id,data').in('owner',ids).in('id',['goal','pdef','plan','profile','sport']);
       const q2=sb.from('docs').select('owner,id,data').in('owner',ids).gte('id',from).lt('id','3');
@@ -291,6 +309,8 @@ async function coachScreen(){
       const rs=await Promise.all([q1,q2,q3,q4]);for(const r of rs)if(r.data)docs.push(...r.data)}
     const mon=(()=>{const x=pd(t);x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)})();
     A=ath.map(a=>{const D={},L={},Rd={},Gy={};for(const d of docs)if(d.owner===a.id){if(/^\d{4}-/.test(d.id))L[d.id]=d.data;else if(/^r-/.test(d.id))Rd[d.id.slice(2)]=d.data;else if(/^g-\d/.test(d.id))Gy[d.id.slice(2)]=d.data;else D[d.id]=d.data}
+      const SP0=window.OE_SPORTS?.SPORTS||[],so0=SP0.find(o=>o.id===D.sport?.id);
+      if(so0?.g==='squadra')return teamCard(a,D,L,Rd,Gy,so0,wk0(),t);
       const goal=D.goal,pm=planMap(D.pdef,goal,D.plan),pStart=Object.keys(pm).sort()[0],wk=[...Array(7)].map((_,i)=>shD(mon,i));
       const pl=wk.map(d=>pm[d]).filter(Boolean),plKm=pl.reduce((s,x)=>s+(+x.km||0),0),plN=pl.filter(isSess).length;
       const done=wk.filter(d=>d<=t&&L[d]&&L[d].st!=='skip'),dnKm=done.reduce((s,d)=>s+(+L[d].km||0),0);
@@ -320,15 +340,23 @@ async function coachScreen(){
     L.sort(by[o]);
     $('#oe-sum').innerHTML=`<span><b>${A.length}</b> ${A.length===1?'atleta':'atleti'}</span><span><b>${A.filter(a=>a.f.some(x=>x[0]==='r')).length}</b> da controllare</span><span><b>${A.filter(a=>!a.hasPlan).length}</b> senza piano</span>${A.some(a=>!a.so)?`<span><b>${A.filter(a=>!a.so).length}</b> senza sport</span>`:''}`;
     if(!A.length){$('#oe-l').innerHTML=`<div class="oe-empty"><h3>Nessun atleta ancora</h3><p class="hint">Manda il link di invito: quando un atleta crea l'account, lo trovi qui e puoi preparargli il piano.</p></div>`;return}
-    const opts=id=>A.filter(a=>a.hasPlan&&a.id!==id).map(a=>`<option value="${a.id}">${esc(a.name||'Atleta')}</option>`).join('');
-    $('#oe-l').innerHTML=L.map(a=>{const pc=a.plKm?Math.min(100,Math.round(a.dnKm/a.plKm*100)):0;
+    const opts=x=>A.filter(a=>a.hasPlan&&a.id!==x.id&&!!a.team===!!x.team).map(a=>`<option value="${a.id}">${esc(a.name||'Atleta')}</option>`).join('');
+    $('#oe-l').innerHTML=L.map(a=>{if(a.team)return`<article class="oe-ath${a.f.some(x=>x[0]==='r')?' warn':''}" data-id="${a.id}">
+      <div class="top2"><div><h3>${esc(a.name||'Atleta senza nome')}</h3><div class="oe-sp">${spSel(a)}</div><div class="hint">${esc(a.D.profile?.team||'')}${a.D.profile?.pos?' · '+esc(a.D.profile.pos):''}</div></div></div>
+      ${a.hasPlan?`<div><div class="hint">Questa settimana: forza e cardio <b>${a.dn}/${a.as}</b> · carico 7 gg <b>${nf(a.ac,0)} UA</b>${a.ratio!=null&&a.ac?` · acuto:cronico ${a.ratio.toFixed(2)}`:''}</div><div class="oe-bar" aria-hidden="true"><i style="width:${a.as?Math.round(a.dn/a.as*100):0}%"></i></div></div>`:''}
+      <div class="hint">${a.last?`Ultima attività ${fdate(a.last[0],{weekday:'short',day:'numeric',month:'short'})}: ${esc(a.last[1])}${a.last[2]?' · RPE '+esc(a.last[2]):''}`:'Nessuna attività registrata'}</div>
+      <div class="oe-flags">${a.f.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>
+      <div class="oe-acts"><button type="button" class="pri" data-open>${a.hasPlan?'Apri':'Prepara il programma'}</button>
+        ${opts(a)?`<select data-cp aria-label="Copia il programma da un altro atleta"><option value="">Copia il programma di…</option>${opts(a)}</select>`:''}
+        <button type="button" data-rm>Rimuovi</button></div></article>`;
+      const pc=a.plKm?Math.min(100,Math.round(a.dnKm/a.plKm*100)):0;
       return`<article class="oe-ath${a.f.some(x=>x[0]==='r')?' warn':''}" data-id="${a.id}">
       <div class="top2"><div><h3>${esc(a.name||'Atleta senza nome')}</h3><div class="oe-sp">${spSel(a)}</div><div class="hint">${a.goal?.name?`${esc(a.goal.name)} · ${fdate(a.goal.date,{day:'numeric',month:'short',year:'numeric'})}${a.days!=null?` · ${a.days>=0?a.days+' giorni':'conclusa'}`:''}`:'Gara non impostata'}</div></div></div>
       ${a.hasPlan&&a.pStart>today()?`<div class="hint">Il piano inizia ${fdate(a.pStart,{weekday:'long',day:'numeric',month:'long'})}</div>`:a.hasPlan?`<div><div class="hint">Questa settimana: <b>${nf(a.dnKm)}</b> di ${nf(a.plKm)} km · ${a.dnN}/${a.plN} sedute${a.gyN?` · palestra ${a.gyD}/${a.gyN}`:''}</div><div class="oe-bar" aria-hidden="true"><i style="width:${pc}%"></i></div></div>`:''}
       <div class="hint">${a.lastD?`Ultima uscita ${fdate(a.lastD,{weekday:'short',day:'numeric',month:'short'})}: ${nf(a.last.km)} km${a.last.rpe?` · RPE ${a.last.rpe}`:''}${a.last.notes?` · “${esc(String(a.last.notes).slice(0,80))}”`:''}`:'Nessuna uscita registrata'}</div>
       <div class="oe-flags">${a.f.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>
       <div class="oe-acts"><button type="button" class="pri" data-open>${a.hasPlan?'Apri':'Crea il piano'}</button>
-        ${opts(a.id)?`<select data-cp aria-label="Copia il piano da un altro atleta"><option value="">Copia il piano di…</option>${opts(a.id)}</select>`:''}
+        ${opts(a)?`<select data-cp aria-label="Copia il piano da un altro atleta"><option value="">Copia il piano di…</option>${opts(a)}</select>`:''}
         <button type="button" data-rm>Rimuovi</button></div></article>`}).join('')}
   function spSel(a){const SO=window.OE_SPORTS||{SPORTS:[],SPG:{}};
     return`<select data-sp aria-label="Sport di ${esc(a.name||'atleta')}"${a.so?'':' class="need"'}>${a.so?'':'<option value="">Assegna lo sport…</option>'}${Object.entries(SO.SPG).map(([g,gn])=>`<optgroup label="${esc(gn)}">${SO.SPORTS.filter(x=>x.g===g).map(x=>`<option value="${x.id}"${a.so?.id===x.id?' selected':''}>${esc(x.id===a.so?.id?a.spn:x.n)}</option>`).join('')}</optgroup>`).join('')}</select>`}
@@ -341,6 +369,8 @@ async function coachScreen(){
       const data={id:o.id,at:Date.now()};if(o.free){const nm=prompt('Quale sport di squadra?',a.so?.id==='squadra'?a.spn:'');if(nm&&nm.trim())data.name=nm.trim().slice(0,40)}
       sp.disabled=true;const{error}=await sb.from('docs').upsert({owner:a.id,id:'sport',data});if(error){alert(errIt(error));draw()}else load();return}
     const s=e.target.closest('[data-cp]');if(!s||!s.value)return;const art=s.closest('[data-id]'),to=A.find(x=>x.id===art.dataset.id),src=A.find(x=>x.id===s.value);s.value='';
+    if(to.team){if(!confirm(`Copiare il programma di ${src.name} (sedute, giorni assegnati e impegni di squadra) su ${to.name}?${to.hasPlan?' Il programma attuale di '+to.name+' viene sostituito (le sedute registrate restano).':''}`))return;
+      const{error}=await sb.from('docs').upsert({owner:to.id,id:'plan',data:{...(to.D.plan||{ov:{},off:0}),tm:src.D.plan.tm,at:Date.now()}});if(error)alert(errIt(error));else load();return}
     if(!confirm(`Copiare il piano di ${src.name} su ${to.name}?${to.hasPlan?' Il piano attuale di '+to.name+' viene sostituito (le uscite registrate restano).':''}${to.goal?' Il piano si sposta sulla data della gara di '+to.name+'.':' Anche la gara di '+src.name+' viene impostata.'}`))return;
     const rows=[{owner:to.id,id:'pdef',data:{...src.D.pdef,at:Date.now()}},{owner:to.id,id:'plan',data:{ov:src.D.plan?.ov||{},off:+src.D.plan?.off||0,...(src.D.plan?.str?{str:src.D.plan.str}:{}),at:Date.now()}}];
     if(!to.goal&&src.goal)rows.push({owner:to.id,id:'goal',data:{...src.goal,at:Date.now()}});
