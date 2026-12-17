@@ -49,7 +49,7 @@ html.oe-fab-on body::after,html.oe-fab-on .oe-coach::after,html.oe-fab-on .onb::
 html.oe-fab-on .toast{bottom:calc(72px + env(safe-area-inset-bottom))}html.oe-fab-on{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .oe-ch{background:#1b1c1f;color:#fff;padding:18px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .oe-ch h1{font-size:28px;margin:0}.oe-ch .hint{color:#c9c9c4}
-.oe-cw{max-width:1200px;margin:0 auto;padding:20px max(5vw,16px) 90px;display:grid;gap:18px}
+.oe-cw[hidden]{display:none}.oe-cw{max-width:1200px;margin:0 auto;padding:20px max(5vw,16px) 90px;display:grid;gap:18px}
 .oe-inv{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
 .oe-code{font:700 30px/1 ui-monospace,monospace;letter-spacing:.14em;color:var(--cyp)}
 .oe-sum{display:flex;gap:10px;flex-wrap:wrap}.oe-sum span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
@@ -330,16 +330,20 @@ const isSess=x=>x&&(+x.km>0||!/^(riposo|recupero|da definire)/i.test(x.t||''));
 async function coachScreen(){
   const el=document.createElement('section');el.className='oe-coach';el.id='oe-coach';document.body.appendChild(el);
   const P=OE.profile,link=appURL()+'?invito='+encodeURIComponent(P.invite||'');
-  el.innerHTML=`<div class="oe-ch"><div><h1>Threshold · Allenatore</h1><div class="hint">Ciao ${esc((P.name||'').split(' ')[0]||'coach')}: ecco i tuoi atleti</div></div><div class="oe-acts"><button type="button" id="oe-me">Il mio allenamento</button></div></div>
-  <div class="oe-cw">
-    <div class="oe-inv"><h2 style="margin:0">Invita un atleta</h2>
-      <div class="hint">L'atleta apre il link (o inserisce il codice dal pulsante con il suo nome, in basso a sinistra) e crea il suo account: compare qui sotto.</div>
+  el.innerHTML=`<div class="oe-ch"><div><h1>Threshold · Allenatore</h1><div class="hint">Ciao ${esc((P.name||'').split(' ')[0]||'coach')}: ecco i tuoi atleti</div></div><div class="oe-acts"><button type="button" id="oe-invb">+ Invita atleti</button><button type="button" id="oe-me">Il mio allenamento</button></div></div>
+  <div class="oe-cw" id="oe-invp" hidden>
+    <div><button type="button" id="oe-invx">← Atleti</button></div>
+    <h2 style="margin:0">Invita un atleta</h2>
+    <div class="oe-inv"><h2 style="margin:0">Il tuo codice invito</h2>
+      <div class="hint">L'atleta apre il link (o inserisce il codice dal pulsante con il suo nome, in basso a sinistra) e crea il suo account: da quel momento lo trovi nella lista dei tuoi atleti.</div>
       <div class="oe-code">${esc(P.invite||'—')}</div>
       <div class="oe-acts"><button type="button" id="oe-cl">Copia link di invito</button><input readonly value="${esc(link)}" style="flex:1;min-width:220px" aria-label="Link di invito"></div>
       <div class="hint" style="margin-top:4px">Oppure invialo per email: si apre la tua posta con il messaggio già scritto.</div>
       <div class="oe-acts" id="oe-mf"><input type="text" inputmode="email" id="oe-me-to" placeholder="Email dell'atleta (anche più di una, separate da virgola)" autocomplete="off" style="flex:1;min-width:220px" aria-label="Email degli atleti da invitare"><button type="button" id="oe-ms">Invita via email</button><button type="button" id="oe-sh" hidden>Condividi…</button></div>
       <p class="oe-msg" id="oe-mm" role="status" hidden></p>
     </div>
+  </div>
+  <div class="oe-cw" id="oe-main">
     <div class="oe-sum" id="oe-sum"></div>
     <div class="oe-tools"><label>Cerca<input id="oe-q" placeholder="Nome atleta"></label><label>Squadra<select id="oe-tf"><option value="">Tutte</option></select></label><label>Sport<select id="oe-sf"><option value="">Tutti</option></select></label><label>Ordina<select id="oe-o"><option value="warn">Prima chi ha segnalazioni</option><option value="name">Nome</option><option value="race">Gara più vicina</option><option value="last">Ultima uscita</option></select></label><button type="button" id="oe-rf">Aggiorna</button></div>
     <section class="oe-grp" id="oe-grp" hidden>
@@ -359,6 +363,9 @@ async function coachScreen(){
       const many=to.length>1,href='mailto:'+(many?'':encodeURIComponent(to[0]))+'?'+(many?'bcc='+to.map(encodeURIComponent).join(',')+'&':'')+'subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(txt);
       location.href=href;mm(many?`Ho aperto la tua email con ${to.length} destinatari in copia nascosta: controlla il testo e premi Invia.`:'Ho aperto la tua email con il messaggio pronto: controlla e premi Invia. Se non si apre nulla, usa "Copia link di invito".')};
     if(navigator.share){$('#oe-sh').hidden=false;$('#oe-sh').onclick=()=>navigator.share({title:subj,text:txt}).catch(()=>{})}}
+  {const sync=()=>{const on=location.hash==='#invita';$('#oe-invp').hidden=!on;$('#oe-main').hidden=on;$('#oe-invb').hidden=on;el.scrollTop=0};
+    let pushed=false;$('#oe-invb').onclick=()=>{pushed=true;location.hash='invita'};$('#oe-invx').onclick=()=>{if(pushed){pushed=false;history.back()}else{history.replaceState(null,'',location.pathname+location.search);sync()}};
+    addEventListener('hashchange',sync);sync()}
   $('#oe-cl').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#oe-cl').textContent='Link copiato'}catch(e){el.querySelector('input[readonly]').select()}};
   let A=[],CL=[],GS=new Set(),gOpen=false;
   async function load(){
@@ -407,7 +414,7 @@ async function coachScreen(){
     const by={name:(a,b)=>(a.name||'').localeCompare(b.name||''),race:(a,b)=>(a.days??1e9)-(b.days??1e9),last:(a,b)=>(b.lastD||'').localeCompare(a.lastD||''),warn:(a,b)=>(b.f.filter(x=>x[0]==='r').length*10+b.f.length)-(a.f.filter(x=>x[0]==='r').length*10+a.f.length)||by.name(a,b)};
     L.sort(by[o]);
     $('#oe-sum').innerHTML=`<span><b>${A.length}</b> ${A.length===1?'atleta':'atleti'}</span><span><b>${A.filter(a=>a.f.some(x=>x[0]==='r')).length}</b> da controllare</span><span><b>${A.filter(a=>!a.hasPlan).length}</b> senza piano</span>${A.some(a=>!a.so)?`<span><b>${A.filter(a=>!a.so).length}</b> senza sport</span>`:''}`;
-    if(!A.length){$('#oe-l').innerHTML=`<div class="oe-empty"><h3>Nessun atleta ancora</h3><p class="hint">Manda il link di invito: quando un atleta crea l'account, lo trovi qui e puoi preparargli il piano.</p></div>`;return}
+    if(!A.length){$('#oe-l').innerHTML=`<div class="oe-empty"><h3>Nessun atleta ancora</h3><p class="hint">Invita i tuoi atleti dal pulsante <b>+ Invita atleti</b>: quando uno crea l'account, lo trovi qui e puoi preparargli il piano.</p><p><button type="button" data-goinv>+ Invita atleti</button></p></div>`;return}
     const opts=x=>A.filter(a=>a.hasPlan&&a.id!==x.id&&(a.grp||'classic')===(x.grp||'classic')).map(a=>`<option value="${a.id}">${esc(a.name||'Atleta')}</option>`).join('');
     $('#oe-l').innerHTML=L.map(a=>{if(a.team)return`<article class="oe-ath${a.f.some(x=>x[0]==='r')?' warn':''}" data-id="${a.id}">
       <div class="top2"><div><h3>${esc(a.name||'Atleta senza nome')}</h3><div class="oe-sp">${spSel(a)}</div><div class="hint">${esc(a.D.profile?.team||'')}${a.D.profile?.pos&&!a.tri?' · '+esc(a.D.profile.pos):''}</div>${a.tri?`<div class="hint">${a.race?`${esc(a.race[1])} · ${fdate(a.race[0],{day:'numeric',month:'short',year:'numeric'})} · ${dBetween(today(),a.race[0])} giorni`:'Nessuna gara in calendario'}</div>`:''}</div><label class="oe-ck"><input type="checkbox" data-sel${GS.has(a.id)?' checked':''}> Seleziona</label></div>
@@ -485,7 +492,7 @@ async function coachScreen(){
   function spSel(a){const SO=window.OE_SPORTS||{SPORTS:[],SPG:{}};
     return`<select data-sp aria-label="Sport di ${esc(a.name||'atleta')}"${a.so?'':' class="need"'}>${a.so?'':'<option value="">Assegna lo sport…</option>'}${Object.entries(SO.SPG).map(([g,gn])=>`<optgroup label="${esc(gn)}">${SO.SPORTS.filter(x=>x.g===g).map(x=>`<option value="${x.id}"${a.so?.id===x.id?' selected':''}>${esc(x.id===a.so?.id?a.spn:x.n)}</option>`).join('')}</optgroup>`).join('')}</select>`}
   $('#oe-q').oninput=draw;$('#oe-o').onchange=draw;$('#oe-sf').onchange=draw;$('#oe-rf').onclick=()=>load();
-  $('#oe-l').onclick=async e=>{const art=e.target.closest('[data-id]');if(!art)return;const a=A.find(x=>x.id===art.dataset.id);
+  $('#oe-l').onclick=async e=>{if(e.target.closest('[data-goinv]')){$('#oe-invb').click();return}const art=e.target.closest('[data-id]');if(!art)return;const a=A.find(x=>x.id===art.dataset.id);
     if(e.target.closest('[data-open]'))go('a='+a.id);
     if(e.target.closest('[data-rm]')){if(!confirm(`Rimuovere ${a.name||'questo atleta'}? Non vedrai più i suoi dati; lui mantiene tutto e potrà gestire il piano da solo.`))return;const{error}=await sb.rpc('remove_athlete',{a:a.id});if(error)alert(errIt(error));else load()}};
   $('#oe-l').onchange=async e=>{const ck=e.target.closest('[data-sel]');if(ck){const id=ck.closest('[data-id]').dataset.id;if(ck.checked)GS.add(id);else GS.delete(id);grp();return}
