@@ -192,6 +192,43 @@ async function getProfile(uid){
   return{id:uid,name:'',role:'athlete',coach_id:null}}
 async function coachName(id){if(!id)return'';const{data}=await sb.from('profiles').select('name').eq('id',id).maybeSingle();return data?.name||'il tuo allenatore'}
 
+/* ---------- promemoria push (funzione "notify") ---------- */
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&window.isSecureContext;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function swReg(){if(!pushOk())return null;return Promise.race([navigator.serviceWorker.ready,new Promise(ok=>setTimeout(()=>ok(null),5000))])}
+async function pushSub(){const r=await swReg();return r?r.pushManager.getSubscription():null}
+async function pushForget(){try{if(!pushOk())return;const r=await Promise.race([navigator.serviceWorker.getRegistration(),new Promise(ok=>setTimeout(ok,800))]);const s=r?.pushManager&&await r.pushManager.getSubscription();if(s)await sb.from('push_subs').delete().eq('endpoint',s.endpoint)}catch(e){}}
+async function ntInvoke(body){const{data,error}=await sb.functions.invoke('notify',{body});if(error){let c='';try{c=(await error.context?.json())?.error?.code||''}catch(e){}throw Object.assign(new Error(c||error.message),{code:c||error.name})}return data}
+const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+async function remindBox(box){
+  const H='<b>Promemoria</b>',msg=(t,e)=>{const x=box.querySelector('.oe-ntm');if(x){x.textContent=t;x.classList.toggle('err',!!e)}};
+  if(!pushOk()){box.innerHTML=H+(isIOS()&&!standalone()?`<span class="hint">Su iPhone e iPad le notifiche arrivano solo dall'app installata: tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>, apri Threshold dall'icona e torna qui.</span>`:`<span class="hint">Questo browser non supporta le notifiche. Prova con Chrome, Edge, Firefox o Safari aggiornati.</span>`);return}
+  if(Notification.permission==='denied'){box.innerHTML=H+`<span class="hint">Le notifiche sono bloccate per questo sito: riattivale dalle impostazioni del browser (o del telefono, alla voce Threshold) e riapri questo pannello.</span>`;return}
+  let sub=null,row=null;try{sub=await pushSub();if(sub){const{data}=await sb.from('push_subs').select('*').eq('endpoint',sub.endpoint).maybeSingle();row=data}}catch(e){}
+  if(!row){box.innerHTML=H+`<span class="hint">Ricevi al mattino le sedute del giorno e l'invito a compilare la readiness, e la sera un promemoria se non hai ancora registrato l'allenamento.</span><div class="row2"><button type="button" class="oe-nton">Attiva promemoria</button></div><p class="oe-msg oe-ntm" role="status"></p>`;
+    box.querySelector('.oe-nton').onclick=async ev=>{const bt=ev.target;bt.disabled=true;msg('Attivo…');
+      try{if(await Notification.requestPermission()!=='granted'){msg('Permesso negato: senza il permesso non posso mandarti notifiche.',true);bt.disabled=false;return}
+        const reg=await swReg();if(!reg)throw new Error('sw');const{key}=await ntInvoke({action:'vapid'});
+        let s=await reg.pushManager.getSubscription();
+        if(s){const k=s.options?.applicationServerKey;if(k&&btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==key){await s.unsubscribe();s=null}}
+        if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(key)});
+        const j=s.toJSON(),tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Rome';
+        await sb.from('push_subs').delete().eq('endpoint',j.endpoint);
+        const{error}=await sb.from('push_subs').insert({endpoint:j.endpoint,user_id:OE.me,p256dh:j.keys.p256dh,auth:j.keys.auth,tz});
+        if(error)throw error;remindBox(box)}
+      catch(e){bt.disabled=false;msg(/relation|push_subs|schema cache/i.test(e.message||'')?'Manca la tabella dei promemoria su Supabase: esegui il file notify.sql.':e.code==='FunctionsHttpError'||e.code==='FunctionsFetchError'||e.code==='FunctionsRelayError'||/404|not found/i.test(e.message||'')?'La funzione "notify" non risponde: controlla che sia pubblicata con "Verify JWT" disattivato.':'Attivazione non riuscita: '+(e.message||e),true)}};return}
+  box.innerHTML=H+`<span class="hint">Attivi su questo dispositivo.</span>
+    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="oe-ama" ${row.am_on!==false?'checked':''} style="width:auto"> Mattino, sedute e readiness <input type="time" class="oe-am" value="${esc(row.am)}" step="900" style="width:auto;margin-left:auto"></label>
+    <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="oe-pma" ${row.pm_on!==false?'checked':''} style="width:auto"> Sera, se non hai registrato <input type="time" class="oe-pm" value="${esc(row.pm)}" step="900" style="width:auto;margin-left:auto"></label>
+    <div class="row2"><button type="button" class="oe-nts">Salva orari</button><button type="button" class="oe-ntt">Invia una prova</button><button type="button" class="oe-ntoff">Disattiva</button></div><p class="oe-msg oe-ntm" role="status"></p>`;
+  const q=c=>box.querySelector(c);
+  q('.oe-nts').onclick=async()=>{const am=q('.oe-am').value||'07:30',pm=q('.oe-pm').value||'20:30';
+    const{error}=await sb.from('push_subs').update({am,pm,am_on:q('.oe-ama').checked,pm_on:q('.oe-pma').checked,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||row.tz}).eq('endpoint',row.endpoint);msg(error?'Salvataggio non riuscito.':'Orari salvati.',!!error)};
+  q('.oe-ntt').onclick=async()=>{msg('Invio…');try{await ntInvoke({action:'test'});msg('Inviata: dovrebbe arrivare tra pochi secondi.')}catch(e){msg(e.code==='no_subscription'?'Iscrizione non trovata: disattiva e riattiva.':'Invio non riuscito. Riprova o disattiva e riattiva i promemoria.',true)}};
+  q('.oe-ntoff').onclick=async()=>{try{await sb.from('push_subs').delete().eq('endpoint',row.endpoint);const s=await pushSub();if(s)await s.unsubscribe()}catch(e){}remindBox(box)};
+}
+
 /* ---------- pulsante account e pannello ---------- */
 function fab(){
   const f=document.createElement('div');f.className='oe-fab';
@@ -213,6 +250,7 @@ async function panel(pn){
      `<label>Hai un codice dal tuo allenatore?<input id="oe-cd" maxlength="8" autocapitalize="characters" placeholder="es. K7Q2MX"></label><div class="row2"><button type="button" id="oe-jn">Collegati</button></div>
       <details><summary>Sei un allenatore?</summary><p class="hint">Diventando allenatore ottieni il pannello atleti e un codice invito da dare ai tuoi atleti. Il tuo allenamento personale resta disponibile.</p><button type="button" id="oe-bc">Diventa allenatore</button></details>`}
    <div id="oe-sv" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px"><b>Strava</b><span class="hint">Controllo…</span></div>
+   <div id="oe-nt" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px"><b>Promemoria</b><span class="hint">Controllo…</span></div>
    <details><summary>Backup dei tuoi dati</summary><div style="display:grid;gap:8px;margin-top:8px">
      <p class="hint">Esporta tutti i tuoi dati (piano, uscite, readiness, profilo, scarpe, foto) in un file, oppure importali da un backup, anche dalla versione precedente su Claude.</p>
      <div class="row2"><button type="button" id="oe-ex">Esporta backup</button><input type="file" id="oe-imf" accept=".json,application/json" hidden><button type="button" id="oe-im">Importa backup</button></div></div></details>
@@ -220,7 +258,8 @@ async function panel(pn){
    <div class="row2"><button type="button" id="oe-out">Esci</button></div>`;
   const $=s=>pn.querySelector(s),msg=(t,e)=>{const x=$('#oe-pm');x.textContent=t;x.classList.toggle('err',!!e)};
   $('#oe-nms').onclick=async()=>{const n=$('#oe-nm').value.trim();const{error}=await sb.from('profiles').update({name:n}).eq('id',OE.me);if(error)msg(errIt(error),true);else{P.name=n;msg('Nome salvato')}};
-  $('#oe-out').onclick=async()=>{await sb.auth.signOut();try{for(const k of Object.keys(localStorage))if(/^oe-cache-/.test(k))localStorage.removeItem(k)}catch(e){}go('')};
+  $('#oe-out').onclick=async()=>{await pushForget();await sb.auth.signOut();try{for(const k of Object.keys(localStorage))if(/^oe-cache-/.test(k))localStorage.removeItem(k)}catch(e){}go('')};
+  remindBox($('#oe-nt'));
   (async()=>{const box=$('#oe-sv'),st=await stravaStatus(true);
     if(st.unavailable||!st.client_id&&!st.connected){
       const r=String(st.raw||''),why=r==='strava_not_configured'?'Mancano i segreti STRAVA_CLIENT_ID e STRAVA_CLIENT_SECRET nella funzione (Edge Functions → Secrets).':r==='HTTP 404'||/NOT_FOUND|not found/i.test(st.detail||'')?'La funzione "strava" non è stata trovata: controlla che esista con questo nome esatto.':r==='HTTP 401'||r==='unauthorized'?'La funzione rifiuta l\'accesso: disattiva "Verify JWT" nelle sue impostazioni.':r==='FunctionsFetchError'||r==='FunctionsRelayError'?'La funzione non risponde: controlla che sia stata pubblicata (Deploy).':'Errore della funzione: '+esc(r+' '+(st.detail||''));
