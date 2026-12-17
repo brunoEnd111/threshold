@@ -332,6 +332,9 @@ async function coachScreen(){
       <div class="hint">L'atleta apre il link (o inserisce il codice dal pulsante con il suo nome, in basso a sinistra) e crea il suo account: compare qui sotto.</div>
       <div class="oe-code">${esc(P.invite||'—')}</div>
       <div class="oe-acts"><button type="button" id="oe-cl">Copia link di invito</button><input readonly value="${esc(link)}" style="flex:1;min-width:220px" aria-label="Link di invito"></div>
+      <div class="hint" style="margin-top:4px">Oppure invialo per email: si apre la tua posta con il messaggio già scritto.</div>
+      <div class="oe-acts" id="oe-mf"><input type="text" inputmode="email" id="oe-me-to" placeholder="Email dell'atleta (anche più di una, separate da virgola)" autocomplete="off" style="flex:1;min-width:220px" aria-label="Email degli atleti da invitare"><button type="button" id="oe-ms">Invita via email</button><button type="button" id="oe-sh" hidden>Condividi…</button></div>
+      <p class="oe-msg" id="oe-mm" role="status" hidden></p>
     </div>
     <div class="oe-sum" id="oe-sum"></div>
     <div class="oe-tools"><label>Cerca<input id="oe-q" placeholder="Nome atleta"></label><label>Squadra<select id="oe-tf"><option value="">Tutte</option></select></label><label>Sport<select id="oe-sf"><option value="">Tutti</option></select></label><label>Ordina<select id="oe-o"><option value="warn">Prima chi ha segnalazioni</option><option value="name">Nome</option><option value="race">Gara più vicina</option><option value="last">Ultima uscita</option></select></label><button type="button" id="oe-rf">Aggiorna</button></div>
@@ -344,6 +347,14 @@ async function coachScreen(){
   </div>`;
   const $=s=>el.querySelector(s);
   $('#oe-me').onclick=()=>go('a=me');
+  {const cn=(P.name||'').trim()||'il tuo allenatore',subj='Invito su Threshold da '+cn,
+    txt=`Ciao!\n\nTi ho invitato su Threshold, l'app che useremo per i tuoi allenamenti: qui trovi le sedute che ti assegno e registri come sono andate.\n\n1. Apri questo link: ${link}\n2. Crea il tuo account (nome, email e password).\n3. Sei già collegato a me: non devi fare altro.\n\nSe ti chiede un codice, è ${P.invite||''}.\nSul telefono puoi aggiungere l'app alla schermata Home per averla come un'app vera.\n\n${cn}`;
+    const mm=(t,e)=>{const m=$('#oe-mm');m.hidden=false;m.textContent=t;m.classList.toggle('err',!!e)};
+    $('#oe-me-to').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#oe-ms').click()}};$('#oe-ms').onclick=()=>{const to=$('#oe-me-to').value.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean),bad=to.filter(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+      if(!to.length)return mm('Scrivi almeno un indirizzo email.',true);if(bad.length)return mm('Controlla questo indirizzo: '+bad[0],true);
+      const many=to.length>1,href='mailto:'+(many?'':encodeURIComponent(to[0]))+'?'+(many?'bcc='+to.map(encodeURIComponent).join(',')+'&':'')+'subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(txt);
+      location.href=href;mm(many?`Ho aperto la tua email con ${to.length} destinatari in copia nascosta: controlla il testo e premi Invia.`:'Ho aperto la tua email con il messaggio pronto: controlla e premi Invia. Se non si apre nulla, usa "Copia link di invito".')};
+    if(navigator.share){$('#oe-sh').hidden=false;$('#oe-sh').onclick=()=>navigator.share({title:subj,text:txt}).catch(()=>{})}}
   $('#oe-cl').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#oe-cl').textContent='Link copiato'}catch(e){el.querySelector('input[readonly]').select()}};
   let A=[],CL=[],GS=new Set(),gOpen=false;
   async function load(){
