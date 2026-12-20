@@ -1432,19 +1432,22 @@ $('#gym').onclick=async e=>{
   await putGym(d,st?{...G,st,at:Date.now()}:null,st==='ok'?'Palestra segnata come fatta':st==='skip'?'Palestra segnata come saltata':'Stato palestra annullato')};
 $('#gym').onchange=e=>{const s2=e.target.closest('[data-gadd]');if(!s2||!s2.value||!sel)return;const d=sel,id=s2.value,w=gById(id);changeStr(S=>setDayGym(d,[...gymIds(byDate[d]),id]),`${w?.name||'Seduta'} aggiunta`)};
 /* libreria palestra */
-let glEdit=null,glAssign=null;
+let glEdit=null,glAssign=null,glDraft=null,uiNow=false;
+for(const ev of ['click','change','submit'])document.addEventListener(ev,()=>{uiNow=true;setTimeout(()=>uiNow=false)},true);
 const gNewId=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function gUses(id){const t=today(),ds=DAYS.filter(x=>gymIds(x).includes(id)).map(x=>x.d);return{n:ds.length,next:ds.find(d=>d>=t)}}
 function renderLib(){
   const el=$('#glib');if(!el||!DAYS.length)return;const ed=canStr();$('#gl-new').hidden=!ed;$('#gz').hidden=!ed;
   $('#gl-lead').textContent=LOCK()?'Le sedute di forza che ti ha assegnato il tuo allenatore: le trovi anche nel giorno dell\'allenamento, dove puoi segnarle e registrare i carichi.':'Le sedute di forza del piano: esercizi, serie, ripetizioni, carichi e recuperi. Assegnale ai giorni, separate dalla corsa.';
+  const ef=el.querySelector('[data-wf]');if(ef&&glEdit&&ef.dataset.wf===glEdit){glDraft={id:glEdit,...readEdit(ef)};if(!uiNow)return}
+  if(glDraft&&glDraft.id!==glEdit)glDraft=null;
   el.innerHTML=gLib().map(w=>{const u=gUses(w.id);
-    if(glEdit===w.id)return gEditHTML(w);
+    if(glEdit===w.id)return gEditHTML(glDraft?{...w,...glDraft}:w);
     return`<article class="gcardl" data-w="${esc(w.id)}"><div class="gwh"><div><h3>${esc(w.name)}</h3><div class="hint">${[w.desc,w.min].filter(Boolean).map(esc).join(' · ')}</div></div>
       <span class="pill">${u.n?`${u.n} ${u.n===1?'giorno':'giorni'}${u.next?' · prossima '+esc(fdate(u.next,{weekday:'short',day:'numeric',month:'short'})):''}`:'Non assegnata'}</span></div>
       ${exTable(w,null,false)}${w.note?`<div class="gnote">${esc(w.note)}</div>`:''}
       ${ed?`<div class="acts"><button type="button" class="sm" data-ge>Modifica</button><button type="button" class="sm" data-ga aria-expanded="${glAssign===w.id}">Assegna ai giorni</button><button type="button" class="sm" data-gd>Duplica</button><button type="button" class="sm" data-gx>Elimina</button></div>`:''}
-      ${glAssign===w.id?gAssignHTML(w):''}</article>`}).join('')+(glEdit==='new'?gEditHTML({id:'new',name:'',desc:'',min:'',note:'',ex:[{n:'',s:'3',r:'10',l:'',rec:'',note:''}]}):'')}
+      ${glAssign===w.id?gAssignHTML(w):''}</article>`}).join('')+(glEdit==='new'?gEditHTML(glDraft||{id:'new',name:'',desc:'',min:'',note:'',ex:[{n:'',s:'3',r:'10',l:'',rec:'',note:''}]}):'')}
 function gEditHTML(w){
   return`<form class="gcardl gedit" data-wf="${esc(w.id)}" autocomplete="off"><h3>${w.id==='new'?'Nuova seduta':'Modifica seduta'}</h3>
     <div class="row"><label>Nome<input name="name" required maxlength="50" value="${esc(w.name)}" placeholder="es. Forza gambe 1"></label><label>Descrizione<input name="desc" maxlength="80" value="${esc(w.desc||'')}" placeholder="es. Forza massima arti inferiori"></label><label>Durata<input name="min" maxlength="20" value="${esc(w.min||'')}" placeholder="es. 45′"></label></div>
@@ -1938,7 +1941,8 @@ function tmLib(){
   $('#tl-new').innerHTML=`<span class="hint">Nuova seduta:</span>`+KS.map(k=>`<button type="button" class="pri sm" data-tnew="${k}">${TKN[k]}</button>`).join('');
   $('#tl-filt').innerHTML=[['','Tutte'],...KS.map(k=>[k,TKN[k]])].map(([v,n])=>`<label><input type="radio" name="tf" value="${v}"${v===tlF?' checked':''}><span>${n}</span></label>`).join('');
   $('#tl-lead').textContent=ENDM()&&!LOCK()?(GYMM()?'Le schede di palestra: esercizi, serie, ripetizioni, carichi e recuperi.':TRI()?'Nuoto, bici, corsa, combinati e palestra.':'Corsa, palestra e cross training.')+' Crea le sedute e assegnale ai giorni.':ENDM()?'Le sedute del tuo allenatore: le trovi nei giorni assegnati, dove le registri.':window.OE?.teamLib?'La libreria della squadra: crea qui le sedute, poi assegnale a più atleti insieme dal cruscotto (Programma di squadra).':LOCK()?'Le sedute di forza e cardio del tuo allenatore. Le trovi nei giorni assegnati, dove le registri.':'Palestra e cardio, a supporto degli allenamenti con la squadra. Crea le sedute e assegnale ai giorni.';
-  const L=tLib().filter(w=>!tlF||w.k===tlF);
+  const L=tLib().filter(w=>!tlF||w.k===tlF),ef=$('#tl-list [data-twf]');
+  if(ef&&tlEdit&&ef.dataset.twf===tlEdit.id){tlEdit={...tlEdit,...tReadEdit(ef)};if(!uiNow)return}
   $('#tl-list').innerHTML=(tlEdit&&tlEdit.id==='new'?tEditHTML(tlEdit):'')+L.map(w=>{if(tlEdit?.id===w.id)return tEditHTML(w);const u=tUses(w.id);
     return`<article class="gcardl" data-tw="${esc(w.id)}"><div class="gwh"><div>${kPill(w)}<h3>${esc(w.name)}</h3><div class="hint">${wInfo(w)}</div></div>
       <span class="pill">${u.n?`${u.n} ${u.n===1?'giorno':'giorni'}${u.next?' · prossima '+esc(fdate(u.next,{weekday:'short',day:'numeric',month:'short'})):''}`:'Non assegnata'}</span></div>
