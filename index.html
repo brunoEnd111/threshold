@@ -109,6 +109,7 @@ html.tmode:not([data-sport=run]) .rno,html.tmode[data-sport=run] .rno:not(.rk){d
 .gpill.k-cardio,.gpill.k-swim{background:#257de0}.gpill.k-bike{background:#f47230;color:#1d0d03}.gpill.k-run{background:#00b894;color:#03241c}.gpill.k-brick{background:#f2a600;color:#1d1400}.gpill.k-race{background:var(--g9);color:var(--wheat)}
 .day .gtag.k-swim{border-color:#257de0}.day .gtag.k-bike{border-color:#f47230}.day .gtag.k-run{border-color:#00b894}.day .gtag.k-brick{border-color:#f2a600}
 :is(.tcl,.tcs) .k-swim{background:#257de0}:is(.tcl,.tcs) .k-bike{background:#f47230}:is(.tcl,.tcs) .k-run{background:#00b894}:is(.tcl,.tcs) .k-gym{background:#a855f7}:is(.tcl,.tcs) .k-oth{background:#8a8d93}
+.tz{margin-top:16px}#tm-lib .tz{margin-top:0}.tz h4{margin:14px 0 6px;font-size:15px}.tzf{display:grid;gap:10px}.tzf .row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.tzf>h4{margin-bottom:0}.zcat{display:grid;gap:8px;max-height:320px;overflow:auto;overscroll-behavior:contain;padding:2px}.zcat b{display:block;font-size:13px;color:var(--mut,#6b6e74);margin-bottom:4px}.zcs{display:flex;flex-wrap:wrap;gap:6px}.zc{font-size:14px;padding:5px 10px;border-radius:999px;min-height:0}.zc[aria-pressed=true]{background:var(--cyp);border-color:var(--cyp);color:var(--on);font-weight:600}.zc[aria-pressed=true]::before{content:"✓ "}.zempty{border:1px dashed var(--line);border-radius:12px;padding:12px;margin:0}.zoh{margin:0}
 #tc-vol{margin-bottom:22px}.timp{margin:0 0 16px}.timp summary{cursor:pointer}.timp[open] summary{margin-bottom:10px}.timp>*{margin:0}.timsg{min-height:1.2em;font-size:14px}.timsg.err{color:var(--miss);font-weight:600}html.teamlib .ti-rp{display:none!important}#tl-new{align-items:center;flex-wrap:wrap}.tcl{flex-wrap:wrap}.gpill.k-tr{background:var(--cyp);color:var(--on)}.gpill.k-match{background:var(--g9);color:var(--wheat)}.gpill.k-off{background:var(--line);color:var(--ink)}
 .tmh{display:grid;gap:4px;margin-bottom:18px}.tmh h1{margin:0}
 .tm-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:22px}.tm-side{display:grid;gap:12px}
@@ -588,6 +589,7 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
 <section class="band tmo" id="tm-lib" data-v="palestra"><div class="wrap">
   <div class="wkbar"><div><h2>Sedute</h2><div class="hint" id="tl-lead"></div></div><div class="acts" id="tl-new"></div></div>
   <div class="seg tfilt" id="tl-filt" role="radiogroup" aria-label="Filtra le sedute"></div>
+  <details class="pcard timp tz" id="tz"><summary><b>Crea una scheda da zero</b> · obiettivo, esercizi, serie e carichi</summary><div class="tzb"></div></details>
   <details class="pcard timp" id="ti"><summary><b>Importa da Excel o CSV</b> · un programma intero in un colpo</summary>
     <p class="hint">Una riga per ogni blocco o esercizio: le righe con la stessa data e lo stesso nome di seduta diventano una seduta. <b>Tipo</b>: Corsa, Bici, Nuoto, Combinato, Palestra, Cardio, oppure Gara o Partita. Al posto della data puoi usare Settimana e Giorno (lun–dom). Le sedute uguali finiscono una volta sola in libreria.</p>
     <div class="acts"><button type="button" id="ti-tpl">Scarica il modello</button></div>
@@ -626,6 +628,7 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
 
 <section class="band rno" id="palestra" data-v="palestra"><div class="wrap">
   <div class="wkbar"><div><h2>Palestra</h2><div class="hint" id="gl-lead">Le sedute di forza del piano: esercizi, serie, ripetizioni, carichi e recuperi. Assegnale ai giorni, separate dalla corsa.</div></div><button type="button" class="pri" id="gl-new">Nuova seduta</button></div>
+  <details class="pcard timp tz gz" id="gz"><summary><b>Crea una scheda da zero</b> · obiettivo, esercizi, serie e carichi</summary><div class="tzb"></div></details>
   <div class="glib" id="glib"></div>
 </div></section>
 
@@ -1433,7 +1436,7 @@ let glEdit=null,glAssign=null;
 const gNewId=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function gUses(id){const t=today(),ds=DAYS.filter(x=>gymIds(x).includes(id)).map(x=>x.d);return{n:ds.length,next:ds.find(d=>d>=t)}}
 function renderLib(){
-  const el=$('#glib');if(!el||!DAYS.length)return;const ed=canStr();$('#gl-new').hidden=!ed;
+  const el=$('#glib');if(!el||!DAYS.length)return;const ed=canStr();$('#gl-new').hidden=!ed;$('#gz').hidden=!ed;
   $('#gl-lead').textContent=LOCK()?'Le sedute di forza che ti ha assegnato il tuo allenatore: le trovi anche nel giorno dell\'allenamento, dove puoi segnarle e registrare i carichi.':'Le sedute di forza del piano: esercizi, serie, ripetizioni, carichi e recuperi. Assegnale ai giorni, separate dalla corsa.';
   el.innerHTML=gLib().map(w=>{const u=gUses(w.id);
     if(glEdit===w.id)return gEditHTML(w);
@@ -1931,7 +1934,7 @@ $('#tw-day').addEventListener('change',e=>{const d=tsel;
 const tNew=k=>({id:'new',k,mode:k==='cardio'?'Corsa':'',name:'',desc:'',min:'',dist:'',note:'',ex:[k==='gym'?{n:'',s:'3',r:'10',l:'',rec:'',note:''}:{n:'',s:'1',r:'',l:'',rec:'',note:''}]});
 function tUses(id){const t=today(),ds=Object.keys(TMD.days).filter(d=>TMD.days[d].includes(id)).sort();return{n:ds.length,next:ds.find(d=>d>=t)}}
 function tmLib(){
-  const ed=canStr(),KS=KINDS();$('#tl-new').hidden=!ed;$('#ti').hidden=!ed;
+  const ed=canStr(),KS=KINDS();$('#tl-new').hidden=!ed;$('#ti').hidden=!ed;$('#tz').hidden=!ed||!KS.includes('gym');
   $('#tl-new').innerHTML=`<span class="hint">Nuova seduta:</span>`+KS.map(k=>`<button type="button" class="pri sm" data-tnew="${k}">${TKN[k]}</button>`).join('');
   $('#tl-filt').innerHTML=[['','Tutte'],...KS.map(k=>[k,TKN[k]])].map(([v,n])=>`<label><input type="radio" name="tf" value="${v}"${v===tlF?' checked':''}><span>${n}</span></label>`).join('');
   $('#tl-lead').textContent=ENDM()&&!LOCK()?(GYMM()?'Le schede di palestra: esercizi, serie, ripetizioni, carichi e recuperi.':TRI()?'Nuoto, bici, corsa, combinati e palestra.':'Corsa, palestra e cross training.')+' Crea le sedute e assegnale ai giorni.':ENDM()?'Le sedute del tuo allenatore: le trovi nei giorni assegnati, dove le registri.':window.OE?.teamLib?'La libreria della squadra: crea qui le sedute, poi assegnale a più atleti insieme dal cruscotto (Programma di squadra).':LOCK()?'Le sedute di forza e cardio del tuo allenatore. Le trovi nei giorni assegnati, dove le registri.':'Palestra e cardio, a supporto degli allenamenti con la squadra. Crea le sedute e assegnale ai giorni.';
@@ -2000,6 +2003,72 @@ $('#tl-list').onsubmit=e=>{e.preventDefault();const f=e.target.closest('[data-tw
   const id=f.dataset.twf;tlEdit=null;
   if(id==='new'){const nw={id:gNewId(),...v};changeTM(T=>T.lib.unshift(nw),'Seduta creata: ora assegnala ai giorni');tlAssign=nw.id;tmLib()}
   else changeTM(T=>{const i=T.lib.findIndex(x=>x.id===id);if(i>=0)T.lib[i]={...T.lib[i],...v}},'Seduta salvata')};
+
+/* Scheda di palestra da zero */
+const ZOBJ={forza:{n:'Forza',s:'4',r:'5',l:'RPE 7–8',rec:'2′',d:'Forza massima',h:'4 × 5 a RPE 7–8, recupero 2′: carichi alti, poche ripetizioni, mai a cedimento.'},
+  ipe:{n:'Ipertrofia',s:'3',r:'10',l:'RPE 7',rec:'90″',d:'Ipertrofia',h:'3 × 10 a RPE 7, recupero 90″: volume medio, carichi moderati.'},
+  res:{n:'Resistenza',s:'3',r:'15',l:'RPE 6',rec:'60″',d:'Resistenza muscolare',h:'3 × 15 a RPE 6, recupero 60″: carichi leggeri, ripetizioni alte.'},
+  prev:{n:'Prevenzione',s:'3',r:'12',l:'leggero',rec:'60″',d:'Prevenzione infortuni e stabilità',h:'3 × 12 con carico leggero, recupero 60″: controllo, stabilità e tecnica.'},
+  pot:{n:'Potenza',s:'4',r:'4',l:'esplosivo',rec:'2′',d:'Potenza ed esplosività',h:'4 × 4 esplosivi, recupero 2′: velocità di esecuzione massima, carico medio.'}};
+const ZCAT=[['Gambe',['Squat','Front squat','Goblet squat','Leg press','Affondi','Affondo bulgaro','Step-up','Hack squat','Leg extension']],
+  ['Posteriori e glutei',['Stacco da terra','Stacco rumeno','Hip thrust','Ponte glutei','Leg curl','Nordic hamstring curl','Good morning']],
+  ['Polpacci e piedi',['Calf raise in piedi','Calf raise seduto','Discesa eccentrica da gradino','Tibiale anteriore']],
+  ['Spinta',['Panca piana','Panca inclinata','Distensioni con manubri','Military press','Piegamenti','Dip']],
+  ['Tirata',['Trazioni','Lat machine','Rematore con bilanciere','Rematore con manubrio','Pulley','Face pull']],
+  ['Braccia',['Curl bicipiti','Push down tricipiti','French press']],
+  ['Core',['Plank','Plank laterale','Pallof press','Dead bug','Bird dog','Russian twist','Ab wheel']],
+  ['Pliometria',['Squat jump','Box jump','Salti alternati','Skip','Balzi su una gamba']],
+  ['Mobilità',['Mobilità anche','Mobilità caviglie','Mobilità toracica','Stretching dinamico']]];
+const ZONE=/Affond|Step-up|Rematore con manubrio|Plank laterale|Balzi su una gamba|Pallof|Bird dog/;
+function zDef(n,g,o){const one=ZONE.test(n),side=/Plank laterale|Pallof|Bird dog/.test(n)?' per lato':' per gamba';
+  if(g==='Core')return{n,s:'3',r:(/Plank|Dead bug|Pallof/.test(n)?'30″':'10')+(one?side:''),l:'corpo libero',rec:'45″',note:''};
+  if(g==='Mobilità')return{n,s:'1',r:'5′',l:'',rec:'',note:''};
+  if(g==='Pliometria')return{n,s:'3',r:'6'+(one?side:''),l:'corpo libero',rec:'90″',note:''};
+  return{n,s:o.s,r:o.r+(one?side:''),l:o.l,rec:o.rec,note:''}}
+function zHTML(){return`<form class="tzf" autocomplete="off" novalidate>
+  <p class="hint">Parti da un foglio bianco: scegli l'obiettivo, poi tocca gli esercizi per aggiungerli alla scheda. Serie, ripetizioni, carico e recupero si compilano in base all'obiettivo e puoi cambiarli uno per uno.</p>
+  <h4>1. Obiettivo</h4>
+  <div class="seg zobj" role="radiogroup" aria-label="Obiettivo della scheda">${Object.entries(ZOBJ).map(([k,o],i)=>`<label><input type="radio" name="zo" value="${k}"${i?'':' checked'}><span>${o.n}</span></label>`).join('')}</div>
+  <p class="hint zoh">${ZOBJ.forza.h}</p>
+  <div class="row"><label>Nome della scheda<input name="name" maxlength="50" placeholder="es. Forza gambe 1"></label><label>Descrizione<input name="desc" maxlength="80" placeholder="${ZOBJ.forza.d}"></label><label>Durata<input name="min" maxlength="20" placeholder="es. 45′"></label></div>
+  <h4>2. Esercizi</h4>
+  <label>Cerca<input type="search" class="zq" maxlength="40" placeholder="es. squat, plank, trazioni…"></label>
+  <div class="zcat"></div>
+  <h4>3. La scheda <span class="hint zn"></span></h4>
+  <div class="exrows"></div>
+  <div class="acts"><button type="button" class="sm" data-zfree>+ Esercizio libero</button></div>
+  <label>Note per l'atleta<textarea name="note" maxlength="400" placeholder="Riscaldamento, progressione dei carichi, indicazioni tecniche…"></textarea></label>
+  <div class="acts"><button class="pri">Salva la scheda</button><button type="button" data-zreset>Ricomincia</button></div></form>`}
+function zSync(h){const Z=h._z;[...h.querySelectorAll('.exrow')].forEach((r,i)=>{const o=Z.rows[i];if(!o)return;r.querySelectorAll('[data-k]').forEach(x=>o[x.dataset.k]=x.value.trim())})}
+function zRows(h){const Z=h._z;h.querySelector('.exrows').innerHTML=Z.rows.length?Z.rows.map((e,i)=>tExRow(e,i,'gym')).join(''):'<p class="hint zempty">Ancora nessun esercizio: tocca un esercizio qui sopra o aggiungine uno libero.</p>';
+  h.querySelector('.zn').textContent=Z.rows.length?`· ${Z.rows.length} ${Z.rows.length===1?'esercizio':'esercizi'}`:'';zCat(h)}
+function zCat(h){const q=(h.querySelector('.zq').value||'').trim().toLowerCase(),has=new Set(h._z.rows.map(r=>r.n.toLowerCase()));
+  const G=ZCAT.map(([g,L])=>[g,L.filter(n=>!q||n.toLowerCase().includes(q)||g.toLowerCase().includes(q))]).filter(x=>x[1].length);
+  h.querySelector('.zcat').innerHTML=G.length?G.map(([g,L])=>`<div><b>${g}</b><div class="zcs">${L.map(n=>`<button type="button" class="zc" data-zx="${esc(n)}" data-zg="${g}" aria-pressed="${has.has(n.toLowerCase())}">${esc(n)}</button>`).join('')}</div></div>`).join(''):`<p class="hint">Nessun esercizio trovato. ${q?`<button type="button" class="sm" data-zfree data-zn="${esc(q)}">+ Aggiungi "${esc(q)}"</button>`:''}</p>`}
+function zInit(h,force){const b=h.querySelector('.tzb');if(b.firstChild&&!force)return;h._z={rows:[]};b.innerHTML=zHTML();zRows(h)}
+function zSave(h){const f=h.querySelector('form'),Z=h._z;zSync(h);const ex=Z.rows.filter(r=>r.n).map(({g,auto,...e})=>e),o=ZOBJ[f.zo.value]||ZOBJ.forza,name=f.name.value.trim();
+  if(!name){toast('Dai un nome alla scheda');f.name.focus();return}if(!ex.length){toast('Aggiungi almeno un esercizio');return}
+  const v={name,desc:f.desc.value.trim()||o.d,min:f.min.value.trim(),note:f.note.value.trim(),ex},id=gNewId(),gz=h.id==='gz';
+  if(gz){if(!changeStr(S=>S.lib.push({id,...v}),'Scheda creata: ora assegnala ai giorni'))return;glAssign=id;renderLib()}
+  else{if(!changeTM(T=>T.lib.unshift({id,k:'gym',...v}),'Scheda creata: ora assegnala ai giorni'))return;tlAssign=id;tlF='';tmLib()}
+  h.open=false;zInit(h,true);document.querySelector(gz?`#glib [data-w="${id}"]`:`#tl-list [data-tw="${id}"]`)?.scrollIntoView({block:'start',behavior:'smooth'})}
+for(const h of [$('#tz'),$('#gz')]){
+  h.addEventListener('toggle',()=>{if(h.open)zInit(h)});
+  h.addEventListener('click',e=>{const f=e.target.closest('.tzf');if(!f)return;const Z=h._z;
+    const c=e.target.closest('[data-zx]');if(c){zSync(h);const n=c.dataset.zx,i=Z.rows.findIndex(r=>r.n.toLowerCase()===n.toLowerCase());
+      if(i>=0)Z.rows.splice(i,1);else Z.rows.push({...zDef(n,c.dataset.zg,ZOBJ[f.zo.value]||ZOBJ.forza),g:c.dataset.zg,auto:true});zRows(h);return}
+    if(e.target.closest('[data-zfree]')){zSync(h);const n=e.target.closest('[data-zfree]').dataset.zn||'';Z.rows.push({...zDef(n,'',ZOBJ[f.zo.value]||ZOBJ.forza),n:n?n[0].toUpperCase()+n.slice(1):'',g:'',auto:true});if(n){h.querySelector('.zq').value=''}zRows(h);const r=[...h.querySelectorAll('.exrow')].at(-1);r?.querySelector(n?'[data-k=s]':'input').focus();return}
+    if(e.target.closest('[data-zreset]')){if(Z.rows.length&&!confirm('Ricominciare da capo? La scheda in preparazione viene svuotata.'))return;zInit(h,true);return}
+    const row=e.target.closest('.exrow');if(!row)return;const i=[...h.querySelectorAll('.exrow')].indexOf(row);zSync(h);
+    if(e.target.closest('[data-exrm]'))Z.rows.splice(i,1);
+    else if(e.target.closest('[data-exup]')){if(i<1)return;[Z.rows[i-1],Z.rows[i]]=[Z.rows[i],Z.rows[i-1]]}
+    else if(e.target.closest('[data-exdn]')){if(i>=Z.rows.length-1)return;[Z.rows[i+1],Z.rows[i]]=[Z.rows[i],Z.rows[i+1]]}else return;zRows(h)});
+  h.addEventListener('input',e=>{if(!h._z)return;if(e.target.matches('.zq')){zCat(h);return}const row=e.target.closest('.exrow');if(row){const o=h._z.rows[[...h.querySelectorAll('.exrow')].indexOf(row)];if(o){o.auto=false;if(e.target.dataset.k==='n'){zSync(h);zCat(h)}}}});
+  h.addEventListener('change',e=>{if(e.target.name!=='zo'||!h._z)return;const f=e.target.form,o=ZOBJ[e.target.value];zSync(h);
+    for(const r of h._z.rows)if(r.auto&&!['Core','Mobilità','Pliometria'].includes(r.g)){const d=zDef(r.n,r.g,o);Object.assign(r,{s:d.s,r:d.r,l:d.l,rec:d.rec})}
+    h.querySelector('.zoh').textContent=o.h;f.desc.placeholder=o.d;zRows(h)});
+  h.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.zq')){e.preventDefault();const b=h.querySelector('.zcat [data-zx][aria-pressed=false],.zcat [data-zfree]');b?.click()}});
+  h.addEventListener('submit',e=>{e.preventDefault();zSave(h)})}
 
 /* Carico */
 function tLoadK(d){const o={};const add=(k,v)=>{if(v)o[k]=(o[k]||0)+v};const l=logs[d];
