@@ -90,7 +90,7 @@ const wdi = (date: string) => (new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 
 export function itemsFor(date: string, docs: Record<string, any>): Item[] {
   const sp = docs.sport || {}, tm = docs.plan?.tm, g = docs['g-' + date] || {}, day = docs[date];
   const gDone = (id: string) => !!(g.s?.[id]?.st || Object.keys(g.ex || {}).some(k => k.startsWith(id + ':')));
-  const teamMode = sp.g === 'squadra' || sp.g === 'tri' || sp.id === 'run';
+  const teamMode = sp.g === 'squadra' || sp.g === 'tri' || sp.g === 'palestra' || sp.id === 'run';
   if (teamMode && tm && Array.isArray(tm.lib) && tm.lib.length) {
     const out: Item[] = [];
     let ev = tm.ev?.[date];

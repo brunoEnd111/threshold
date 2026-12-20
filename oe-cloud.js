@@ -316,8 +316,8 @@ function teamCard(a,D,L,Rd,Gy,so,mon,t){
   const acts=[];for(const d of Object.keys(L))if(L[d].k&&L[d].st==='ok')acts.push([d,L[d].k==='match'?'Partita':L[d].k==='race'?'Gara':'Squadra',L[d].rpe]);
   for(const d of Object.keys(Gy))for(const[i,x]of Object.entries(Gy[d]?.s||{}))if(x.st==='ok')acts.push([d,lib.find(w=>w.id===i)?.name||'Seduta',x.rpe]);
   acts.sort((x,y)=>y[0].localeCompare(x[0]));const last=acts.find(x=>x[0]<=t);
-  const tri=so.g==='tri'||so.id==='run',rdD=Object.keys(Rd).sort().at(-1),rdl=rdD?Rd[rdD]:null,f=[],hasPlan=!!(lib.length||Object.keys(days).length);
-  let race=null;if(tri)for(const[d,e]of Object.entries(tm.ev||{}).sort())if(e?.k==='race'&&d>=t){race=[d,e.t||'Gara'];break}
+  const gymO=so.g==='palestra',tri=so.g==='tri'||so.id==='run'||gymO,rdD=Object.keys(Rd).sort().at(-1),rdl=rdD?Rd[rdD]:null,f=[],hasPlan=!!(lib.length||Object.keys(days).length);
+  let race=null;if(tri&&!gymO)for(const[d,e]of Object.entries(tm.ev||{}).sort())if(e?.k==='race'&&d>=t){race=[d,e.t||'Gara'];break}
   let hrs=0;if(tri)for(const d of wk)for(const[i,x]of Object.entries(Gy[d]?.s||{}))if(x.st==='ok')hrs+=+x.min||mn(lib.find(w=>w.id===i));
   if(!hasPlan)f.push(['y','Programma da preparare']);
   if(rdl?.lv==='rosso'&&rdD>=shD(t,-1))f.push(['r','Readiness rossa']);else if(rdl?.lv==='giallo'&&rdD>=shD(t,-1))f.push(['y','Readiness gialla']);else if(rdl?.lv==='verde'&&rdD>=shD(t,-1))f.push(['g','Readiness verde']);
@@ -325,7 +325,7 @@ function teamCard(a,D,L,Rd,Gy,so,mon,t){
   const miss=as.filter(([d,i])=>d<t&&Gy[d]?.s?.[i]?.st!=='ok').length;if(miss)f.push(['y',`${miss} ${tri?(miss===1?'seduta non fatta':'sedute non fatte'):(miss===1?'seduta S&C non fatta':'sedute S&C non fatte')}`]);
   if(ratio!=null&&ch>0&&ratio>1.5)f.push(['r',`Carico in forte aumento (${ratio.toFixed(2)})`]);else if(ratio!=null&&ch>0&&ratio>1.3)f.push(['y',`Carico in aumento (${ratio.toFixed(2)})`]);
   if(acts.some(x=>x[0]>=shD(t,-6)&&+x[2]>=9))f.push(['y','RPE ≥ 9']);
-  return{...a,team:true,grp:so.id==='run'?'running':so.g,tri,race,hrs,so,spn:so.free&&D.sport?.name?D.sport.name:so.n,days:null,goal:null,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan,D,as:as.length,dn,ac,ratio,last,lastD:last?.[0]}}
+  return{...a,team:true,grp:so.id==='run'?'running':so.g,tri,gymO,race,hrs,so,spn:so.free&&D.sport?.name?D.sport.name:so.n,days:null,goal:null,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan,D,as:as.length,dn,ac,ratio,last,lastD:last?.[0]}}
 const isSess=x=>x&&(+x.km>0||!/^(riposo|recupero|da definire)/i.test(x.t||''));
 async function coachScreen(){
   const el=document.createElement('section');el.className='oe-coach';el.id='oe-coach';document.body.appendChild(el);
@@ -347,7 +347,7 @@ async function coachScreen(){
     <div class="oe-sum" id="oe-sum"></div>
     <div class="oe-tools"><label>Cerca<input id="oe-q" placeholder="Nome atleta"></label><label>Squadra<select id="oe-tf"><option value="">Tutte</option></select></label><label>Sport<select id="oe-sf"><option value="">Tutti</option></select></label><label>Ordina<select id="oe-o"><option value="warn">Prima chi ha segnalazioni</option><option value="name">Nome</option><option value="race">Gara più vicina</option><option value="last">Ultima uscita</option></select></label><button type="button" id="oe-rf">Aggiorna</button></div>
     <section class="oe-grp" id="oe-grp" hidden>
-      <div class="oe-gh"><div><h2 style="margin:0">Programma di gruppo</h2><div class="hint">Per running, triathlon e sport di squadra. Seleziona gli atleti (casella sulla loro scheda, o "Seleziona tutti quelli mostrati" dopo aver filtrato) e assegna a tutti insieme sedute, settimana tipo, partite e gare.</div></div><button type="button" id="oe-lib">Libreria del gruppo</button></div>
+      <div class="oe-gh"><div><h2 style="margin:0">Programma di gruppo</h2><div class="hint">Per running, triathlon, sport di squadra e palestra. Seleziona gli atleti (casella sulla loro scheda, o "Seleziona tutti quelli mostrati" dopo aver filtrato) e assegna a tutti insieme sedute, settimana tipo, partite e gare.</div></div><button type="button" id="oe-lib">Libreria del gruppo</button></div>
       <div class="oe-acts"><b id="oe-sn">Nessun atleta selezionato</b><button type="button" id="oe-sa">Seleziona tutti quelli mostrati</button><button type="button" id="oe-s0">Deseleziona</button></div>
       <div id="oe-gb"></div><p class="oe-msg" id="oe-gm" role="status" hidden></p>
     </section>
@@ -382,7 +382,7 @@ async function coachScreen(){
     const mon=(()=>{const x=pd(t);x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)})();
     A=ath.map(a=>{const D={},L={},Rd={},Gy={};for(const d of docs)if(d.owner===a.id){if(/^\d{4}-/.test(d.id))L[d.id]=d.data;else if(/^r-/.test(d.id))Rd[d.id.slice(2)]=d.data;else if(/^g-\d/.test(d.id))Gy[d.id.slice(2)]=d.data;else D[d.id]=d.data}
       const SP0=window.OE_SPORTS?.SPORTS||[],so0=SP0.find(o=>o.id===D.sport?.id);
-      if(so0?.g==='squadra'||so0?.g==='tri'||so0?.id==='run')return teamCard(a,D,L,Rd,Gy,so0,wk0(),t);
+      if(so0?.g==='squadra'||so0?.g==='tri'||so0?.g==='palestra'||so0?.id==='run')return teamCard(a,D,L,Rd,Gy,so0,wk0(),t);
       const goal=D.goal,pm=planMap(D.pdef,goal,D.plan),pStart=Object.keys(pm).sort()[0],wk=[...Array(7)].map((_,i)=>shD(mon,i));
       const pl=wk.map(d=>pm[d]).filter(Boolean),plKm=pl.reduce((s,x)=>s+(+x.km||0),0),plN=pl.filter(isSess).length;
       const done=wk.filter(d=>d<=t&&L[d]&&L[d].st!=='skip'),dnKm=done.reduce((s,d)=>s+(+L[d].km||0),0);
@@ -417,7 +417,7 @@ async function coachScreen(){
     if(!A.length){$('#oe-l').innerHTML=`<div class="oe-empty"><h3>Nessun atleta ancora</h3><p class="hint">Invita i tuoi atleti dal pulsante <b>+ Invita atleti</b>: quando uno crea l'account, lo trovi qui e puoi preparargli il piano.</p><p><button type="button" data-goinv>+ Invita atleti</button></p></div>`;return}
     const opts=x=>A.filter(a=>a.hasPlan&&a.id!==x.id&&(a.grp||'classic')===(x.grp||'classic')).map(a=>`<option value="${a.id}">${esc(a.name||'Atleta')}</option>`).join('');
     $('#oe-l').innerHTML=L.map(a=>{if(a.team)return`<article class="oe-ath${a.f.some(x=>x[0]==='r')?' warn':''}" data-id="${a.id}">
-      <div class="top2"><div><h3>${esc(a.name||'Atleta senza nome')}</h3><div class="oe-sp">${spSel(a)}</div><div class="hint">${esc(a.D.profile?.team||'')}${a.D.profile?.pos&&!a.tri?' · '+esc(a.D.profile.pos):''}</div>${a.tri?`<div class="hint">${a.race?`${esc(a.race[1])} · ${fdate(a.race[0],{day:'numeric',month:'short',year:'numeric'})} · ${dBetween(today(),a.race[0])} giorni`:'Nessuna gara in calendario'}</div>`:''}</div><label class="oe-ck"><input type="checkbox" data-sel${GS.has(a.id)?' checked':''}> Seleziona</label></div>
+      <div class="top2"><div><h3>${esc(a.name||'Atleta senza nome')}</h3><div class="oe-sp">${spSel(a)}</div><div class="hint">${esc(a.D.profile?.team||'')}${a.D.profile?.pos&&!a.tri?' · '+esc(a.D.profile.pos):''}</div>${a.tri&&!a.gymO?`<div class="hint">${a.race?`${esc(a.race[1])} · ${fdate(a.race[0],{day:'numeric',month:'short',year:'numeric'})} · ${dBetween(today(),a.race[0])} giorni`:'Nessuna gara in calendario'}</div>`:''}</div><label class="oe-ck"><input type="checkbox" data-sel${GS.has(a.id)?' checked':''}> Seleziona</label></div>
       ${a.hasPlan?`<div><div class="hint">Questa settimana: ${a.tri?`sedute <b>${a.dn}/${a.as}</b> · <b>${Math.floor(a.hrs/60)} h ${String(Math.round(a.hrs%60)).padStart(2,'0')}′</b>`:`forza e cardio <b>${a.dn}/${a.as}</b>`} · carico 7 gg <b>${nf(a.ac,0)} UA</b>${a.ratio!=null&&a.ac?` · acuto:cronico ${a.ratio.toFixed(2)}`:''}</div><div class="oe-bar" aria-hidden="true"><i style="width:${a.as?Math.round(a.dn/a.as*100):0}%"></i></div></div>`:''}
       <div class="hint">${a.last?`Ultima attività ${fdate(a.last[0],{weekday:'short',day:'numeric',month:'short'})}: ${esc(a.last[1])}${a.last[2]?' · RPE '+esc(a.last[2]):''}`:'Nessuna attività registrata'}</div>
       <div class="oe-flags">${a.f.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>
