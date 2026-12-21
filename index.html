@@ -439,6 +439,20 @@ button:is([data-g="skip"],[data-g=""],[data-tst="skip"],[data-tst=""],#clear,#rc
   .today .pri{width:100%}
   .hrd{display:flex!important;flex-wrap:wrap;align-items:baseline;column-gap:10px}.hrd>.hint:first-child{flex-basis:100%}.hrd>div:last-child{margin-inline-start:auto}
 }
+
+/* passo 6: home palestra e squadra */
+.thst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;margin-top:12px;padding:16px 18px;border-radius:16px;background:light-dark(#1d1e20,#26282b);color:#fff}
+.thst span{display:block;font-size:12.5px;color:#c6c7c9}.thst b{display:block;font:700 26px/1.1 "Saira Condensed","Arial Narrow",sans-serif;white-space:nowrap}.thst small{display:block;font-size:12px;color:#c6c7c9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thst .cbar{grid-column:1/-1;height:5px;border-radius:9px;background:#ffffff33;overflow:hidden;margin-top:4px}.thst .cbar i{display:block;height:100%;background:var(--cyp)}
+@media(max-width:760px){
+  #tm-home .wrap{display:flex;flex-direction:column}
+  #tm-home .tm-grid{display:contents}
+  #tm-home .tmh{order:0;margin-bottom:14px}#tm-home #th-today{order:1;margin-bottom:12px}#tm-home .tm-h{display:none}
+  #tm-home #th-week{order:2;background:var(--card);border-radius:14px;padding:10px 8px;margin-bottom:12px}
+  #tm-home #th-side{order:3}
+  #tm-home .tmh h1{font-size:30px}
+  #tm-home .pri{width:100%}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -667,7 +681,7 @@ button:is([data-g="skip"],[data-g=""],[data-tst="skip"],[data-tst=""],#clear,#rc
 </div></section>
 
 <section class="band tmo" id="tm-home" data-v="home"><div class="wrap">
-  <div class="tmh"><div class="kick" id="th-date"></div><h1 id="th-name">Il tuo allenamento</h1><div class="hint" id="th-sport"></div></div>
+  <div class="tmh"><div class="kick" id="th-date"></div><h1 id="th-name">Il tuo allenamento</h1><div class="hint" id="th-sport"></div><div class="thst" id="th-st"></div></div>
   <div class="tm-grid"><article class="today tm-today" id="th-today" aria-live="polite"></article><div class="tm-side" id="th-side"></div></div>
   <h2 class="tm-h">Questa settimana</h2><div class="days tdays" id="th-week"></div>
 </div></section>
@@ -1910,10 +1924,12 @@ function tmHome(){
   const m=monOf(t),wk=[...Array(7)].map((_,i)=>addD(m,i)),as=wk.flatMap(d=>tIds(d).map(id=>[d,id])),dn=as.filter(([d,id])=>tSess(d,id)?.st==='ok').length;
   const ld=wk.reduce((s,d)=>s+tLoad(d).tot,0),a=assess(t);
   const EK=ENDM()?'race':'match';let nm=null;for(let i=0;i<=(ENDM()?365:21);i++){const d=addD(t,i);if(tEv(d)?.k===EK){nm=d;break}}
-  $('#th-side').innerHTML=`<div class="mini"><div class="hint">Readiness di oggi</div>${a?`<div class="rbox ${a.state}"><span class="num">${a.state[0].toUpperCase()+a.state.slice(1)}</span></div><div class="hint">${esc(STATE[a.state])}</div>`:'<div>Non ancora compilata.</div>'}<div><a href="#allenamento" data-topen="${t}">${a?'Vedi i dettagli':'Compila la readiness'}</a></div></div>
-    <div class="mini"><div class="hint">Questa settimana</div><div class="num">${dn}/${as.length}</div><div class="hint">${ENDM()?'sedute fatte':'sedute di forza e cardio fatte'} · carico ${nf(ld,0)} UA</div><div><a href="#andamento">Vedi il carico</a></div></div>
-    ${GYMM()?(()=>{let nx=null;for(let i=0;i<=60&&!nx;i++){const d=addD(t,i);if(tIds(d).some(id=>tSess(d,id)?.st!=='ok'))nx=d}const ns=nx?tIds(nx).filter(id=>tSess(nx,id)?.st!=='ok').map(id=>tById(id).name):[];
-      return`<div class="mini"><div class="hint">Prossima seduta</div>${nx?`<div class="num">${nx===t?'Oggi':esc(DL(nx,{weekday:'short',day:'numeric',month:'short'}))}</div><div class="hint">${esc(ns.join(' · '))}</div>`:'<div>Nessuna seduta in programma.</div>'}</div>`})():`<div class="mini"><div class="hint">${ENDM()?'Prossima gara':'Prossima partita'}</div>${nm?`<div class="num">${nm===t?'Oggi':ENDM()?dBetween(t,nm)+' giorni':esc(DL(nm,{weekday:'short',day:'numeric',month:'short'}))}</div><div class="hint">${esc([TMD.ev[nm]?.t,ENDM()?DL(nm,{day:'numeric',month:'long',year:'numeric'}):''].filter(Boolean).join(' · '))}</div>`:`<div>${ENDM()?'Nessuna gara in calendario.':'Non in calendario.'}</div>`}</div>`}`;
+  const nx=GYMM()?(()=>{for(let i=1;i<=60;i++){const d=addD(t,i);if(tIds(d).some(id=>tSess(d,id)?.st!=='ok'))return d}return null})():nm;
+  const nxl=GYMM()?'Prossima':ENDM()?'Prossima gara':'Prossima partita';
+  const nxv=nx?(nx===t?'Oggi':ENDM()&&!GYMM()?dBetween(t,nx)+' gg':esc(DL(nx,{weekday:'short',day:'numeric'}))):'—';
+  const nxh=nx?(GYMM()?tIds(nx).filter(id=>tSess(nx,id)?.st!=='ok').map(id=>tById(id).name).join(' · '):[TMD.ev[nx]?.t,ENDM()?DL(nx,{day:'numeric',month:'short'}):''].filter(Boolean).join(' · ')):(GYMM()?'Nessuna in programma':'Da inserire');
+  $('#th-st').innerHTML=`<div><span>${ENDM()?'Sedute':'Forza e cardio'}</span><b>${dn} / ${as.length}</b></div><div><span>Carico</span><b>${nf(ld,0)} UA</b></div><div><span>${nxl}</span><b>${nxv}</b>${nxh?`<small>${esc(nxh)}</small>`:''}</div><div class="cbar" aria-hidden="true"><i style="width:${as.length?Math.round(dn/as.length*100):0}%"></i></div>`;
+  $('#th-side').innerHTML=`<div class="mini hrd"><div class="hint">Readiness di oggi</div>${a?`<div class="rbox ${a.state}"><span class="num">${a.state[0].toUpperCase()+a.state.slice(1)}</span></div><div class="hint">${esc(STATE[a.state])}</div>`:'<div>Non ancora compilata.</div>'}<div><a href="#allenamento" data-topen="${t}">${a?'Dettagli':'Compila'}</a></div></div>`;
   $('#th-week').innerHTML=wk.map(d=>tDayBtn(d,false)).join('')}
 function tDayBtn(d,pressed){const ev=tEv(d),ids=tIds(d),md=mdTag(d),t=today(),a=rd[d]&&assess(d);
   return`<button type="button" class="day${d===t?' td':''}" data-topen="${d}"${pressed?` aria-pressed="${d===tsel}"`:''}><b>${esc(fdate(d,{weekday:'short'}))}${a?`<span class="dot ${a.state}" title="Readiness ${a.state}"></span>`:''}</b><span class="num">${pd(d).getDate()}</span>${ev&&ev.k!=='off'?`<span class="kd ev" aria-hidden="true"></span>`:''}
