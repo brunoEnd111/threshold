@@ -66,6 +66,21 @@ html.oe-fab-on .oe-ch{padding-right:calc(max(5vw,16px) + 48px)}
 .oe-grp{border:1px dashed var(--g3,#c6c7c9);border-radius:14px;padding:12px 14px;display:grid;gap:14px;margin-bottom:16px}.oe-grp[open]{border:2px solid var(--cyp,#c9901c);padding:16px}
 .oe-grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}.oe-grp>summary::-webkit-details-marker{display:none}.oe-grp>summary>span:nth-child(2){display:grid;gap:1px;flex:1}
 .oe-grp>summary::after{content:"›";font-size:22px;color:var(--mut);transform:rotate(90deg);width:22px;height:22px;display:grid;place-items:center;flex:none}.oe-grp[open]>summary::after{transform:rotate(-90deg)}.oe-gi{font-size:20px}
+.oe-moh{display:flex;align-items:center;gap:8px;margin:4px 0 8px}.oe-moh b{font-size:18px;text-transform:capitalize;min-width:9em;text-align:center}.oe-moh button{min-height:36px;padding:4px 12px}
+.oe-mol{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut,#666);margin-bottom:10px}.oe-mol span{display:inline-flex;align-items:center;gap:6px}.oe-mol .mc{width:14px;height:14px;cursor:default}
+.oe-mos{overflow-x:auto;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--card,#fff)}
+.oe-mot{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content}.oe-mot th,.oe-mot td{padding:3px 2px;text-align:center;border:0}
+.oe-mot thead th{font-weight:600;color:var(--mut,#666);line-height:1.1;padding-top:8px}.oe-mot thead th span{display:block;font-size:10px;font-weight:500}
+.oe-mot th[scope=row],.oe-mot thead th:first-child{position:sticky;left:0;z-index:1;background:var(--card,#fff);text-align:left;padding-left:10px;box-shadow:1px 0 0 var(--line,#ddd)}
+.oe-mot .oe-mon{all:unset;cursor:pointer;font-weight:650;font-size:13.5px;max-width:9.5em;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oe-mot .oe-mon:hover{text-decoration:underline}
+.oe-mot .we{background:light-dark(#f4f3f0,#1c1d20)}.oe-mot thead .td{color:var(--ink,#111)}.oe-mot td.td .mc{outline:2px solid var(--ink,#111);outline-offset:1px}
+.oe-mot td.pc{padding:0 10px;white-space:nowrap;text-align:right}.oe-mot td.pc b{display:block;font-size:13px}.oe-mot td.pc .hint{font-size:11px}
+.mc{all:unset;box-sizing:border-box;display:block;width:20px;height:20px;border-radius:5px;background:light-dark(#ecebe8,#2a2b2f);cursor:pointer;position:relative}
+.mc.ok{background:#1aa36a}.mc.pt{background:repeating-linear-gradient(45deg,#1aa36a 0 3px,light-dark(#bfe8d3,#24573f) 3px 6px)}.mc.sk{background:#e0a11b}
+.mc.ms{background:light-dark(#fff,#141516);box-shadow:inset 0 0 0 2px #e5484d}.mc.pl{background:light-dark(#fff,#141516);box-shadow:inset 0 0 0 1.5px var(--mut,#999)}
+.mc.red::after{content:'';position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px var(--card,#fff)}
+.oe-mol .mc.red{background:light-dark(#ecebe8,#2a2b2f)}
+.mc:focus-visible{outline:2px solid var(--ink,#111);outline-offset:2px}
 .oe-srch{display:flex;gap:8px}.oe-srch input{flex:1;min-width:0}.oe-srch button{flex:none}.oe-srch button.on{background:var(--g9,#232427);color:#fff;border-color:var(--g9,#232427)}
 .oe-tools[hidden]{display:none}#oe-ntb{min-width:44px;padding-left:10px;padding-right:10px}.oe-gh{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
 #oe-gb{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.oe-gf{border:1px solid var(--line,#ddd);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}.oe-gf h3{margin:0}
@@ -376,14 +391,14 @@ async function coachScreen(){
   </div>
   <div class="oe-cw" id="oe-main">
     <div class="oe-sum" id="oe-sum"></div>
-    <div class="oe-srch"><input id="oe-q" type="search" placeholder="Cerca atleta" aria-label="Cerca atleta" autocomplete="off"><button type="button" id="oe-fb" aria-expanded="false" aria-controls="oe-tools">Filtri</button></div>
+    <div class="oe-srch"><input id="oe-q" type="search" placeholder="Cerca atleta" aria-label="Cerca atleta" autocomplete="off"><button type="button" id="oe-fb" aria-expanded="false" aria-controls="oe-tools">Filtri</button><button type="button" id="oe-mv" aria-pressed="false">Mese</button></div>
     <div class="oe-tools" id="oe-tools" hidden><label>Squadra<select id="oe-tf"><option value="">Tutte</option></select></label><label>Sport<select id="oe-sf"><option value="">Tutti</option></select></label><label>Ordina<select id="oe-o"><option value="warn">Prima chi ha segnalazioni</option><option value="name">Nome</option><option value="race">Gara più vicina</option><option value="last">Ultima uscita</option></select></label><button type="button" id="oe-rf">Aggiorna</button></div>
     <details class="oe-grp" id="oe-grp" hidden><summary><span class="oe-gi" aria-hidden="true">👥</span><span><b>Programma di gruppo</b><span class="hint" id="oe-gsum">Assegna sedute a più atleti insieme</span></span></summary>
       <div class="oe-gh"><div class="hint">Seleziona gli atleti con la casella sulla loro scheda, poi assegna a tutti insieme sedute, settimana tipo, partite e gare.</div><button type="button" id="oe-lib">Libreria del gruppo</button></div>
       <div class="oe-acts"><b id="oe-sn">Nessun atleta selezionato</b><button type="button" id="oe-sa">Seleziona tutti quelli mostrati</button><button type="button" id="oe-s0">Deseleziona</button></div>
       <div id="oe-gb"></div><p class="oe-msg" id="oe-gm" role="status" hidden></p>
     </details>
-    <div class="oe-list" id="oe-l"><p class="hint">Carico gli atleti…</p></div>
+    <div class="oe-list" id="oe-l"><p class="hint">Carico gli atleti…</p></div><div class="oe-mo" id="oe-mo" hidden></div>
   </div>`;
   const $=s=>el.querySelector(s);
   $('#oe-me').onclick=()=>go('a=me');
@@ -445,6 +460,45 @@ async function coachScreen(){
       return{...a,st,so,spn:so?(so.free&&D.sport?.name?D.sport.name:so.n):'',gyN,gyD,pStart,goal,days,plKm,plN,dnKm,dnN:done.length,lastD,last,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan:!!D.pdef,D}});
     draw()}
   let SHOWN=[];
+  /* vista mese: atleti × giorni */
+  let MV=false,MM=null;const MC={};
+  const moMon=m=>{const[y,mm]=m.split('-').map(Number);return{y,mm,from:`${m}-01`,to:ymd(new Date(y,mm,0)),n:new Date(y,mm,0).getDate()}};
+  async function moDocs(ids,from,to){const k=from+'|'+ids.join(',');if(MC[k])return MC[k];
+    const qs=[sb.from('docs').select('owner,id,data').in('owner',ids).gte('id',from).lte('id',to),
+      sb.from('docs').select('owner,id,data').in('owner',ids).gte('id','r-'+from).lte('id','r-'+to),
+      sb.from('docs').select('owner,id,data').in('owner',ids).gte('id','g-'+from).lte('id','g-'+to)];
+    const rs=await Promise.all(qs),out=[];for(const r of rs){if(r.error)throw r.error;out.push(...(r.data||[]))}MC[k]=out;return out}
+  function moDay(a,d,L,Gy,Rd,pm,t){let p=0,ok=0,sk=0,ex=0;const c0=String(a.created_at||'').slice(0,10);const tm=a.D.plan?.tm||{},rd=Rd[d];
+    if(a.team){const lib=Array.isArray(tm.lib)?tm.lib:[],ids=new Set(lib.map(w=>w.id));
+      let ev=null;if(a.so?.g==='squadra'){const e=(tm.ev||{})[d];if(e)ev=e.k==='none'?null:e.k;else{const w=(pd(d).getDay()+6)%7;if(tm.wk?.md===w)ev='match';else if((tm.wk?.tr||[]).includes(w))ev='tr'}}
+      else{const e=(tm.ev||{})[d];if(e&&e.k!=='none')ev=e.k}
+      if(ev){p++;const l=L[d];if(l?.st==='ok'||l?.st==='part')ok++;else if(l?.st==='skip')sk++}
+      for(const i of(tm.days?.[d]||[]).filter(i=>ids.has(i))){p++;const x=Gy[d]?.s?.[i];if(x?.st==='ok'||x?.st==='part')ok++;else if(x?.st==='skip')sk++}
+      if(!p){if(L[d]?.st==='ok')ex++;for(const x of Object.values(Gy[d]?.s||{}))if(x?.st==='ok')ex++}}
+    else{const x=pm[d],l=L[d];
+      if(isSess(x)){p++;if(l?.st==='ok'||l?.st==='part')ok++;else if(l?.st==='skip')sk++}else if(l&&l.st&&l.st!=='skip')ex++;
+      if(x?.gym){p++;if(Gy[d]?.st==='ok')ok++;else if(Gy[d]?.st==='skip')sk++}}
+    if(c0&&d<c0&&!ok&&!sk){p=0}
+    let c;if(p){c=ok>=p?'ok':ok?'pt':sk?'sk':d<t?'ms':'pl'}else c=ex?'ok':'';
+    const lab=p?`${ok}/${p} ${p===1?'seduta fatta':'sedute fatte'}${sk?` · ${sk} saltat${sk===1?'a':'e'}`:''}${!ok&&!sk&&d<t?' · non registrat'+(p===1?'a':'e'):''}${!ok&&!sk&&d>=t?' · previst'+(p===1?'a':'e'):''}`:ex?'attività fuori programma':'riposo';
+    return{c,p,ok,sk,lab,red:rd?.lv==='rosso'||(rd?.ctx||[]).includes('ill'),rdl:rd?.lv}}
+  async function moSync(){const box=$('#oe-mo');if(!box)return;$('#oe-mv').classList.toggle('on',MV);$('#oe-mv').setAttribute('aria-pressed',MV);
+    box.hidden=!MV;$('#oe-l').hidden=MV;if(!MV)return;
+    const t=today();if(!MM)MM=t.slice(0,7);const M=moMon(MM),list=SHOWN.slice();
+    const head=`<div class="oe-moh"><button type="button" data-mon="-1" aria-label="Mese precedente">‹</button><b>${esc(pd(M.from).toLocaleDateString('it-IT',{month:'long',year:'numeric'}))}</b><button type="button" data-mon="1" aria-label="Mese successivo">›</button>${MM!==t.slice(0,7)?'<button type="button" data-mon="0">Oggi</button>':''}</div>
+      <div class="oe-mol"><span><i class="mc ok"></i>Fatto</span><span><i class="mc pt"></i>In parte</span><span><i class="mc sk"></i>Saltato</span><span><i class="mc ms"></i>Non registrato</span><span><i class="mc pl"></i>Previsto</span><span><i class="mc"></i>Riposo</span><span><i class="mc red"></i>Readiness rossa o malattia</span></div>`;
+    if(!list.length){box.innerHTML=head+'<p class="hint">Nessun atleta da mostrare.</p>';return}
+    box.innerHTML=head+'<p class="hint">Carico il mese…</p>';
+    let docs;try{docs=await moDocs(list.map(a=>a.id),M.from,M.to)}catch(e){box.innerHTML=head+`<p class="oe-msg err">${esc(errIt(e))}</p>`;return}
+    if(!MV||moMon(MM).from!==M.from)return;
+    const ds=[...Array(M.n)].map((_,i)=>ymd(new Date(M.y,M.mm-1,i+1))),wd=['D','L','M','M','G','V','S'];
+    const rows=list.map(a=>{const L={},Gy={},Rd={};for(const x of docs)if(x.owner===a.id){if(/^\d{4}-/.test(x.id))L[x.id]=x.data;else if(/^r-/.test(x.id))Rd[x.id.slice(2)]=x.data;else if(/^g-/.test(x.id))Gy[x.id.slice(2)]=x.data}
+      const pm=a.team?{}:planMap(a.D.pdef,a.goal||a.D.goal,a.D.plan),cs=ds.map(d=>[d,moDay(a,d,L,Gy,Rd,pm,t)]);
+      const past=cs.filter(([d,x])=>d<t||(d===t&&x.ok)),P=past.reduce((s,[,x])=>s+x.p,0),O=past.reduce((s,[,x])=>s+Math.min(x.ok,x.p),0),pc=P?Math.round(O/P*100):null;
+      return`<tr><th scope="row"><button type="button" class="oe-mon" data-moa="${a.id}">${esc(a.name||'Atleta')}</button></th>${cs.map(([d,x])=>`<td class="${pd(d).getDay()%6===0?'we':''}${d===t?' td':''}"><button type="button" class="mc ${x.c}${x.red?' red':''}" data-moa="${a.id}" data-mod="${d}" title="${esc(fdate(d,{weekday:'short',day:'numeric',month:'short'}))}: ${esc(x.lab)}${x.red?' · readiness rossa o malattia':''}" aria-label="${esc((a.name||'Atleta')+', '+fdate(d,{weekday:'long',day:'numeric',month:'long'})+': '+x.lab+(x.red?', readiness rossa o malattia':''))}"></button></td>`).join('')}<td class="pc">${pc==null?'—':`<b>${O}/${P}</b><span class="hint">${pc}%</span>`}</td></tr>`}).join('');
+    box.innerHTML=head+`<div class="oe-mos"><table class="oe-mot"><thead><tr><th scope="col">Atleta</th>${ds.map(d=>`<th scope="col" class="${pd(d).getDay()%6===0?'we':''}${d===t?' td':''}"><span>${wd[pd(d).getDay()]}</span>${+d.slice(8)}</th>`).join('')}<th scope="col">Fatte</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="hint">Tocca una casella per aprire quel giorno dell'atleta. "Fatte" conta le sedute previste fino a oggi.</p>`;
+    const sc=box.querySelector('.oe-mos'),tdc=box.querySelector('thead th.td');if(sc&&tdc)sc.scrollLeft=Math.max(0,tdc.offsetLeft-sc.clientWidth/2)}
   function draw(){
     const q=$('#oe-q').value.trim().toLowerCase(),o=$('#oe-o').value;
     const tf=$('#oe-tf'),tv=tf.value,teams=[...new Set(A.map(a=>(a.D.profile?.team||'').trim()).filter(Boolean))].sort();
@@ -452,7 +506,7 @@ async function coachScreen(){
     const SO=window.OE_SPORTS||{SPORTS:[],SPG:{}},sf=$('#oe-sf'),sv=sf.value;
     sf.innerHTML=`<option value="">Tutti</option>`+Object.entries(SO.SPG).map(([g,gn])=>`<optgroup label="${esc(gn)}">${SO.SPORTS.filter(x=>x.g===g&&A.some(a=>a.so?.id===x.id)).map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</optgroup>`).join('')+(A.some(a=>!a.so)?`<option value="-">Sport da assegnare</option>`:'');
     sf.value=[...sf.options].some(o=>o.value===sv)?sv:'';const fv=sf.value;
-    let L=A.filter(a=>(!q||(a.name||'').toLowerCase().includes(q))&&(!fv||(fv==='-'?!a.so:a.so?.id===fv))&&(!tf.value||(a.D.profile?.team||'').trim()===tf.value));SHOWN=L;
+    let L=A.filter(a=>(!q||(a.name||'').toLowerCase().includes(q))&&(!fv||(fv==='-'?!a.so:a.so?.id===fv))&&(!tf.value||(a.D.profile?.team||'').trim()===tf.value));SHOWN=L;queueMicrotask(()=>moSync().catch(()=>{}));
     const by={name:(a,b)=>(a.name||'').localeCompare(b.name||''),race:(a,b)=>(a.days??1e9)-(b.days??1e9),last:(a,b)=>(b.lastD||'').localeCompare(a.lastD||''),warn:(a,b)=>(b.f.filter(x=>x[0]==='r').length*10+b.f.length)-(a.f.filter(x=>x[0]==='r').length*10+a.f.length)||by.name(a,b)};
     L.sort(by[o]);
     $('#oe-sum').innerHTML=`<span><b>${A.length}</b> ${A.length===1?'atleta':'atleti'}</span><span><b>${A.filter(a=>a.f.some(x=>x[0]==='r')).length}</b> da controllare</span><span><b>${A.filter(a=>!a.hasPlan).length}</b> senza piano</span>${A.some(a=>!a.so)?`<span><b>${A.filter(a=>!a.so).length}</b> senza sport</span>`:''}`;
@@ -563,6 +617,7 @@ async function coachScreen(){
   const fcount=()=>{const n=[$('#oe-tf').value,$('#oe-sf').value].filter(Boolean).length+($('#oe-o').value!=='warn'?1:0);$('#oe-fb').textContent=n?`Filtri · ${n}`:'Filtri';$('#oe-fb').classList.toggle('on',!!n)};
   $('#oe-fb').onclick=()=>{const t=$('#oe-tools');t.hidden=!t.hidden;$('#oe-fb').setAttribute('aria-expanded',String(!t.hidden))};
   for(const id of ['#oe-tf','#oe-sf','#oe-o'])$(id).addEventListener('change',fcount);
+  $('#oe-mv').onclick=()=>{MV=!MV;moSync().catch(()=>{})};$('#oe-mo').addEventListener('click',e=>{const m=e.target.closest('[data-mon]');if(m){const v=+m.dataset.mon;if(!v)MM=null;else{const M=moMon(MM);MM=ymd(new Date(M.y,M.mm-1+v,1)).slice(0,7)}moSync().catch(()=>{});return}const c=e.target.closest('[data-moa]');if(c)go('a='+c.dataset.moa+(c.dataset.mod?'&d='+c.dataset.mod:''))});
   $('#oe-q').oninput=draw;$('#oe-o').onchange=draw;$('#oe-sf').onchange=draw;$('#oe-rf').onclick=()=>load();
   $('#oe-l').onclick=async e=>{if(e.target.closest('[data-goinv]')){$('#oe-invb').click();return}const art=e.target.closest('[data-id]');if(!art)return;const a=A.find(x=>x.id===art.dataset.id);
     if(e.target.closest('[data-open]'))go('a='+a.id);
