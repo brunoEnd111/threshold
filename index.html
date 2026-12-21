@@ -463,6 +463,10 @@ details.glog[open]+.acts button.pri:is([data-g="ok"],[data-tst="ok"]){background
 .cmh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.cmh .hint{font-size:12px}.cm p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .cmt .cmf{display:grid;gap:8px;margin:0;padding:0;border:0;background:none;box-shadow:none;max-width:none}.cmf textarea{min-height:64px}
 
+
+/* massimali */
+.rmx{margin-top:28px;display:grid;gap:12px}.rmx h2{margin:0}
+.rmt input{max-width:110px}.rmt .sm{white-space:nowrap}.rmkg{display:block;white-space:nowrap}.rmt td{vertical-align:top}.rmt .sm{margin-top:6px}.rma{max-width:420px}
 /* progressione carichi */
 .prog{margin-top:28px;display:grid;gap:12px;--pgc:light-dark(#9a6a0c,#e0a83a)}
 .prog h2{margin:0}.pgl{max-width:420px}
@@ -727,6 +731,7 @@ details.glog[open]+.acts button.pri:is([data-g="ok"],[data-tst="ok"]){background
     <div class="acts"><button type="button" class="pri" id="ti-go" disabled>Importa</button></div>
   </details>
   <div class="glib" id="tl-list"></div>
+  <section class="rmx" id="rm-t" hidden></section>
   <section class="prog" id="pg-t" hidden></section>
 </div></section>
 <section class="band tmo" id="tm-load" data-v="andamento"><div class="wrap">
@@ -759,6 +764,7 @@ details.glog[open]+.acts button.pri:is([data-g="ok"],[data-tst="ok"]){background
   <div class="wkbar"><div><h2>Palestra</h2><div class="hint" id="gl-lead">Le sedute di forza del piano: esercizi, serie, ripetizioni, carichi e recuperi. Assegnale ai giorni, separate dalla corsa.</div></div><div class="acts"><button type="button" class="sm" id="gl-pdf">Tutte in PDF</button><button type="button" class="pri" id="gl-new">Nuova seduta</button></div></div>
   <details class="pcard timp tz gz" id="gz"><summary><b>Crea una scheda da zero</b> · obiettivo, esercizi, serie e carichi</summary><div class="tzb"></div></details>
   <div class="glib" id="glib"></div>
+  <section class="rmx" id="rm-r" hidden></section>
   <section class="prog" id="pg-r" hidden></section>
 </div></section>
 
@@ -951,7 +957,7 @@ async function boot(){
     gym=Object.fromEntries(s.docs.filter(d=>/^g-\d{4}-\d\d-\d\d$/.test(d.id)).map(d=>[d.id.slice(2),d.data()]));
     cmts=Object.fromEntries(s.docs.filter(d=>/^c-\d{4}-\d\d-\d\d$/.test(d.id)).map(d=>[d.id.slice(2),d.data()]));
     if(deepD){const x=deepD;deepD=null;setTimeout(()=>{try{if(TM())tOpen(x);else if(byDate[x]){go(x);location.hash='allenamento'}}catch(_){}},300)}
-    const udoc=s.docs.find(d=>d.id==='profile');if(udoc)prof={...udoc.data()};
+    const udoc=s.docs.find(d=>d.id==='profile');if(udoc)prof={...udoc.data()};{const rv=s.docs.find(d=>d.id==='rm')?.data()?.v;RM=rv&&typeof rv==='object'?rv:{}}
     agendaJ=JSON.stringify(s.docs.find(d=>d.id==='agenda')?.data()?.d??null);
     sport=spOk(s.docs.find(d=>d.id==='sport')?.data()||null);applySport();renderSport();
     {const pd_=s.docs.find(d=>d.id==='pdef')?.data();
@@ -1174,7 +1180,7 @@ function detHTML(x){
 
 /* render */
 function render(){
-  queueAgenda();queueMicrotask(renderCmt);queueMicrotask(()=>{try{renderProg()}catch(_){}});
+  queueAgenda();queueMicrotask(renderCmt);queueMicrotask(()=>{try{renderRM()}catch(_){}try{renderProg()}catch(_){}});
   if(TM()){renderTeam();return}leaveTeam();
   if(PSRC==='wait'||PSRC==='none'){showOnb(false);return}
   if(onbMode!=='replace')$('#onb').hidden=true;
@@ -1514,7 +1520,7 @@ const exFrom=(n,p)=>{const m=String(p||'').match(/^(\d+(?:–\d+)?)\s*×\s*(.+)$
 const GSEED=()=>[{id:'A',name:'Palestra A',desc:'Forza gambe',min:GYM.A.min,note:'',ex:GYM.A.ex.map(([n,p])=>exFrom(n,p))},{id:'B',name:'Palestra B',desc:'Core e stabilità',min:GYM.B.min,note:'',ex:GYM.B.ex.map(([n,p])=>exFrom(n,p))}];
 const gLib=()=>STR.lib.length?STR.lib:GSEED();
 const gById=id=>gLib().find(w=>w.id===id);
-const exTxt=e=>[e.s&&e.r?`${e.s} × ${e.r}`:e.s||e.r,e.l,e.rec?'rec. '+e.rec:''].filter(Boolean).join(' · ');
+const exTxt=e=>[e.s&&e.r?`${e.s} × ${e.r}`:e.s||e.r,exL(e),e.rec?'rec. '+e.rec:''].filter(Boolean).join(' · ');
 function legacyGym(x){
   const t=((x.t||'')+' '+(x.x||'')).replace(/Originale:.*$/is,'');
   if(!/\bforza\b|palestra/i.test(t)||/palestra\s*[ab]?\s*salta/i.test(t)||/niente palestra|senza palestra/i.test(t)&&!/\bforza\b/i.test(x.t||''))return null;
@@ -1541,7 +1547,7 @@ function gymAddSel(d){const ids=gymIds(byDate[d]);const opts=gLib().filter(w=>!i
   return opts.length?`<label class="gadd">Aggiungi una seduta<select data-gadd><option value="">Scegli…</option>${opts.map(w=>`<option value="${esc(w.id)}">${esc(w.name)}${w.desc?' · '+esc(w.desc):''}</option>`).join('')}</select></label>`:''}
 function exTable(w,G,showLog){
   return`<table class="gtab"><thead><tr><th>Esercizio</th><th>Serie × rip.</th><th>Carico</th><th>Rec.</th></tr></thead><tbody>${w.ex.map((e,i)=>{const done=G?.ex?.[w.id+':'+i];
-    return`<tr><td><b>${esc(e.n)}</b>${e.note?`<div class="hint">${esc(e.note)}</div>`:''}${showLog&&done?`<div class="gdone">Fatto: ${esc(done)}</div>`:''}</td><td>${esc(e.s&&e.r?e.s+' × '+e.r:e.s||e.r||'—')}</td><td>${esc(e.l||'—')}</td><td>${esc(e.rec||'—')}</td></tr>`}).join('')}</tbody></table>`}
+    return`<tr><td><b>${esc(e.n)}</b>${e.note?`<div class="hint">${esc(e.note)}</div>`:''}${showLog&&done?`<div class="gdone">Fatto: ${esc(done)}</div>`:''}</td><td>${esc(e.s&&e.r?e.s+' × '+e.r:e.s||e.r||'—')}</td><td>${exLH(e)}</td><td>${esc(e.rec||'—')}</td></tr>`}).join('')}</tbody></table>`}
 function renderGym(){
   const x=byDate[sel],g=gymOf(x),el=$('#gym'),ed=canStr()&&!!x;el.hidden=!g&&!ed;if(el.hidden)return;
   if(!g){el.classList.add('empty');el.innerHTML=`<div class="gh"><span class="gpill">Palestra</span><span class="hint">Nessuna seduta in questo giorno</span></div>${gymAddSel(sel)}<a href="#palestra" class="hint">Crea o modifica le sedute nella scheda Palestra</a>`;return}
@@ -1555,7 +1561,7 @@ function renderGym(){
   ${G?.note?`<div class="gnote"><b>Note:</b> ${esc(G.note)}</div>`:''}
   ${ed?gymAddSel(sel):''}${ed?'<a href="#palestra" class="hint">Crea o modifica le sedute nella scheda Palestra</a>':''}
   <details class="glog"${G?.ex||G?.rpe?'':''}><summary>Registra carichi e sensazioni</summary>
-    <div class="glogf">${g.ws.map(w=>w.ex.map((e,i)=>`<label>${esc(e.n)}<input data-gl="${esc(w.id)}:${i}" value="${esc(G?.ex?.[w.id+':'+i]||'')}" placeholder="${esc(e.l?'es. '+e.l:'carico usato, es. 3×8 a 40 kg')}" maxlength="60"></label>`).join('')).join('')}
+    <div class="glogf">${g.ws.map(w=>w.ex.map((e,i)=>`<label>${esc(e.n)}<input data-gl="${esc(w.id)}:${i}" value="${esc(G?.ex?.[w.id+':'+i]||'')}" placeholder="${esc(e.l?'es. '+exL(e):'carico usato, es. 3×8 a 40 kg')}" maxlength="60"></label>`).join('')).join('')}
     <div class="row"><label>RPE seduta<select id="gl-rpe"><option value="">—</option>${[...Array(10)].map((_,i)=>`<option${+G?.rpe===i+1?' selected':''}>${i+1}</option>`).join('')}</select></label></div>
     <label>Note<textarea id="gl-note" maxlength="400" placeholder="Sensazioni, dolori, esercizi modificati…">${esc(G?.note||'')}</textarea></label>
     <div class="acts"><button type="button" class="pri" data-gsave>Salva e segna come fatta</button></div></div></details>
@@ -1929,7 +1935,7 @@ const isEnd=k=>ENDK.includes(k),dUnit=k=>k==='swim'?'m':'km';
 const PH={swim:['es. Stile libero','8','100 m','passo CSS, Z3','20″'],bike:['es. Soglia','2','20′','90–95% FTP, Z4','5′'],run:['es. Ripetute','6','1 km','passo 10 km, Z4','90″'],brick:['es. Bici, poi corsa','1','60′','Z2, ritmo gara',''],cardio:['es. 15″ corsa / 15″ recupero','2','8′','90% FC max, 100% VAM','3′'],gym:['es. Squat','3','8 per gamba','es. 60 kg, RPE 7','90″']};
 function tTable(w,G){const c=w.k!=='gym';
   return`<table class="gtab"><thead><tr><th>${c?'Blocco':'Esercizio'}</th><th>${c?'Rip. × distanza o durata':'Serie × rip.'}</th><th>${c?'Intensità':'Carico'}</th><th>Rec.</th></tr></thead><tbody>${w.ex.map((e,i)=>{const done=G?.[w.id+':'+i];
-    return`<tr><td><b>${esc(e.n)}</b>${e.note?`<div class="hint">${esc(e.note)}</div>`:''}${done?`<div class="gdone">Fatto: ${esc(done)}</div>`:''}</td><td>${esc(e.s&&e.r?e.s+' × '+e.r:e.s||e.r||'—')}</td><td>${esc(e.l||'—')}</td><td>${esc(e.rec||'—')}</td></tr>`}).join('')}</tbody></table>`}
+    return`<tr><td><b>${esc(e.n)}</b>${e.note?`<div class="hint">${esc(e.note)}</div>`:''}${done?`<div class="gdone">Fatto: ${esc(done)}</div>`:''}</td><td>${esc(e.s&&e.r?e.s+' × '+e.r:e.s||e.r||'—')}</td><td>${c?esc(e.l||'—'):exLH(e)}</td><td>${esc(e.rec||'—')}</td></tr>`}).join('')}</tbody></table>`}
 const kPill=w=>`<span class="gpill k-${w.k}">${TKN[w.k]||''}${w.k==='cardio'&&w.mode?' · '+esc(w.mode):''}</span>`;
 const wInfo=w=>[w.desc,w.dist,w.min].filter(Boolean).map(esc).join(' · ');
 function stPill(s,k){return s?.st?`<span class="pill ${s.st==='ok'?'ok':'skip'}">${s.st==='ok'?'Fatta':'Saltata'}${s.dist?' · '+nf(s.dist,k==='swim'?0:2)+' '+dUnit(k):''}${s.min?' · '+esc(s.min)+'′':''}${s.rpe?' · RPE '+esc(s.rpe):''}</span>`:''}
@@ -1998,7 +2004,7 @@ function tmDay(){
     ${tTable(w,G.ex)}${w.note?`<div class="gnote">${esc(w.note)}</div>`:''}${s?.note?`<div class="gnote"><b>Note:</b> ${esc(s.note)}</div>`:''}
     <details class="glog"><summary>Registra ${w.k==='gym'?'carichi':'la seduta'} e sensazioni</summary><div class="glogf">
       ${window.__svOn&&!ro&&(isEnd(w.k)||w.k==='cardio')?`<div class="acts"><button type="button" class="sv sm" data-tsv>Compila da Strava</button></div><div class="svbox" data-tsvbox hidden><p class="hint" data-tsvmsg role="status"></p><div data-tsvlist></div></div>`:''}
-      ${w.ex.map((e,i)=>`<label>${esc(e.n)}<input data-gl="${esc(w.id)}:${i}" value="${esc(G.ex?.[w.id+':'+i]||'')}" placeholder="${esc(w.k==='gym'?(e.l?'es. '+e.l:'es. 3×8 a 40 kg'):w.k==='swim'?'es. 1′32″/100 m':w.k==='bike'?'es. 245 W medi':w.k==='run'?'es. 4′05″/km':'es. completato')}" maxlength="60"></label>`).join('')}
+      ${w.ex.map((e,i)=>`<label>${esc(e.n)}<input data-gl="${esc(w.id)}:${i}" value="${esc(G.ex?.[w.id+':'+i]||'')}" placeholder="${esc(w.k==='gym'?(e.l?'es. '+exL(e):'es. 3×8 a 40 kg'):w.k==='swim'?'es. 1′32″/100 m':w.k==='bike'?'es. 245 W medi':w.k==='run'?'es. 4′05″/km':'es. completato')}" maxlength="60"></label>`).join('')}
       <div class="row"><label>Durata (min)<input data-tmin type="number" min="0" max="900" inputmode="numeric" value="${esc(s?.min||'')}" placeholder="${pMin(w.min)||''}"></label>${w.k==='run'&&RUNM()&&shoes.some(x=>!x.ret)?`<label>Scarpe<select data-tshoe><option value="">—</option>${shoes.filter(x=>!x.ret||x.id===s?.shoe).map(x=>`<option value="${esc(x.id)}"${s?.shoe===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${isEnd(w.k)?`<label>Distanza (${dUnit(w.k)})<input data-tdist type="number" min="0" step="${w.k==='swim'?'1':'0.01'}" inputmode="decimal" value="${esc(s?.dist||'')}"></label>`:''}<label>RPE seduta<select data-trpe>${rpeOpts(s?.rpe)}</select></label></div>
       <label>Note<textarea data-tnote maxlength="400" placeholder="Sensazioni, dolori, esercizi modificati…">${esc(s?.note||'')}</textarea></label>
       <div class="acts"><button type="button" class="pri" data-tsave>Salva e segna come fatta</button></div></div></details>
@@ -2313,6 +2319,46 @@ let dlX=null;(async()=>{try{if(window.claude?.use)dlX=await claude.use('download
 async function saveCsv(txt,fn='threshold-modello-sedute.csv'){
   if(dlX){try{await dlX.save({filename:fn,data:txt});return}catch(e){if(e?.code==='declined')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* massimali (1RM) e carichi in percentuale */
+let RM={};try{RM=JSON.parse(localStorage.getItem('tc103-rm')||'{}')||{}}catch(_){RM={}}
+const rmK=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+const rmR=x=>{const s=x>=40?2.5:0.5;return Math.round(x/s)*s};
+function pctOf(l){const m=/(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?\s*%/.exec(String(l||''));if(!m)return null;
+  const a=+m[1].replace(',','.'),b=m[2]?+m[2].replace(',','.'):null;if(!(a>0&&a<=120)||(b!=null&&!(b>0&&b<=120)))return null;
+  if(/ftp|fc|css|soglia|hr\b/i.test(String(l)))return null;return b!=null?[Math.min(a,b),Math.max(a,b)]:[a]}
+function rmKg(e){const p=pctOf(e?.l),r=RM[rmK(e?.n)];if(!p||!(+r?.kg>0))return '';const v=p.map(x=>rmR(r.kg*x/100));return v.length>1&&v[0]!==v[1]?`${nf(v[0])}–${nf(v[1])} kg`:`${nf(v[0])} kg`}
+const exLH=e=>{const k=rmKg(e);return k?`${esc(e.l)}<b class="rmkg">${k}</b>`:esc(e.l||'—')};
+const exL=(e,gymK=true)=>{const k=gymK?rmKg(e):'';return k?`${e.l} · ${k}`:e.l||''};
+async function putRM(v){RM=v;
+  try{if(mode==='db')await col.doc('rm').set({v,at:Date.now()});else localStorage.setItem('tc103-rm',JSON.stringify(v))}
+  catch(err){toast('Salvataggio non riuscito, riprova');return}
+  try{TM()?renderTeam():render()}catch(_){}}
+function rmEst(){const by=TM()?tById:gById,lim=ymd(new Date(Date.now()-120*864e5)),E={};
+  for(const d of Object.keys(gym)){if(d<lim)continue;const ex=gym[d]?.ex||{};
+    for(const[k,v]of Object.entries(ex)){const kg=pLoad(v);if(!kg)continue;const j=k.lastIndexOf(':'),w=by(k.slice(0,j)),e=w?.ex?.[+k.slice(j+1)];if(!e?.n||(w.k&&w.k!=='gym'))continue;
+      const m=/(\d+)\s*[x×]\s*(\d+)/.exec(String(v)),reps=m?+m[2]:+String(e.r||'').match(/\d+/)?.[0]||0;if(!(reps>=1&&reps<=12))continue;
+      const est=reps===1?kg:kg*(1+reps/30),K=rmK(e.n);if(!E[K]||est>E[K].v)E[K]={v:est,d,raw:String(v)}}}
+  return E}
+function rmNames(){const L=TM()?tLib().filter(w=>!w.k||w.k==='gym'):gLib(),N={};
+  for(const w of L)for(const e of w.ex||[]){const k=rmK(e.n);if(k&&!N[k])N[k]={n:e.n.trim(),pct:false};if(k&&pctOf(e.l))N[k].pct=true}
+  return N}
+function renderRM(){const el=$(TM()?'#rm-t':'#rm-r'),o=$(TM()?'#rm-r':'#rm-t');if(!el)return;if(o)o.hidden=true;
+  if(el.contains(document.activeElement)&&!uiNow)return;
+  const N=rmNames(),E=rmEst();if(!Object.keys(N).length&&!Object.keys(RM).length){el.hidden=true;return}el.hidden=false;
+  const keys=[...new Set([...Object.keys(RM),...Object.keys(N).filter(k=>N[k].pct||E[k])])].sort((a,b)=>(N[a]?.n||RM[a]?.n||a).localeCompare(N[b]?.n||RM[b]?.n||b));
+  const rest=Object.keys(N).filter(k=>!keys.includes(k)).sort((a,b)=>N[a].n.localeCompare(N[b].n));
+  const who=window.OE?.viewing?'dell\'atleta':'';
+  el.innerHTML=`<div class="wkbar" style="margin:0"><div><h2>Massimali</h2><div class="hint">Il carico massimo ${who} per una ripetizione (1RM). Nelle schede scrivi il carico in percentuale, per esempio "75%" o "70–75%": ${window.OE?.viewing?'l\'atleta vede':'vedi'} subito i chili.</div></div></div>
+  ${keys.length?`<div class="scroll"><table class="gtab rmt"><thead><tr><th>Esercizio</th><th>1RM (kg)</th><th>Stima dai carichi registrati</th></tr></thead><tbody>${keys.map(k=>{const r=RM[k],e=E[k],n=N[k]?.n||r?.n||k,ev=e?rmR(e.v):0;
+    return`<tr data-rmk="${esc(k)}"><td><b>${esc(n)}</b>${N[k]?.pct?'<div class="hint">usato in percentuale nelle schede</div>':''}</td>
+    <td><input type="number" min="1" max="500" step="0.5" inputmode="decimal" data-rmv value="${r?.kg??''}" aria-label="1RM ${esc(n)} in kg"${ro?' disabled':''}>${r?.d?`<div class="hint">aggiornato il ${esc(fdate(r.d,{day:'numeric',month:'short',year:'2-digit'}))}</div>`:''}</td>
+    <td>${e?`<b>${nf(ev)} kg</b><div class="hint">da "${esc(e.raw)}" del ${esc(fdate(e.d,{day:'numeric',month:'short'}))}</div>${!ro&&Math.abs(ev-(+r?.kg||0))>=0.5?`<button type="button" class="sm" data-rmuse="${ev}">Usa ${nf(ev)} kg</button>`:''}`:'<span class="hint">—</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="hint">Nessun massimale inserito.</p>'}
+  ${!ro&&rest.length?`<label class="rma">Aggiungi un esercizio<select data-rmadd><option value="">Scegli…</option>${rest.map(k=>`<option value="${esc(k)}">${esc(N[k].n)}</option>`).join('')}</select></label>`:''}
+  <p class="hint">La stima usa la formula di Epley (carico × (1 + ripetizioni/30)) sui carichi degli ultimi 4 mesi con al massimo 12 ripetizioni. È un'indicazione: il massimale vero si misura con un test.</p>`}
+function rmSet(k,kg){const v={...RM},N=rmNames();if(kg>0)v[k]={n:N[k]?.n||RM[k]?.n||k,kg:Math.round(kg*2)/2,d:today()};else delete v[k];putRM(v)}
+document.addEventListener('change',e=>{const i=e.target.closest('[data-rmv]');if(i){if(ro)return;rmSet(i.closest('[data-rmk]').dataset.rmk,+i.value||0);toast(+i.value?'Massimale salvato':'Massimale tolto');return}
+  const a=e.target.closest('[data-rmadd]');if(a&&a.value){const k=a.value;const v={...RM,[k]:{n:rmNames()[k]?.n||k,kg:null,d:null}};RM=v;renderRM();setTimeout(()=>{const x=document.querySelector(`.rmx:not([hidden]) [data-rmk="${CSS.escape(k)}"] [data-rmv]`);x?.focus()},50)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rmuse]');if(!b||ro)return;rmSet(b.closest('[data-rmk]').dataset.rmk,+b.dataset.rmuse);toast('Massimale aggiornato')});
 /* progressione dei carichi per esercizio */
 let pgSel='';
 function pLoad(s){s=String(s||'');const ks=[...s.matchAll(/(\d+(?:[.,]\d+)?)\s*kg/gi)].map(m=>+m[1].replace(',','.')).filter(x=>x>0&&x<1000);
@@ -2394,7 +2440,7 @@ async function pdfSheets(ws,fname){
     const info=[w.desc,w.mode,w.dist,w.min].filter(Boolean).map(pdfT).join('  ·  ');
     if(info){doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(96,99,104);const il=doc.splitTextToSize(info,W-2*M);doc.text(il,M,y);y+=il.length*5+2}
     const c=!gymK,head=[[c?'Blocco':'Esercizio',c?'Rip. × dist./durata':'Serie × rip.',c?'Intensità':'Carico','Rec.',...(gymK?['Sett. 1','Sett. 2','Sett. 3','Sett. 4']:['Fatto'])]];
-    const body=(w.ex||[]).map((e,i)=>[{content:pdfT(`${i+1}. ${e.n||''}`)+(e.note?'\n'+pdfT(e.note):''),n:pdfT(`${i+1}. ${e.n||''}`),nt:e.note?pdfT(e.note):''},pdfT(e.s&&e.r?e.s+' × '+e.r:e.s||e.r||'—'),pdfT(e.l||'—'),pdfT(e.rec||'—'),...(gymK?['','','','']:[''])]);
+    const body=(w.ex||[]).map((e,i)=>[{content:pdfT(`${i+1}. ${e.n||''}`)+(e.note?'\n'+pdfT(e.note):''),n:pdfT(`${i+1}. ${e.n||''}`),nt:e.note?pdfT(e.note):''},pdfT(e.s&&e.r?e.s+' × '+e.r:e.s||e.r||'—'),pdfT((gymK?exL(e):e.l)||'—'),pdfT(e.rec||'—'),...(gymK?['','','','']:[''])]);
     doc.autoTable({head,body,startY:y+2,margin:{left:M,right:M,bottom:18},theme:'grid',
       styles:{font:'helvetica',fontSize:9.5,cellPadding:2.4,lineColor:[210,210,206],lineWidth:.2,textColor:[29,30,32],valign:'middle',minCellHeight:10},
       headStyles:{fillColor:[242,242,240],textColor:[29,30,32],fontStyle:'bold',fontSize:8.5},
@@ -2436,7 +2482,7 @@ function renderTeam(){
   $('#onb').hidden=true;
   if(!rdHome){const r=$('#readiness');rdHome=[r.parentNode,r.nextSibling]}
   $('#tw-ready').appendChild($('#readiness'));
-  sel=tsel;tmHome();tmWeek();tmLib();tmLoad();renderReady();queueMicrotask(()=>{try{renderProg()}catch(_){}});renderSide();if(RUNM())renderShoes()}
+  sel=tsel;tmHome();tmWeek();tmLib();tmLoad();renderReady();queueMicrotask(()=>{try{renderRM()}catch(_){}try{renderProg()}catch(_){}});renderSide();if(RUNM())renderShoes()}
 function leaveTeam(){if(rdHome&&$('#readiness').parentNode!==rdHome[0])rdHome[0].insertBefore($('#readiness'),rdHome[1]);
   if(!byDate[sel]){const t=today();sel=byDate[t]?t:(t<DAYS[0].d?DAYS[0].d:DAYS[DAYS.length-1].d);wk=weekOf(sel)}}
 
