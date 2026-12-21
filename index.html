@@ -414,6 +414,31 @@ button[aria-pressed=true]#reord{background:var(--g9);border-color:var(--g9)}
 :is(.seg input,.ctx input):focus-visible+span,.ph input:focus-visible+label.btn{outline-color:var(--cyp)}
 button:is([data-g="skip"],[data-g=""],[data-tst="skip"],[data-tst=""],#clear,#rclear,#rcancel,[data-tcancel],[data-gcancel],[data-zreset]){background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px;font-weight:600;padding-left:8px;padding-right:8px}
 button:is([data-g="skip"],[data-g=""],[data-tst="skip"],[data-tst=""],#clear,#rclear,#rcancel,[data-tcancel],[data-gcancel],[data-zreset]):hover{background:var(--card)}
+
+/* passo 5: home compatta */
+.count .ckm{display:none}.count .cbar{display:none}
+.hws{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.hwd{display:grid;justify-items:center;gap:2px;padding:7px 0 6px;border-radius:12px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:58px}
+.hwd small{font-size:12px;color:var(--mut);text-transform:uppercase}.hwd b{font-family:var(--disp,inherit);font-size:19px;line-height:1}
+.hwd span{display:flex;gap:3px;height:7px}.hwd i{width:7px;height:7px;border-radius:50%;background:var(--cyp)}.hwd i.g{background:#8b5cf6}.hwd i.ok{background:var(--ok)}.hwd i.skip{background:var(--g3)}.hwd i.todo{background:var(--miss)}
+.hwd.td{background:var(--ink);color:var(--bg)}.hwd.td small{color:inherit;opacity:.75}
+.hwd:focus-visible{outline:2px solid var(--cyp);outline-offset:2px}
+.hwk .hwt{display:none}
+@media(min-width:761px){.hwk .hws{display:none}.hwk .hwh{display:none}.hwk .hwt{display:grid;gap:8px}}
+@media(max-width:760px){
+  .hero{padding-bottom:20px}.hero .wrap{gap:16px}
+  body:has(#oe-acc) .hero .who{display:none}
+  .hero h1{font-size:30px;margin-block:2px}
+  .count{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;margin-top:12px}
+  .count .ckm{display:block}.count .num{font-size:27px!important;white-space:nowrap}.count div span{font-size:12.5px}
+  .count .cbar{display:block;grid-column:1/-1;height:5px;border-radius:9px;background:#ffffff33;overflow:hidden}.count .cbar i{display:block;height:100%;background:var(--cyp)}
+  .today{padding:16px;gap:8px}
+  .today .det{max-height:6.2em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,#0000);mask-image:linear-gradient(#000 60%,#0000)}
+  .today .nokm{display:none}
+  .today .ttip:not(.gym){display:none}
+  .today .pri{width:100%}
+  .hrd{display:flex!important;flex-wrap:wrap;align-items:baseline;column-gap:10px}.hrd>.hint:first-child{flex-basis:100%}.hrd>div:last-child{margin-inline-start:auto}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1100,6 +1125,7 @@ $('#plan').onclick=e=>{
   if(b.id==='p-save'){const v={t:$('#p-t').value.trim()||ORIG[sel].t,km:Math.max(0,parseFloat($('#p-km').value)||0),dp:Math.max(0,parseFloat($('#p-dp').value)||0),x:$('#p-x').value.trim()};const n={...ov};setDay(n,sel,v);const was=editPlan;editPlan=null;if(!changePlan(n,'Seduta modificata'))editPlan=was}
 };
 $('#cols').onclick=e=>{const b=e.target.closest('[data-w]');if(b){const W=WEEKS[b.dataset.w-1];const t=today();go(t>=W.from&&t<=W.to?t:W.from);location.hash='allenamento'}};
+$('#hside').addEventListener('click',e=>{const b=e.target.closest('[data-hd]');if(b){go(b.dataset.hd);location.hash='allenamento'}});
 $('#today').onclick=e=>{if(e.target.closest('#gotoday')){go(today());location.hash='allenamento'}};
 
 function detHTML(x){
@@ -1117,10 +1143,11 @@ function render(){
   const left=Math.round((pd(goal.date)-pd(t))/864e5);
   const doneKm=Object.entries(logs).reduce((s,[d,l])=>s+(l.st!=='skip'?(+l.km||0):0),0);
   $('#count').innerHTML=`<div><span>Alla gara</span><div class="num">${left>0?left+' giorni':left===0?'Oggi!':'Conclusa'}</div></div>`+
-    (td?`<div><span>Settimana</span><div class="num">${td.w} di ${WEEKS.length}</div></div>`:'');
+    (td?`<div><span>Settimana</span><div class="num">${td.w} di ${WEEKS.length}</div></div>`:'')+
+    (td?(()=>{const W=WEEKS[td.w-1],dn=W.ds.reduce((s,x)=>{const l=logs[x.d];return s+(l&&l.st!=='skip'?(+l.km||0):0)},0);return`<div class="ckm"><span>Km settimana</span><div class="num">${nf(dn)} / ${nf(W.km)}</div></div><div class="cbar" aria-hidden="true"><i style="width:${Math.min(100,W.km?dn/W.km*100:0)}%"></i></div>`})():'');
   // today card
   if(td){const l=logs[t];$('#today').innerHTML=`<div class="acts"><span class="pill">Oggi · ${esc(fdate(t))}</span>${l?`<span class="pill ${esc(l.st)}">${esc(ST[l.st]||'')}</span>`:''}${td.x.includes('[Integrato]')?'<span class="pill int">Integrato</span>':''}${(()=>{const a=assess(t);return a?`<span class="pill ${a.state}">Readiness ${({verde:'verde',giallo:'gialla',rosso:'rossa'})[a.state]}</span>`:''})()}</div>
-    <h3>${esc(td.t)}</h3><div class="num">${td.km?nf(td.km)+' km':'—'}${td.dp?` · ${nf(td.dp,0)} m D+`:''}</div>${detHTML(td.x)}${(()=>{const k=tips(td);const f=k.dur[0]||k.day[0]||k.post[0];return f?`<div class="ttip"><b>Consigli</b> · ${f}</div>`:''})()}${(()=>{const g=gymOf(td);if(!g)return'';const s=gym[t]?.st;return`<div class="ttip gym"><b>${esc(g.label)}</b> · ${esc(g.min)}${s?` · ${s==='ok'?'fatta':'saltata'}`:' · da fare oggi'}</div>`})()}<div><button class="pri" id="gotoday">${l?'Apri l\'allenamento di oggi':'Apri l\'allenamento di oggi'}</button></div>`}
+    <h3>${esc(td.t)}</h3><div class="num${td.km||td.dp?'':' nokm'}">${td.km?nf(td.km)+' km':'—'}${td.dp?` · ${nf(td.dp,0)} m D+`:''}</div>${detHTML(td.x)}${(()=>{const k=tips(td);const f=k.dur[0]||k.day[0]||k.post[0];return f?`<div class="ttip"><b>Consigli</b> · ${f}</div>`:''})()}${(()=>{const g=gymOf(td);if(!g)return'';const s=gym[t]?.st;return`<div class="ttip gym"><b>${esc(g.label)}</b> · ${esc(g.min)}${s?` · ${s==='ok'?'fatta':'saltata'}`:' · da fare oggi'}</div>`})()}<div><button class="pri" id="gotoday">${l?'Apri l\'allenamento di oggi':'Apri l\'allenamento di oggi'}</button></div>`}
   else $('#today').innerHTML=`<h3>${t<DAYS[0].d?'Il piano inizia il '+fdate(DAYS[0].d,{day:'numeric',month:'long',year:'numeric'}):'Piano concluso'}</h3><p>${t<DAYS[0].d?'':'Rivedi le settimane qui sotto.'}</p>`;
   // week
   const W=WEEKS[wk-1];
@@ -1735,8 +1762,10 @@ function renderSide(){renderProfile();
   const t=today(),td=byDate[t];if(!td){$('#hside').innerHTML=shoeMini();return}
   const W=WEEKS[td.w-1],done=W.ds.reduce((s,x)=>{const l=logs[x.d];return s+(l&&l.st!=='skip'?(+l.km||0):0)},0);
   const a=assess(t),keys=DAYS.filter(x=>x.d>=t&&(isRace(x)||/lungo trail/i.test(x.t))).slice(0,3);
-  $('#hside').innerHTML=`<div class="mini"><div class="hint">Settimana ${W.w} di ${WEEKS.length}</div><div class="num">${nf(done)} di ${nf(W.km)} km</div><div class="bar2"><i style="width:${Math.min(100,W.km?done/W.km*100:0)}%"></i></div><div class="hint">${nf(W.dp,0)} m D+ previsti</div></div>
-  <div class="mini"><div class="hint">Readiness di oggi</div>${a?`<div class="rbox ${a.state}"><span class="num">${a.state[0].toUpperCase()+a.state.slice(1)}</span></div><div class="hint">${esc(STATE[a.state])}</div>`:`<div>Non ancora compilata.</div>`}<div><a href="#allenamento">${a?'Vedi i dettagli':'Compila la readiness'}</a></div></div>
+  const hw=W.ds.map(x=>{const l=logs[x.d],g=gymOf(x),gs=gym[x.d]?.st;const k=l?(l.st==='skip'?'skip':'ok'):x.km&&x.d<t?'todo':'';
+    return`<button type="button" class="hwd${x.d===t?' td':''}" data-hd="${x.d}" aria-label="${esc(fdate(x.d,{weekday:'long',day:'numeric',month:'long'}))}: ${esc(x.t)}"><small>${esc(fdate(x.d,{weekday:'narrow'}))}</small><b>${pd(x.d).getDate()}</b><span>${x.km?`<i class="ru ${k}"></i>`:''}${g?`<i class="g${gs==='ok'?' ok':''}"></i>`:''}</span></button>`}).join('');
+  $('#hside').innerHTML=`<div class="mini hwk"><div class="hwh"><span class="hint">Settimana ${W.w} di ${WEEKS.length} · ${nf(W.dp,0)} m D+ previsti</span></div><div class="hws">${hw}</div><div class="hwt"><span class="hint">Questa settimana</span><span class="num">${nf(done)} di ${nf(W.km)} km</span><div class="bar2"><i style="width:${Math.min(100,W.km?done/W.km*100:0)}%"></i></div></div></div>
+  <div class="mini hrd"><div class="hint">Readiness di oggi</div>${a?`<div class="rbox ${a.state}"><span class="num">${a.state[0].toUpperCase()+a.state.slice(1)}</span></div><div class="hint">${esc(STATE[a.state])}</div>`:`<div>Non ancora compilata.</div>`}<div><a href="#allenamento">${a?'Dettagli':'Compila'}</a></div></div>
   <div class="mini"><div class="hint">Prossime sedute chiave</div><ul class="keys">${keys.map(x=>`<li><span>${esc(fdate(x.d,{day:'numeric',month:'short'}))}</span>${esc(x.t)} · ${nf(x.km)} km</li>`).join('')}</ul></div>${shoeMini()}`;
 }
 /* obiettivo */
