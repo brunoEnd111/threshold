@@ -475,13 +475,22 @@ async function coachScreen(){
       <div class="oe-acts"><button type="button" class="pri" data-open>${a.hasPlan?'Apri':'Crea il piano'}</button>
         ${opts(a)?`<select data-cp aria-label="Copia il piano da un altro atleta"><option value="">Copia il piano di…</option>${opts(a)}</select>`:''}
         <button type="button" data-rm>Rimuovi</button></div></article>`}).join('');grp()}
+  const monOf=d=>shD(d,-((pd(d).getDay()+6)%7));
+  const cbOpts=()=>A.filter(a=>a.team&&a.D?.plan?.tm&&Object.keys(a.D.plan.tm.days||{}).length).map(a=>`<option value="${esc(a.id)}">${esc(a.name||'Atleta')}</option>`).join('')||'<option value="">Nessun atleta con sedute assegnate</option>';
+  function cbPlan(){const g=$('#oe-gb'),q=s2=>g.querySelector(s2),src=A.find(a=>a.id===q('[data-cbs]')?.value),f0=q('[data-cbf0]')?.value,n=Math.max(1,Math.min(16,+q('[data-cbn]')?.value||0)),t0=q('[data-cbt]')?.value;
+    if(!src||!f0||!t0)return null;const tm=tmN(src.D.plan.tm),out=[];let ns=0;
+    for(let i=0;i<n*7;i++){const sd=shD(f0,i),dd=shD(t0,i),ids=(tm.days[sd]||[]).filter(id=>tm.lib.some(w=>w.id===id));ns+=ids.length;out.push({sd,dd,ids,ev:tm.ev[sd]})}
+    return{src,tm,n,f0,t0,out,ns}}
+  function cbPrev(){const p=$('#oe-gb [data-cbp]');if(!p)return;const c=cbPlan();if(!c){p.textContent='';return}
+    p.textContent=`${c.ns} ${c.ns===1?'seduta':'sedute'} di ${c.src.name||'atleta'} tra ${fdate(c.f0,{day:'numeric',month:'short'})} e ${fdate(shD(c.f0,c.n*7-1),{day:'numeric',month:'short'})} → per i selezionati tra ${fdate(c.t0,{day:'numeric',month:'short'})} e ${fdate(shD(c.t0,c.n*7-1),{day:'numeric',month:'short',year:'numeric'})}.`+((pd(c.f0).getDay()!==pd(c.t0).getDay())?' Attenzione: le due date cadono in giorni diversi della settimana, quindi le sedute si spostano di giorno.':'')}
   function grp(){const TA=A.filter(a=>a.team);$('#oe-grp').hidden=!TA.length;if(!TA.length)return;
     for(const id of [...GS])if(!TA.some(a=>a.id===id))GS.delete(id);
     $('#oe-gsum').textContent=GS.size?`${GS.size} ${GS.size===1?'atleta selezionato':'atleti selezionati'}`:'Assegna sedute a più atleti insieme';
     $('#oe-sn').textContent=GS.size?`${GS.size} ${GS.size===1?'atleta selezionato':'atleti selezionati'}: ${TA.filter(a=>GS.has(a.id)).map(a=>a.name||'Atleta').join(', ')}`:'Nessun atleta selezionato';
     const KN={swim:'Nuoto',bike:'Bici',run:'Corsa',brick:'Combinato',gym:'Palestra',cardio:'Cardio'};
     const sopt=()=>Object.keys(KN).filter(k=>CL.some(w=>w.k===k)).map(k=>`<optgroup label="${KN[k]}">${CL.filter(w=>w.k===k).map(w=>`<option value="${esc(w.id)}">${esc(w.name)}${w.desc?' · '+esc(w.desc):''}</option>`).join('')}</optgroup>`).join('');
-    if($('#oe-gb').childElementCount){const sl=$('#oe-gb [data-gs]'),v=sl.value;sl.innerHTML=sopt();if(CL.some(w=>w.id===v))sl.value=v;return}
+    if($('#oe-gb').childElementCount){const sl=$('#oe-gb [data-gs]'),v=sl.value;sl.innerHTML=sopt();if(CL.some(w=>w.id===v))sl.value=v;
+      const cs=$('#oe-gb [data-cbs]'),cv=cs.value;cs.innerHTML=cbOpts();if([...cs.options].some(o=>o.value===cv))cs.value=cv;cbPrev();return}
     const WD=['lun','mar','mer','gio','ven','sab','dom'],T=today(),wd=n=>`<div class="wdays" role="group" aria-label="Giorni della settimana" data-${n}>${WD.map((d,i)=>`<label><input type="checkbox" value="${i}">${d}</label>`).join('')}</div>`;
     $('#oe-gb').innerHTML=`<div class="oe-gf"><h3>Assegna una seduta</h3>
       <label>Seduta<select data-gs>${sopt()}</select></label>
@@ -489,6 +498,14 @@ async function coachScreen(){
       <label class="chk"><input type="checkbox" data-gnomd checked> Non nei giorni di partita o gara</label><label class="chk"><input type="checkbox" data-gnomd1> Non il giorno prima della partita o della gara</label>
       <p class="hint">Partite e gare sono quelle di ciascun atleta. La seduta viene copiata nella libreria dell'atleta: se l'ha già, viene sostituita con questa versione.</p>
       <div class="oe-acts"><button type="button" class="pri" data-g="as">Assegna</button><button type="button" data-g="rm">Togli nell'intervallo</button><button type="button" data-g="up">Aggiorna solo la scheda</button></div></div>
+    <div class="oe-gf" data-cbf><h3>Copia un blocco di settimane</h3>
+      <p class="hint">Copia le sedute di più settimane da un atleta a tutti gli atleti selezionati, a partire dalla data che scegli. Per tenere gli stessi giorni della settimana, scegli due lunedì.</p>
+      <label>Da quale atleta<select data-cbs>${cbOpts()}</select></label>
+      <div class="row"><label>Dalla settimana del<input type="date" data-cbf0 value="${monOf(T)}"></label><label>Quante settimane<input type="number" data-cbn min="1" max="16" value="4" inputmode="numeric"></label></div>
+      <label>Per i selezionati, a partire dal<input type="date" data-cbt value="${shD(monOf(T),7)}"></label>
+      <label class="chk"><input type="checkbox" data-cbr checked> Sostituisci le sedute già assegnate in quelle settimane</label><label class="chk"><input type="checkbox" data-cbe> Copia anche partite e gare</label>
+      <p class="hint" data-cbp aria-live="polite"></p>
+      <div class="oe-acts"><button type="button" class="pri" data-g="cb">Copia per i selezionati</button></div></div>
     <div class="oe-gf"><h3>Settimana tipo</h3><p class="hint">Solo sport di squadra: allenamenti e giorno della partita. Sostituisce la settimana tipo degli atleti selezionati.</p>
       <div><b>Allenamenti di squadra</b>${wd('gtr')}</div><label>Giorno della partita<select data-gmd><option value="">Nessuno fisso</option>${WD.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></label>
       <div class="oe-acts"><button type="button" class="pri" data-g="wk">Applica</button></div></div>
@@ -498,7 +515,8 @@ async function coachScreen(){
       <div class="oe-acts"><button type="button" data-g="tpl">Scarica il modello</button></div>
       <label>File (.xlsx o .csv)<input type="file" data-gif accept=".xlsx,.csv,text/csv"></label><label>Inizio della settimana 1 (solo con Settimana e Giorno)<input type="date" data-gis></label>
       <label class="chk"><input type="checkbox" data-gir> Sostituisci le sedute già assegnate nelle date del file</label>
-      <div class="oe-acts"><button type="button" class="pri" data-g="imp">Importa per i selezionati</button></div></div>`;}
+      <div class="oe-acts"><button type="button" class="pri" data-g="imp">Importa per i selezionati</button></div></div>`;
+    $('#oe-gb [data-cbf]').addEventListener('input',cbPrev);$('#oe-gb [data-cbf]').addEventListener('change',cbPrev);cbPrev()}
   const tmN=t=>({lib:Array.isArray(t?.lib)?t.lib:[],days:t?.days&&typeof t.days==='object'?t.days:{},wk:{tr:Array.isArray(t?.wk?.tr)?t.wk.tr:[],md:Number.isInteger(t?.wk?.md)?t.wk.md:null},ev:t?.ev&&typeof t.ev==='object'?t.ev:{}});
   const wdi=d=>(pd(d).getDay()+6)%7;
   const evK=(tm,d)=>{const e=tm.ev[d];if(e)return e.k==='none'?null:e.k==='race'?'match':e.k;if(tm.wk.md===wdi(d))return'match';if(tm.wk.tr.includes(wdi(d)))return'tr';return null};
@@ -522,6 +540,12 @@ async function coachScreen(){
       if(act==='as')await bulk(tm=>{const i=tm.lib.findIndex(x=>x.id===w.id),cp=JSON.parse(JSON.stringify(w));if(i<0)tm.lib.push(cp);else tm.lib[i]=cp;let n=0;
         for(const d of ds){if(nomd&&evK(tm,d)==='match'||nomd1&&evK(tm,shD(d,1))==='match')continue;const a=tm.days[d]||[];if(!a.includes(w.id)){tm.days[d]=[...a,w.id];n++}}return n},(r,n)=>`"${w.name}" assegnata a ${r} ${r===1?'atleta':'atleti'} (${n} giorni in tutto).`);
       else await bulk(tm=>{let n=0;for(const d of ds){const a=tm.days[d];if(a&&a.includes(w.id)){tm.days[d]=a.filter(x=>x!==w.id);if(!tm.days[d].length)delete tm.days[d];n++}}return n||false},(r,n)=>`"${w.name}" tolta: ${n} giorni su ${r} ${r===1?'atleta':'atleti'}.`);return}
+    if(act==='cb'){const c=cbPlan();if(!c){gmsg('Scegli l\'atleta e le date.',true);return}if(!c.ns){gmsg('In quelle settimane l\'atleta scelto non ha sedute assegnate.',true);return}
+      const rp=q('[data-cbr]').checked,ce=q('[data-cbe]').checked,used=new Set(c.out.flatMap(x=>x.ids));
+      if(!confirm(`Copiare ${c.n} ${c.n===1?'settimana':'settimane'} di ${c.src.name||'atleta'} (${c.ns} sedute) su ${GS.size} ${GS.size===1?'atleta':'atleti'}?${rp?' Le sedute già assegnate in quelle settimane vengono sostituite.':''}`))return;
+      await bulk(tm=>{for(const id of used){const w=c.tm.lib.find(x=>x.id===id),cp=JSON.parse(JSON.stringify(w)),i=tm.lib.findIndex(x=>x.id===id);if(i<0)tm.lib.push(cp);else tm.lib[i]=cp}let n=0;
+        for(const x of c.out){if(rp)delete tm.days[x.dd];if(x.ids.length){const a=tm.days[x.dd]||[];tm.days[x.dd]=[...a,...x.ids.filter(id=>!a.includes(id))];n+=x.ids.length}
+          if(ce&&x.ev&&(x.ev.k==='match'||x.ev.k==='race'))tm.ev[x.dd]=JSON.parse(JSON.stringify(x.ev))}return n},(r,n)=>`Blocco copiato su ${r} ${r===1?'atleta':'atleti'}: ${c.ns} sedute ciascuno, dal ${fdate(c.t0,{day:'numeric',month:'long'})}.`);return}
     if(act==='tpl'){window.OE_TM?.template();return}
     if(act==='imp'){const fl=q('[data-gif]').files[0];if(!fl){gmsg('Scegli il file.',true);return}
       const P=await window.OE_TM.read(fl,q('[data-gis]').value);if(P.err){gmsg(P.err,true);return}const rp=q('[data-gir]').checked;
