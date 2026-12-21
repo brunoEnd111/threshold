@@ -1,7 +1,8 @@
 // Threshold · funzione "notify" (Supabase Edge Function, "Verify JWT" disattivato)
 // Promemoria push: al mattino le sedute del giorno e la readiness, la sera ciò che non è ancora registrato.
 // Nessun segreto da configurare: la coppia di chiavi VAPID viene creata al primo uso e salvata in app_secrets.
-// Azioni (POST, corpo JSON): vapid · test (con il token dell'utente) · cron (chiamata ogni 15 minuti da pg_cron)
+// Avvisa anche l'allenatore quando un atleta segna una seduta come fatta (azione done, chiamata dall'app dell'atleta).
+// Azioni (POST, corpo JSON): vapid · test e done (con il token dell'utente) · cron (chiamata ogni 15 minuti da pg_cron)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CORS = {
@@ -138,6 +139,82 @@ export function compose(kind: 'am' | 'pm', date: string, docs: Record<string, an
   return { title: 'Com\'è andata oggi?', body: 'Da registrare: ' + list(left) + '. Segna durata e fatica (RPE).', url, tag: 'th-pm' };
 }
 
+/* ---------- avviso all'allenatore: seduta registrata ---------- */
+type DoneItem = { k: 'day' | 'g'; id?: string };
+const fmtMin = (m: number) => m >= 60 ? `${Math.floor(m / 60)}h${String(Math.round(m % 60)).padStart(2, '0')}` : `${Math.round(m)}′`;
+const num = (x: any) => typeof x === 'number' && isFinite(x) && x > 0 ? x : 0;
+const nfIt = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
+const dayIt = (date: string) => new Date(date + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+export function doneLines(date: string, items: DoneItem[], docs: Record<string, any>) {
+  const out: { key: string; t: string }[] = [], ag = docs.agenda?.d?.[date] || [], g = docs['g-' + date] || {}, l = docs[date];
+  const libName = (id: string) => docs.plan?.tm?.lib?.find?.((x: any) => x.id === id)?.name || docs.plan?.str?.lib?.find?.((x: any) => x.id === id)?.name
+    || ag.find((x: any) => x?.k === 'g' && String(x.id) === id)?.t;
+  const seen = new Set<string>();
+  for (const it of (Array.isArray(items) ? items : []).slice(0, 10)) {
+    const id = typeof it?.id === 'string' ? it.id.slice(0, 40) : '', key = `${date}|${it?.k}|${id}`;
+    if (seen.has(key)) continue; seen.add(key);
+    if (it?.k === 'day') {
+      if (!l || l.st !== 'ok') continue;
+      const p: string[] = [];
+      let name: string;
+      if (EVN[l.k]) { name = EVN[l.k]; if (num(l.min)) p.push(fmtMin(l.min)); }
+      else {
+        name = String(ag.find((x: any) => x?.k === 'day')?.t || 'Uscita').replace(/ · [\d.,]+ km$/, '');
+        if (num(l.km)) p.push(nfIt(l.km) + ' km'); if (num(l.dp)) p.push(Math.round(l.dp) + ' m D+'); if (num(l.tm)) p.push(fmtMin(l.tm));
+      }
+      if (num(l.rpe)) p.push('RPE ' + l.rpe);
+      out.push({ key, t: [name, ...p].join(' · ') });
+    } else if (it?.k === 'g' && id) {
+      const x = g.s?.[id];
+      if (!x || x.st !== 'ok') continue;
+      const p: string[] = [];
+      if (num(x.dist)) p.push(x.dist >= 100 ? Math.round(x.dist) + ' m' : nfIt(x.dist) + ' km');
+      if (num(x.min)) p.push(fmtMin(x.min)); if (num(x.rpe)) p.push('RPE ' + x.rpe);
+      out.push({ key, t: [String(libName(id) || 'Seduta').slice(0, 60), ...p].join(' · ') });
+    } else if (it?.k === 'g') {
+      if (g.st !== 'ok') continue;
+      const n = ag.filter((x: any) => x?.k === 'g').map((x: any) => x.t).join(' + ') || 'Palestra';
+      out.push({ key, t: [n.slice(0, 80), ...(num(g.rpe) ? ['RPE ' + g.rpe] : [])].join(' · ') });
+    }
+  }
+  return out;
+}
+
+async function done(d: Deps, uid: string, b: any) {
+  const date = typeof b.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(b.date) ? b.date : '';
+  if (!date) throw Object.assign(new Error('data'), { code: 'bad_request' });
+  const { data: me } = await d.db.from('profiles').select('name,coach_id').eq('id', uid).maybeSingle();
+  if (!me?.coach_id) return { sent: 0, reason: 'no_coach' };
+  const { data: rows } = await d.db.from('docs').select('id,data').eq('owner', uid).in('id', ['plan', 'agenda', date, 'g-' + date]);
+  const docs = Object.fromEntries((rows || []).map((x: any) => [x.id, x.data]));
+  const fresh: string[] = [];
+  for (const ln of doneLines(date, b.items, docs)) {
+    const { error } = await d.db.from('push_sent').insert({ k: uid + '|' + ln.key });
+    if (error && error.code === '23505') continue; // già avvisato
+    fresh.push(ln.t);
+  }
+  if (!fresh.length) return { sent: 0, reason: 'nothing_new' };
+  const { data: subs } = await d.db.from('push_subs').select('*').eq('user_id', me.coach_id);
+  const on = (subs || []).filter((s: any) => s.done_on !== false);
+  if (!on.length) return { sent: 0, reason: 'coach_off' };
+  const today = localNow(d.now(), on[0].tz || 'Europe/Rome').date;
+  const who = String(me.name || 'Un atleta').slice(0, 40);
+  const msg = {
+    title: `${who} ha ${fresh.length > 1 ? 'completato ' + fresh.length + ' sedute' : 'completato la seduta'}`,
+    body: fresh.join('\n') + (date === today ? '' : `\n(${dayIt(date)})`),
+    url: './?a=' + encodeURIComponent(uid), tag: 'th-done-' + uid + '-' + date,
+  };
+  const v = await vapidKeys(d);
+  let sent = 0;
+  for (const s of on) {
+    const st = await sendPush(d, v, s, msg).catch(() => 0);
+    if (st === 404 || st === 410) await d.db.from('push_subs').delete().eq('endpoint', s.endpoint);
+    else if (st >= 200 && st < 300) sent++;
+  }
+  return { sent };
+}
+
 async function cron(d: Deps) {
   const { data: subs, error } = await d.db.from('push_subs').select('*');
   if (error) throw Object.assign(new Error(error.message), { code: 'db_error' });
@@ -166,6 +243,7 @@ async function cron(d: Deps) {
     }
     await d.db.from('push_subs').update(upd).eq('endpoint', s.endpoint);
   }
+  await d.db.from('push_sent').delete().lt('at', new Date(now - 30 * 864e5).toISOString()).then(() => 0, () => 0);
   return { checked: (subs || []).length, sent, gone };
 }
 
@@ -188,6 +266,7 @@ export async function handle(req: Request, d: Deps, uid: string | null): Promise
         }
         return ok ? json({ sent: ok }) : fail('push_failed', 502);
       }
+      case 'done': if (!uid) return fail('unauthorized', 401); return json(await done(d, uid, b));
       case 'cron': return json(await cron(d));
       default: return fail('bad_request');
     }

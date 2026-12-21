@@ -202,6 +202,8 @@ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator
 async function swReg(){if(!pushOk())return null;return Promise.race([navigator.serviceWorker.ready,new Promise(ok=>setTimeout(()=>ok(null),5000))])}
 async function pushSub(){const r=await swReg();return r?r.pushManager.getSubscription():null}
 async function pushForget(){try{if(!pushOk())return;const r=await Promise.race([navigator.serviceWorker.getRegistration(),new Promise(ok=>setTimeout(ok,800))]);const s=r?.pushManager&&await r.pushManager.getSubscription();if(s)await sb.from('push_subs').delete().eq('endpoint',s.endpoint)}catch(e){}}
+/* avviso all'allenatore: l'atleta ha segnato una seduta come fatta */
+OE.donePing=(date,items)=>{if(OE.role==='coach'||OE.viewing||!OE.profile?.coach_id||!items?.length)return;ntInvoke({action:'done',date,items}).catch(()=>{})};
 async function ntInvoke(body){const{data,error}=await sb.functions.invoke('notify',{body});if(error){let c='';try{c=(await error.context?.json())?.error?.code||''}catch(e){}throw Object.assign(new Error(c||error.message),{code:c||error.name})}return data}
 const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 async function remindBox(box){
@@ -224,10 +226,12 @@ async function remindBox(box){
   box.innerHTML=H+`<span class="hint">Attivi su questo dispositivo.</span>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="oe-ama" ${row.am_on!==false?'checked':''} style="width:auto"> Mattino, sedute e readiness <input type="time" class="oe-am" value="${esc(row.am)}" step="900" style="width:auto;margin-left:auto"></label>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="oe-pma" ${row.pm_on!==false?'checked':''} style="width:auto"> Sera, se non hai registrato <input type="time" class="oe-pm" value="${esc(row.pm)}" step="900" style="width:auto;margin-left:auto"></label>
-    <div class="row2"><button type="button" class="oe-nts">Salva orari</button><button type="button" class="oe-ntt">Invia una prova</button><button type="button" class="oe-ntoff">Disattiva</button></div><p class="oe-msg oe-ntm" role="status"></p>`;
+    ${OE.role==='coach'?`<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="oe-dna" ${row.done_on!==false?'checked':''} style="width:auto"> Quando un atleta segna una seduta come fatta</label>`:''}
+    <div class="row2"><button type="button" class="oe-nts">Salva</button><button type="button" class="oe-ntt">Invia una prova</button><button type="button" class="oe-ntoff">Disattiva</button></div><p class="oe-msg oe-ntm" role="status"></p>`;
   const q=c=>box.querySelector(c);
   q('.oe-nts').onclick=async()=>{const am=q('.oe-am').value||'07:30',pm=q('.oe-pm').value||'20:30';
-    const{error}=await sb.from('push_subs').update({am,pm,am_on:q('.oe-ama').checked,pm_on:q('.oe-pma').checked,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||row.tz}).eq('endpoint',row.endpoint);msg(error?'Salvataggio non riuscito.':'Orari salvati.',!!error)};
+    const up={am,pm,am_on:q('.oe-ama').checked,pm_on:q('.oe-pma').checked,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||row.tz};if(q('.oe-dna'))up.done_on=q('.oe-dna').checked;
+    const{error}=await sb.from('push_subs').update(up).eq('endpoint',row.endpoint);msg(error?(/done_on/.test(error.message||'')?'Manca un aggiornamento su Supabase: esegui il file notify-allenatore.sql.':'Salvataggio non riuscito.'):'Impostazioni salvate.',!!error)};
   q('.oe-ntt').onclick=async()=>{msg('Invio…');try{await ntInvoke({action:'test'});msg('Inviata: dovrebbe arrivare tra pochi secondi.')}catch(e){msg(e.code==='no_subscription'?'Iscrizione non trovata: disattiva e riattiva.':'Invio non riuscito. Riprova o disattiva e riattiva i promemoria.',true)}};
   q('.oe-ntoff').onclick=async()=>{try{await sb.from('push_subs').delete().eq('endpoint',row.endpoint);const s=await pushSub();if(s)await s.unsubscribe()}catch(e){}remindBox(box)};
 }
