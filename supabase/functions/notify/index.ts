@@ -185,8 +185,10 @@ export function doneLines(date: string, items: DoneItem[], docs: Record<string, 
 async function done(d: Deps, uid: string, b: any) {
   const date = typeof b.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(b.date) ? b.date : '';
   if (!date) throw Object.assign(new Error('data'), { code: 'bad_request' });
-  const { data: me } = await d.db.from('profiles').select('name,coach_id').eq('id', uid).maybeSingle();
-  if (!me?.coach_id) return { sent: 0, reason: 'no_coach' };
+  const { data: me, error: pe } = await d.db.from('profiles').select('name,coach_id').eq('id', uid).maybeSingle();
+  if (pe) { console.log('done: profilo non leggibile', pe.message); return { sent: 0, reason: 'profile_error', detail: String(pe.message || '').slice(0, 160) }; }
+  if (!me) { console.log('done: profilo assente', uid.slice(0, 8)); return { sent: 0, reason: 'no_profile', detail: uid.slice(0, 8) }; }
+  if (!me.coach_id) { console.log('done: senza allenatore', uid.slice(0, 8)); return { sent: 0, reason: 'no_coach', detail: uid.slice(0, 8) }; }
   const { data: rows } = await d.db.from('docs').select('id,data').eq('owner', uid).in('id', ['plan', 'agenda', date, 'g-' + date]);
   const docs = Object.fromEntries((rows || []).map((x: any) => [x.id, x.data]));
   const fresh: string[] = [];
