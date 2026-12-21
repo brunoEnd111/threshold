@@ -60,6 +60,7 @@ html.oe-fab-on .oe-ch{padding-right:calc(max(5vw,16px) + 48px)}
 .oe-ath h3{margin:0;font-size:20px}.oe-ath .top2{display:flex;justify-content:space-between;gap:8px;align-items:start}
 .oe-bar{height:8px;border-radius:99px;background:var(--card);overflow:hidden}.oe-bar i{display:block;height:100%;background:var(--cyp)}
 .oe-flags{display:flex;gap:6px;flex-wrap:wrap}.oe-flags span{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--card)}
+.oe-st{font-size:14.5px;font-weight:650;line-height:1.35;display:flex;gap:8px;align-items:baseline}.oe-st::before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--mut,#999);transform:translateY(-1px)}.oe-st.g::before{background:#1aa36a}.oe-st.y::before{background:#e0a100}.oe-st.r::before{background:#e0244f}.oe-st.b::before{background:#3d7bf0}.oe-st.r{color:light-dark(#b3123a,#ff8aa3)}.oe-st.n{color:var(--mut);font-weight:600}
 .oe-flags .r{background:light-dark(#fde3e8,#3a1219);color:light-dark(#b3123a,#ff8aa3)}.oe-flags .y{background:light-dark(#fdf1d6,#33270b);color:light-dark(#8a5d00,#f3c656)}.oe-flags .g{background:light-dark(#dcf5e8,#0f3324);color:light-dark(#0b7a46,#5fe0a3)}
 .oe-grp{border:1px dashed var(--g3,#c6c7c9);border-radius:14px;padding:12px 14px;display:grid;gap:14px;margin-bottom:16px}.oe-grp[open]{border:2px solid var(--cyp,#c9901c);padding:16px}
 .oe-grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}.oe-grp>summary::-webkit-details-marker{display:none}.oe-grp>summary>span:nth-child(2){display:grid;gap:1px;flex:1}
@@ -317,6 +318,10 @@ function planMap(pdef,goal,plan){
     m[d].gym=Array.isArray(a)?a.some(i=>ids.has(i)):(ids.has(/palestra\s*b\b|forza\s*b\b/i.test(m[d].t||'')?'B':'A')&&/\bforza\b|palestra/i.test(m[d].t||''))}
   return m}
 function wk0(){const t=today(),x=pd(t);x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)}
+const stRd=(Rd,t)=>{const r=Rd[t];if(!r)return null;if((r.ctx||[]).includes('ill'))return['r','Malattia segnalata oggi'];if(r.lv==='rosso')return['r','Readiness rossa oggi'];if(r.lv==='giallo')return['y','Readiness gialla oggi'];return null};
+const stRpe=x=>x?.rpe?' · RPE '+x.rpe:'';
+const stLast=(d,txt,t)=>d?['n',`Ultima: ${d===shD(t,-1)?'ieri':fdate(d,{weekday:'short',day:'numeric',month:'short'})} · ${txt}`]:['n','Nessuna attività registrata'];
+function stJoin(rd,m){if(!rd)return m;return[rd[0],rd[1]+(m&&/^Oggi: /.test(m[1])?' · '+m[1].slice(6):'')]}
 function teamCard(a,D,L,Rd,Gy,so,mon,t){
   const tm=D.plan?.tm||{},lib=Array.isArray(tm.lib)?tm.lib:[],ids=new Set(lib.map(w=>w.id)),days=tm.days||{},wk=[...Array(7)].map((_,i)=>shD(mon,i));
   const as=wk.flatMap(d=>(days[d]||[]).filter(i=>ids.has(i)).map(i=>[d,i])),dn=as.filter(([d,i])=>Gy[d]?.s?.[i]?.st==='ok').length;
@@ -335,7 +340,16 @@ function teamCard(a,D,L,Rd,Gy,so,mon,t){
   const miss=as.filter(([d,i])=>d<t&&Gy[d]?.s?.[i]?.st!=='ok').length;if(miss)f.push(['y',`${miss} ${tri?(miss===1?'seduta non fatta':'sedute non fatte'):(miss===1?'seduta S&C non fatta':'sedute S&C non fatte')}`]);
   if(ratio!=null&&ch>0&&ratio>1.5)f.push(['r',`Carico in forte aumento (${ratio.toFixed(2)})`]);else if(ratio!=null&&ch>0&&ratio>1.3)f.push(['y',`Carico in aumento (${ratio.toFixed(2)})`]);
   if(acts.some(x=>x[0]>=shD(t,-6)&&+x[2]>=9))f.push(['y','RPE ≥ 9']);
-  return{...a,team:true,grp:so.id==='run'?'running':so.g,tri,gymO,race,hrs,so,spn:so.free&&D.sport?.name?D.sport.name:so.n,days:null,goal:null,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan,D,as:as.length,dn,ac,ratio,last,lastD:last?.[0]}}
+  const tod=[];const evk=(()=>{if(so.g!=='squadra')return null;const e=(tm.ev||{})[t];if(e)return e.k==='none'?null:e.k==='race'?'match':e.k;const w=(pd(t).getDay()+6)%7;if(tm.wk?.md===w)return'match';if((tm.wk?.tr||[]).includes(w))return'tr';return null})();
+  if(evk){const l=L[t],nm=evk==='match'?(tm.ev?.[t]?.t?'Partita · '+tm.ev[t].t:'Partita'):'Allenamento squadra';tod.push([l?.st==='ok'?'ok':l?.st==='skip'?'skip':'',nm,l])}
+  for(const i of(days[t]||[]).filter(i=>ids.has(i))){const x=Gy[t]?.s?.[i];tod.push([x?.st||'',lib.find(w=>w.id===i)?.name||'Seduta',x])}
+  let st;if(tod.length){const S=w=>w==='ok'?'fatta':w==='skip'?'saltata':w==='part'?'in parte':'da fare';
+    st=tod.length===1?[tod[0][0]==='ok'?'g':tod[0][0]==='skip'?'y':'b',`Oggi: ${tod[0][1]} · ${S(tod[0][0])}${tod[0][0]==='ok'?stRpe(tod[0][2]):''}`]:(()=>{const k=tod.filter(x=>x[0]==='ok').length;return[k===tod.length?'g':tod.some(x=>x[0]==='skip')?'y':'b',`Oggi: ${tod.map(x=>x[1]).join(' + ')} · ${k}/${tod.length} fatte`]})()}
+  else if(last&&last[0]===t)st=['g',`Oggi: ${last[1]} · fatta${last[2]?' · RPE '+last[2]:''}`];
+  else if(hasPlan)st=['n','Oggi nessuna seduta'+(last?` · ultima ${last[0]===shD(t,-1)?'ieri':fdate(last[0],{weekday:'short',day:'numeric',month:'short'})}: ${last[1]}`:'')];
+  else st=last?stLast(last[0],last[1]+(last[2]?' · RPE '+last[2]:''),t):['n','Nessuna attività registrata'];
+  st=stJoin(stRd(Rd,t),st);
+  return{...a,st,team:true,grp:so.id==='run'?'running':so.g,tri,gymO,race,hrs,so,spn:so.free&&D.sport?.name?D.sport.name:so.n,days:null,goal:null,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan,D,as:as.length,dn,ac,ratio,last,lastD:last?.[0]}}
 const isSess=x=>x&&(+x.km>0||!/^(riposo|recupero|da definire)/i.test(x.t||''));
 async function coachScreen(){
   const el=document.createElement('section');el.className='oe-coach';el.id='oe-coach';document.body.appendChild(el);
@@ -413,7 +427,15 @@ async function coachScreen(){
       if(missed)f.push(['y',`${missed} ${missed===1?'seduta saltata':'sedute saltate'}`]);
       if(D.pdef&&pStart&&pStart<=shD(t,-7)&&(!lastD||lastD<shD(t,-6)))f.push(['y','Nessuna uscita da 7 giorni']);
       const days=goal?.date?dBetween(t,goal.date):null;
-      return{...a,so,spn:so?(so.free&&D.sport?.name?D.sport.name:so.n):'',gyN,gyD,pStart,goal,days,plKm,plN,dnKm,dnN:done.length,lastD,last,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan:!!D.pdef,D}});
+      let st;const p=pm[t],l=L[t],kmT=x=>+x?.km>0?' '+nf(x.km)+' km':'';
+      if(p&&isSess(p)){const nm=(p.t||'Seduta')+kmT(p);
+        st=l?.st==='ok'||l?.st==='part'?['g',`Oggi: ${nm} · ${l.st==='part'?'in parte':'fatta'}${+l.km>0&&+l.km!==+p.km?' ('+nf(l.km)+' km)':''}${stRpe(l)}`]:l?.st==='skip'?['y',`Oggi: ${nm} · saltata`]:['b',`Oggi: ${nm} · da fare`]}
+      else if(l&&l.st!=='skip')st=['g',`Oggi: uscita fatta${kmT(l)}${stRpe(l)}`];
+      else if(p)st=['n','Oggi riposo'+(lastD?' · ultima '+(lastD===shD(t,-1)?'ieri':fdate(lastD,{weekday:'short',day:'numeric',month:'short'}))+kmT(last):'')];
+      else st=lastD?stLast(lastD,'uscita'+kmT(last)+stRpe(last),t):['n','Nessuna uscita registrata'];
+      if(p?.gym)st[1]+=` · palestra ${Gy[t]?.st==='ok'?'fatta':'da fare'}`;
+      st=stJoin(stRd(Rd,t),st);
+      return{...a,st,so,spn:so?(so.free&&D.sport?.name?D.sport.name:so.n):'',gyN,gyD,pStart,goal,days,plKm,plN,dnKm,dnN:done.length,lastD,last,f,warn:f.some(x=>x[0]==='r'||x[0]==='y'),hasPlan:!!D.pdef,D}});
     draw()}
   let SHOWN=[];
   function draw(){
@@ -431,18 +453,20 @@ async function coachScreen(){
     const opts=x=>A.filter(a=>a.hasPlan&&a.id!==x.id&&(a.grp||'classic')===(x.grp||'classic')).map(a=>`<option value="${a.id}">${esc(a.name||'Atleta')}</option>`).join('');
     $('#oe-l').innerHTML=L.map(a=>{if(a.team)return`<article class="oe-ath${a.f.some(x=>x[0]==='r')?' warn':''}" data-id="${a.id}">
       <div class="top2"><div><h3>${esc(a.name||'Atleta senza nome')}</h3><div class="oe-sp">${spSel(a)}</div><div class="hint">${esc(a.D.profile?.team||'')}${a.D.profile?.pos&&!a.tri?' · '+esc(a.D.profile.pos):''}</div>${a.tri&&!a.gymO?`<div class="hint">${a.race?`${esc(a.race[1])} · ${fdate(a.race[0],{day:'numeric',month:'short',year:'numeric'})} · ${dBetween(today(),a.race[0])} giorni`:'Nessuna gara in calendario'}</div>`:''}</div><label class="oe-ck"><input type="checkbox" data-sel${GS.has(a.id)?' checked':''}> Seleziona</label></div>
+      <div class="oe-st ${a.st?.[0]||'n'}">${esc(a.st?.[1]||'')}</div>
       ${a.hasPlan?`<div><div class="hint">Questa settimana: ${a.tri?`sedute <b>${a.dn}/${a.as}</b> · <b>${Math.floor(a.hrs/60)} h ${String(Math.round(a.hrs%60)).padStart(2,'0')}′</b>`:`forza e cardio <b>${a.dn}/${a.as}</b>`} · carico 7 gg <b>${nf(a.ac,0)} UA</b>${a.ratio!=null&&a.ac?` · acuto:cronico ${a.ratio.toFixed(2)}`:''}</div><div class="oe-bar" aria-hidden="true"><i style="width:${a.as?Math.round(a.dn/a.as*100):0}%"></i></div></div>`:''}
-      <div class="hint">${a.last?`Ultima attività ${fdate(a.last[0],{weekday:'short',day:'numeric',month:'short'})}: ${esc(a.last[1])}${a.last[2]?' · RPE '+esc(a.last[2]):''}`:'Nessuna attività registrata'}</div>
-      <div class="oe-flags">${a.f.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>
+      ${/ultima|Nessuna/i.test(a.st?.[1]||'')?'':`<div class="hint">${a.last?`Ultima attività ${fdate(a.last[0],{weekday:'short',day:'numeric',month:'short'})}: ${esc(a.last[1])}${a.last[2]?' · RPE '+esc(a.last[2]):''}`:'Nessuna attività registrata'}</div>`}
+      <div class="oe-flags">${a.f.filter(([c,t])=>!(/^(Readiness|Malattia)/.test(a.st?.[1]||'')&&/^(Readiness|Malattia)/.test(t))).map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>
       <div class="oe-acts"><button type="button" class="pri" data-open>${a.hasPlan?'Apri':'Prepara il programma'}</button>
         ${opts(a)?`<select data-cp aria-label="Copia il programma da un altro atleta"><option value="">Copia il programma di…</option>${opts(a)}</select>`:''}
         <button type="button" data-rm>Rimuovi</button></div></article>`;
       const pc=a.plKm?Math.min(100,Math.round(a.dnKm/a.plKm*100)):0;
       return`<article class="oe-ath${a.f.some(x=>x[0]==='r')?' warn':''}" data-id="${a.id}">
       <div class="top2"><div><h3>${esc(a.name||'Atleta senza nome')}</h3><div class="oe-sp">${spSel(a)}</div><div class="hint">${a.goal?.name?`${esc(a.goal.name)} · ${fdate(a.goal.date,{day:'numeric',month:'short',year:'numeric'})}${a.days!=null?` · ${a.days>=0?a.days+' giorni':'conclusa'}`:''}`:'Gara non impostata'}</div></div></div>
+      <div class="oe-st ${a.st?.[0]||'n'}">${esc(a.st?.[1]||'')}</div>
       ${a.hasPlan&&a.pStart>today()?`<div class="hint">Il piano inizia ${fdate(a.pStart,{weekday:'long',day:'numeric',month:'long'})}</div>`:a.hasPlan?`<div><div class="hint">Questa settimana: <b>${nf(a.dnKm)}</b> di ${nf(a.plKm)} km · ${a.dnN}/${a.plN} sedute${a.gyN?` · palestra ${a.gyD}/${a.gyN}`:''}</div><div class="oe-bar" aria-hidden="true"><i style="width:${pc}%"></i></div></div>`:''}
-      <div class="hint">${a.lastD?`Ultima uscita ${fdate(a.lastD,{weekday:'short',day:'numeric',month:'short'})}: ${nf(a.last.km)} km${a.last.rpe?` · RPE ${a.last.rpe}`:''}${a.last.notes?` · “${esc(String(a.last.notes).slice(0,80))}”`:''}`:'Nessuna uscita registrata'}</div>
-      <div class="oe-flags">${a.f.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>
+      ${/ultima|Nessuna/i.test(a.st?.[1]||'')?'':`<div class="hint">${a.lastD?`Ultima uscita ${fdate(a.lastD,{weekday:'short',day:'numeric',month:'short'})}: ${nf(a.last.km)} km${a.last.rpe?` · RPE ${a.last.rpe}`:''}${a.last.notes?` · “${esc(String(a.last.notes).slice(0,80))}”`:''}`:'Nessuna uscita registrata'}</div>`}
+      <div class="oe-flags">${a.f.filter(([c,t])=>!(/^(Readiness|Malattia)/.test(a.st?.[1]||'')&&/^(Readiness|Malattia)/.test(t))).map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>
       <div class="oe-acts"><button type="button" class="pri" data-open>${a.hasPlan?'Apri':'Crea il piano'}</button>
         ${opts(a)?`<select data-cp aria-label="Copia il piano da un altro atleta"><option value="">Copia il piano di…</option>${opts(a)}</select>`:''}
         <button type="button" data-rm>Rimuovi</button></div></article>`}).join('');grp()}
