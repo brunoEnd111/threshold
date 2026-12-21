@@ -802,6 +802,8 @@ const loadLocal=()=>{{let p=null;try{p=JSON.parse(localStorage.getItem('tc103-pd
   if(+prof.kg)kg=+prof.kg;try{logs=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){logs={}}try{rd=JSON.parse(localStorage.getItem('tc103-rd-v1')||'{}')||{}}catch(e){rd={}}try{ov=shiftKeys(JSON.parse(localStorage.getItem(LSP)||'{}')||{},OFF-(+localStorage.getItem('tc103-plan-off')||0))}catch(e){ov={}}try{const sd=JSON.parse(localStorage.getItem('tc103-str')||'null');STR={lib:Array.isArray(sd?.lib)?sd.lib:[],days:shiftKeys(sd?.days||{},OFF-(+localStorage.getItem('tc103-plan-off')||0))}}catch(e){STR={lib:[],days:{}}}applyOv();planReady=true};
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(logs))}catch(e){}};
 const status=t=>$('#status').textContent=t;
+let uiNow=false;
+for(const ev of ['click','change','submit'])document.addEventListener(ev,()=>{uiNow=true;setTimeout(()=>uiNow=false)},true);
 async function put(d,body){const was=logs[d]?.st;if(mode==='db'){await col.doc(d).set(body);if(body?.st==='ok'&&was!=='ok')coachPing(d,[{k:'day'}])}else{logs[d]=body;saveLocal();render()}}
 function coachPing(d,items){if(mode==='db'&&items.length)try{window.OE?.donePing?.(d,items)}catch(_){}}
 function gymDone(o,n){const it=[];if(n?.st==='ok'&&o?.st!=='ok')it.push({k:'g'});for(const id of Object.keys(n?.s||{}))if(n.s[id]?.st==='ok'&&o?.s?.[id]?.st!=='ok')it.push({k:'g',id});return it}
@@ -1408,6 +1410,8 @@ function renderGym(){
   const x=byDate[sel],g=gymOf(x),el=$('#gym'),ed=canStr()&&!!x;el.hidden=!g&&!ed;if(el.hidden)return;
   if(!g){el.classList.add('empty');el.innerHTML=`<div class="gh"><span class="gpill">Palestra</span><span class="hint">Nessuna seduta in questo giorno</span></div>${gymAddSel(sel)}<a href="#palestra" class="hint">Crea o modifica le sedute nella scheda Palestra</a>`;return}
   el.classList.remove('empty');const G=gym[sel]||null;
+  const same=el.dataset.d===sel,lg=same&&el.querySelector('details.glog'),keep=lg&&(lg.open||el.dataset.dirty)?{open:lg.open,v:Object.fromEntries([...el.querySelectorAll('[data-gl],#gl-rpe,#gl-note')].map(i=>[i.dataset.gl||i.id,i.value]))}:null;
+  if(keep&&!uiNow)return;el.dataset.d=sel;if(!keep)delete el.dataset.dirty;
   el.innerHTML=`<div class="gh"><div><span class="gpill">Palestra</span> <span class="hint">${esc(g.min||'')}${x.km?(g.min?' · ':'')+'insieme alla corsa di oggi':''}</span></div>${G?.st?`<span class="pill ${G.st==='ok'?'ok':'skip'}">${G.st==='ok'?'Fatta':'Saltata'}${G.rpe?' · RPE '+esc(G.rpe):''}</span>`:''}</div>
   ${g.ws.map(w=>`<div class="gw"><div class="gwh"><div><h3>${esc(w.name)}</h3>${w.desc?`<div class="hint">${esc(w.desc)}</div>`:''}</div>${ed?`<button type="button" class="sm" data-grm="${esc(w.id)}" aria-label="Togli ${esc(w.name)} da questo giorno">Togli</button>`:''}</div>
     ${exTable(w,G,true)}${w.note?`<div class="gnote">${esc(w.note)}</div>`:''}</div>`).join('')}
@@ -1419,7 +1423,10 @@ function renderGym(){
     <div class="row"><label>RPE seduta<select id="gl-rpe"><option value="">—</option>${[...Array(10)].map((_,i)=>`<option${+G?.rpe===i+1?' selected':''}>${i+1}</option>`).join('')}</select></label></div>
     <label>Note<textarea id="gl-note" maxlength="400" placeholder="Sensazioni, dolori, esercizi modificati…">${esc(G?.note||'')}</textarea></label>
     <div class="acts"><button type="button" class="pri" data-gsave>Salva e segna come fatta</button></div></div></details>
-  <div class="acts">${G?.st!=='ok'?'<button type="button" class="pri" data-g="ok">Segna come fatta</button>':''}${G?.st!=='skip'?'<button type="button" data-g="skip">Saltata</button>':''}${G?'<button type="button" data-g="">Annulla</button>':''}</div>`}
+  <div class="acts">${G?.st!=='ok'?'<button type="button" class="pri" data-g="ok">Segna come fatta</button>':''}${G?.st!=='skip'?'<button type="button" data-g="skip">Saltata</button>':''}${G?'<button type="button" data-g="">Annulla</button>':''}</div>`;
+  if(keep){const lg2=el.querySelector('details.glog');if(lg2)lg2.open=keep.open;if(el.dataset.dirty)el.querySelectorAll('[data-gl],#gl-rpe,#gl-note').forEach(i=>{const k=i.dataset.gl||i.id;if(k in keep.v)i.value=keep.v[k]})}}
+$('#gym').addEventListener('input',e=>{if(e.target.closest('details.glog'))$('#gym').dataset.dirty='1'});
+$('#gym').addEventListener('change',e=>{if(e.target.closest('details.glog'))$('#gym').dataset.dirty='1'});
 $('#plan').addEventListener('click',e=>{if(e.target.closest('#p-gym'))$('#gym').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 async function putGym(d,val,msg){
   try{if(mode==='db'){const o=gym[d];if(val)await col.doc('g-'+d).set(val);else await col.doc('g-'+d).delete();coachPing(d,gymDone(o,val))}
@@ -1428,14 +1435,13 @@ async function putGym(d,val,msg){
 $('#gym').onclick=async e=>{
   if(!sel)return;const d=sel;
   const rm=e.target.closest('[data-grm]');if(rm){const id=rm.dataset.grm;changeStr(S=>setDayGym(d,gymIds(byDate[d]).filter(x=>x!==id)),'Seduta tolta da questo giorno');return}
-  if(e.target.closest('[data-gsave]')){if(ro)return;const ex={};$('#gym').querySelectorAll('[data-gl]').forEach(i=>{const v=i.value.trim();if(v)ex[i.dataset.gl]=v.slice(0,60)});
+  if(e.target.closest('[data-gsave]')){if(ro)return;delete $('#gym').dataset.dirty;{const dt=$('#gym details.glog');if(dt)dt.open=false}const ex={};$('#gym').querySelectorAll('[data-gl]').forEach(i=>{const v=i.value.trim();if(v)ex[i.dataset.gl]=v.slice(0,60)});
     const rpe=$('#gl-rpe').value,note=$('#gl-note').value.trim().slice(0,400);await putGym(d,{st:'ok',ex,rpe:rpe?+rpe:null,note,at:Date.now()},'Palestra registrata');return}
   const b=e.target.closest('button[data-g]');if(!b||ro)return;const st=b.dataset.g,G=gym[d]||{};
   await putGym(d,st?{...G,st,at:Date.now()}:null,st==='ok'?'Palestra segnata come fatta':st==='skip'?'Palestra segnata come saltata':'Stato palestra annullato')};
 $('#gym').onchange=e=>{const s2=e.target.closest('[data-gadd]');if(!s2||!s2.value||!sel)return;const d=sel,id=s2.value,w=gById(id);changeStr(S=>setDayGym(d,[...gymIds(byDate[d]),id]),`${w?.name||'Seduta'} aggiunta`)};
 /* libreria palestra */
-let glEdit=null,glAssign=null,glDraft=null,uiNow=false;
-for(const ev of ['click','change','submit'])document.addEventListener(ev,()=>{uiNow=true;setTimeout(()=>uiNow=false)},true);
+let glEdit=null,glAssign=null,glDraft=null;
 const gNewId=()=>'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function gUses(id){const t=today(),ds=DAYS.filter(x=>gymIds(x).includes(id)).map(x=>x.d);return{n:ds.length,next:ds.find(d=>d>=t)}}
 function renderLib(){
@@ -1860,6 +1866,7 @@ function tmDay(){
   if(!ids.length)h+=`<p class="hint">${tri?'Nessuna seduta in questo giorno.':'Nessuna seduta di forza o cardio in questo giorno.'}</p>`;
   if(ed){const opts=tLib().filter(w=>!ids.includes(w.id));if(opts.length)h+=`<label class="gadd">Aggiungi una seduta<select data-tadd><option value="">Scegli…</option>${KALL.filter(k=>opts.some(w=>w.k===k)).map(k=>`<optgroup label="${TKN[k]}">${opts.filter(w=>w.k===k).map(w=>`<option value="${esc(w.id)}">${esc(w.name)}${w.desc?' · '+esc(w.desc):''}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
     h+=`<a href="#palestra" class="hint">Crea o modifica le sedute nella scheda Sedute</a>`}
+  {const box=$('#tw-day'),ae=document.activeElement;if(!uiNow&&box.dataset.d===d&&(box.querySelector('details.glog[open],[data-ts][data-dirty="1"]')||ae&&box.contains(ae)&&ae.matches('input,select,textarea')))return}
   const keep=tKeep(d);$('#tw-day').innerHTML=h;tRestore(keep)}
 /* un aggiornamento dal server non deve cancellare ciò che stai scrivendo (o i dati appena presi da Strava) */
 function tKeep(d){const box=$('#tw-day');if(box.dataset.d!==d){box.dataset.d=d;return null}const st={};
