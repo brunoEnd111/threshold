@@ -464,6 +464,12 @@ details.glog[open]+.acts button.pri:is([data-g="ok"],[data-tst="ok"]){background
 .cmt .cmf{display:grid;gap:8px;margin:0;padding:0;border:0;background:none;box-shadow:none;max-width:none}.cmf textarea{min-height:64px}
 
 
+
+/* test di valutazione */
+.tsc{display:grid;gap:14px}.tsc h2{margin:0}.tsf{display:grid;gap:10px;margin:0;padding:14px;border-radius:12px;max-width:none}.tsf .row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.tsf p{margin:0}
+.tsz{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.tsz h3{margin:0 0 6px;font-size:16px}
+.tsl{list-style:none;margin:0;padding:0;display:grid}.tsl li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.tsl li>div{display:grid;gap:2px;min-width:0}.tsl b{font-size:16px}.tsd{font-size:14px}.tsh{margin:0 0 4px;font-size:16px}.tsl .sm{flex:none}
+.tsl .up{color:light-dark(#0f7a4d,#34d399);font-weight:700}.tsl .dn{color:light-dark(#b4232a,#f87171);font-weight:700}
 /* massimali */
 .rmx{margin-top:28px;display:grid;gap:12px}.rmx h2{margin:0}
 .rmt input{max-width:110px}.rmt .sm{white-space:nowrap}.rmkg{display:block;white-space:nowrap}.rmt td{vertical-align:top}.rmt .sm{margin-top:6px}.rma{max-width:420px}
@@ -639,6 +645,7 @@ details.glog[open]+.acts button.pri:is([data-g="ok"],[data-tst="ok"]){background
     <div class="scroll"><table class="zt"><thead><tr><th>Zona</th><th>FC (bpm)</th><th>Passo (/km)</th><th>A cosa serve</th></tr></thead><tbody id="zrows"></tbody></table></div>
     <p class="hint" id="zhow"></p>
   </div>
+  <div class="pcard tsc" id="tests" hidden></div>
 </div></section>
 
 <section class="band rno" id="settimana" data-v="allenamento"><div class="wrap">
@@ -957,7 +964,7 @@ async function boot(){
     gym=Object.fromEntries(s.docs.filter(d=>/^g-\d{4}-\d\d-\d\d$/.test(d.id)).map(d=>[d.id.slice(2),d.data()]));
     cmts=Object.fromEntries(s.docs.filter(d=>/^c-\d{4}-\d\d-\d\d$/.test(d.id)).map(d=>[d.id.slice(2),d.data()]));
     if(deepD){const x=deepD;deepD=null;setTimeout(()=>{try{if(TM())tOpen(x);else if(byDate[x]){go(x);location.hash='allenamento'}}catch(_){}},300)}
-    const udoc=s.docs.find(d=>d.id==='profile');if(udoc)prof={...udoc.data()};{const rv=s.docs.find(d=>d.id==='rm')?.data()?.v;RM=rv&&typeof rv==='object'?rv:{}}
+    const udoc=s.docs.find(d=>d.id==='profile');if(udoc)prof={...udoc.data()};{const tl=s.docs.find(d=>d.id==='tests')?.data()?.list;TESTS=Array.isArray(tl)?tl:[]}{const rv=s.docs.find(d=>d.id==='rm')?.data()?.v;RM=rv&&typeof rv==='object'?rv:{}}
     agendaJ=JSON.stringify(s.docs.find(d=>d.id==='agenda')?.data()?.d??null);
     sport=spOk(s.docs.find(d=>d.id==='sport')?.data()||null);applySport();renderSport();
     {const pd_=s.docs.find(d=>d.id==='pdef')?.data();
@@ -1306,11 +1313,12 @@ function pbSec(v,dk){
 const fmtS=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?`${h}:${pad(m)}:${pad(s)}`:`${m}:${pad(s)}`};
 const fmtP=p=>{p=Math.round(p);return Math.floor(p/60)+':'+pad(p%60)};
 function thrPace(){
+  {const lt=tsLast('tp');if(lt)return{p:lt.out.tp,est:[{l:`${TT[lt.k]?.n||'test'} del ${fdate(lt.d,{day:'numeric',month:'short',year:'numeric'})}`,p:lt.out.tp}],test:lt}}
   const est=PBD.map(([k,l,dk])=>{const t=pbSec(prof[k],dk);if(!t)return null;const d=dk*Math.pow(3600/t,1/1.06);return{l,p:3600/d}}).filter(Boolean);
   if(!est.length)return null;const ps=est.map(e=>e.p).sort((a,b)=>a-b),m=ps.length%2?ps[(ps.length-1)/2]:(ps[ps.length/2-1]+ps[ps.length/2])/2;return{p:m,est}}
 function thrHr(){
   const mx=+prof.fcmax,rs=+prof.fcrest;
-  if(+prof.fcthr)return{hr:+prof.fcthr,how:'inserita da te'};
+  if(+prof.fcthr){const lt=tsLast('fcthr');return{hr:+prof.fcthr,how:lt&&lt.out.fcthr===+prof.fcthr?`dal test del ${fdate(lt.d,{day:'numeric',month:'short',year:'numeric'})}`:'inserita da te'}}
   if(mx&&rs)return{hr:Math.round(rs+0.85*(mx-rs)),how:'stimata con Karvonen: FC a riposo + 85% della riserva cardiaca'};
   if(mx)return{hr:Math.round(mx*0.89),how:'stimata: 89% della FC massima'};
   return null}
@@ -1322,7 +1330,8 @@ function renderZones(){
   const pc=(a,b)=>!T?'—':b==null?`> ${fmtP(T.p*a)}`:`${fmtP(T.p*b)}–${fmtP(T.p*a)}`;
   $('#zrows').innerHTML=ZN.map(([n,c,h1,h2,p1,p2,u])=>`<tr><td><i style="background:${c}"></i>${n}</td><td>${hr(h1,h2)}</td><td>${n.startsWith('Z5')&&T?`< ${fmtP(T.p)}`:pc(p1,p2)}</td><td>${u}</td></tr>`).join('');
   const parts=[];
-  if(T)parts.push(`Passo alla soglia: il ritmo che potresti tenere in una gara di circa 60 minuti, ricavato con la formula di Riegel (T2 = T1 × (D2/D1)^1,06) da ${T.est.map(e=>`${e.l} → ${fmtP(e.p)}/km`).join(', ')}${T.est.length>1?'; uso il valore mediano':''}.`);
+  if(T?.test)parts.push(`Passo alla soglia dal test più recente (${T.est[0].l}): ${fmtP(T.p)}/km.`);
+  else if(T)parts.push(`Passo alla soglia: il ritmo che potresti tenere in una gara di circa 60 minuti, ricavato con la formula di Riegel (T2 = T1 × (D2/D1)^1,06) da ${T.est.map(e=>`${e.l} → ${fmtP(e.p)}/km`).join(', ')}${T.est.length>1?'; uso il valore mediano':''}.`);
   else parts.push('Inserisci almeno un tempo personale nel profilo per calcolare le zone di passo.');
   if(H)parts.push(`FC alla soglia ${H.how}.${H.how.startsWith('stimata')?' Per un valore preciso: corri 30 minuti al massimo sostenibile e usa la FC media degli ultimi 20.':''}`);
   else parts.push('Inserisci la FC massima o la FC alla soglia per calcolare le zone cardiache.');
@@ -1744,7 +1753,7 @@ function renderProfile(){
     if(photo){const i=new Image();i.src=photo;i.alt=el.id==='pv'?'Foto del profilo':'';el.appendChild(i)}
     else if(empty){const sm=document.createElement('small');sm.textContent=empty;el.appendChild(sm)}else el.textContent=ini||'?'}
   $('#prm').hidden=!photo;
-  renderZones();
+  renderZones();try{renderTests()}catch(_){}
 }
 function fillProfile(){for(const k of UF)$('#u-'+k).value=prof[k]??''}
 $('#uedit').onclick=()=>{fillProfile();$('#uf').hidden=false;$('#uview').hidden=true;$('#uedit').hidden=true;$('#u-name').focus()};
@@ -2319,6 +2328,66 @@ let dlX=null;(async()=>{try{if(window.claude?.use)dlX=await claude.use('download
 async function saveCsv(txt,fn='threshold-modello-sedute.csv'){
   if(dlX){try{await dlX.save({filename:fn,data:txt});return}catch(e){if(e?.code==='declined')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* test di valutazione e zone aggiornate */
+let TESTS=[];try{TESTS=JSON.parse(localStorage.getItem('tc103-tests')||'[]')||[]}catch(_){TESTS=[]}
+const tSec=v=>{const p=String(v||'').trim().replace(/[.,']/g,':').replace(/[^\d:]/g,'').split(':').filter(x=>x!=='').map(Number);if(!p.length||p.some(isNaN))return null;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]>0&&p[0]<100?p[0]*60:null};
+const TT={
+  soglia:{n:'Corsa · soglia 30′',sp:'run',h:'30 minuti al massimo sostenibile, da soli. Inserisci il passo medio dei 30 minuti e la FC media degli ultimi 20.',f:[['pace','Passo medio (min/km)','es. 4:35'],['hr','FC media ultimi 20′ (bpm)','es. 172','n']],
+    calc:v=>{const p=tSec(v.pace),hr=+v.hr;if(!(p>=150&&p<=720))return null;return{tp:p,...(hr>=100&&hr<=220?{fcthr:Math.round(hr)}:{})}}},
+  crono:{n:'Corsa · prova cronometrata o gara',sp:'run',h:'Una gara o una prova a tutta tra 3 e 21 km su terreno piatto.',f:[['km','Distanza (km)','es. 10','n'],['time','Tempo (h:mm:ss o mm:ss)','es. 42:30']],
+    calc:v=>{const km=+String(v.km).replace(',','.'),t=tSec(v.time);if(!(km>=1&&km<=43)||!t)return null;const pace=t/km;if(pace<150||pace>720)return null;const d=km*Math.pow(3600/t,1/1.06);return{tp:3600/d}}},
+  cooper:{n:'Corsa · test di Cooper 12′',sp:'run',h:'12 minuti alla massima distanza possibile, su pista o percorso piatto.',f:[['m','Distanza percorsa (m)','es. 3100','n']],
+    calc:v=>{const m=+v.m;if(!(m>=1200&&m<=5000))return null;const d=m/1000*Math.pow(60/12,1/1.06);return{tp:3600/d,vo2:Math.round((m-504.9)/44.73*10)/10}}},
+  fcmax:{n:'FC massima',sp:'run',h:'Il valore più alto visto in uno sforzo massimale (fine di una salita a tutta o di un test).',f:[['hr','FC massima (bpm)','es. 188','n']],
+    calc:v=>{const hr=+v.hr;return hr>=120&&hr<=230?{fcmax:Math.round(hr)}:null}},
+  ftp:{n:'Bici · FTP 20′',sp:'bike',h:'Dopo un buon riscaldamento, 20 minuti alla massima potenza sostenibile. FTP = 95% della potenza media.',f:[['w','Potenza media 20′ (W)','es. 260','n']],
+    calc:v=>{const w=+v.w;return w>=60&&w<=700?{ftp:Math.round(w*0.95)}:null}},
+  css:{n:'Nuoto · CSS 400 + 200',sp:'swim',h:'400 m e 200 m a tutta, con recupero completo in mezzo. CSS = (tempo 400 − tempo 200) / 2.',f:[['t400','Tempo 400 m (mm:ss)','es. 6:20'],['t200','Tempo 200 m (mm:ss)','es. 2:58']],
+    calc:v=>{const a=tSec(v.t400),b=tSec(v.t200);if(!a||!b||a<=b)return null;const c=(a-b)/2;return c>=50&&c<=240?{css:Math.round(c)}:null}}};
+const tsOn=()=>!TM()||RUNM()||TRI();
+const tsKinds=()=>Object.entries(TT).filter(([,x])=>x.sp==='run'||TRI());
+const tsList=()=>[...TESTS].sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.at||0)-(a.at||0));
+function tsLast(key){return tsList().find(t=>t.out&&t.out[key]!=null)}
+function tsRes(t){const o=t.out||{},r=[];if(o.tp)r.push(`soglia ${fmtP(o.tp)}/km`);if(o.fcthr)r.push(`FC soglia ${o.fcthr}`);if(o.fcmax)r.push(`FC max ${o.fcmax}`);if(o.vo2)r.push(`VO2max ~${nf(o.vo2,1)}`);if(o.ftp)r.push(`FTP ${o.ftp} W`);if(o.css)r.push(`CSS ${fmtP(o.css)}/100 m`);return r.join(' · ')}
+function tsDelta(t){const L=tsList().filter(x=>x.k===t.k),prev=L[L.indexOf(t)+1];if(!prev)return'';
+  const o=t.out||{},q=prev.out||{},r=[];
+  if(o.tp&&q.tp){const s=Math.round(o.tp-q.tp);if(s)r.push(`<span class="${s<0?'up':'dn'}">${s<0?'−':'+'}${Math.abs(s)}″/km</span>`)}
+  if(o.ftp&&q.ftp){const s=o.ftp-q.ftp;if(s)r.push(`<span class="${s>0?'up':'dn'}">${s>0?'+':'−'}${Math.abs(s)} W</span>`)}
+  if(o.css&&q.css){const s=Math.round(o.css-q.css);if(s)r.push(`<span class="${s<0?'up':'dn'}">${s<0?'−':'+'}${Math.abs(s)}″/100 m</span>`)}
+  if(o.fcthr&&q.fcthr){const s=o.fcthr-q.fcthr;if(s)r.push(`<span>${s>0?'+':'−'}${Math.abs(s)} bpm</span>`)}
+  if(o.fcmax&&q.fcmax){const s=o.fcmax-q.fcmax;if(s)r.push(`<span>${s>0?'+':'−'}${Math.abs(s)} bpm</span>`)}
+  return r.length?r.join(' '):'<span class="hint">uguale</span>'}
+const ZB=[['Z1 · Recupero','#7dd3fc',0,.55],['Z2 · Fondo','#34d399',.55,.75],['Z3 · Tempo','#facc15',.75,.90],['Z4 · Soglia','#fb923c',.90,1.05],['Z5 · VO2max','#f43f5e',1.05,null]];
+const ZS=[['Z1 · Recupero','#7dd3fc',15,null],['Z2 · Aerobico','#34d399',8,15],['Z3 · Medio','#facc15',3,8],['Z4 · Soglia','#fb923c',-2,3],['Z5 · Veloce','#f43f5e',null,-2]];
+let tsKind='soglia';
+function renderTests(){const el=$('#tests');if(!el)return;el.hidden=!tsOn();if(el.hidden)return;
+  if(el.contains(document.activeElement)&&!uiNow&&el.querySelector('form'))return;
+  const ks=tsKinds();if(!ks.some(([k])=>k===tsKind))tsKind=ks[0][0];const K=TT[tsKind],L=tsList(),ftp=+prof.ftp,css=pbCss();
+  el.innerHTML=`<div><h2>Test di valutazione</h2><div class="hint">Registra un test: le zone ${TRI()?'di corsa, bici e nuoto':'di passo e di frequenza cardiaca'} si aggiornano da sole${TRI()?'':' (riquadro qui sopra)'}. Ripeti lo stesso test ogni 6–8 settimane per vedere i progressi.</div></div>
+  ${ro?'':`<form class="tsf" id="ts-f"><div class="row"><label>Test<select name="k">${ks.map(([k,x])=>`<option value="${k}"${k===tsKind?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label><label>Data<input type="date" name="d" value="${today()}" max="${today()}" required></label></div>
+    <p class="hint">${esc(K.h)}</p><div class="row">${K.f.map(([n,l,ph,ty])=>`<label>${esc(l)}<input name="${n}" ${ty==='n'?'type="number" inputmode="decimal" step="any"':'inputmode="numeric"'} placeholder="${esc(ph)}" required></label>`).join('')}</div>
+    <div class="acts"><button type="submit" class="pri">Salva il test</button></div></form>`}
+  ${TRI()&&(ftp||css)?`<div class="tsz">${ftp?`<div><h3>Zone bici · FTP ${ftp} W</h3><table class="zt"><tbody>${ZB.map(([n,c,a,b])=>`<tr><td><i style="background:${c}"></i>${n}</td><td>${b==null?`> ${Math.round(ftp*a)} W`:a===0?`≤ ${Math.round(ftp*b)} W`:`${Math.round(ftp*a)+1}–${Math.round(ftp*b)} W`}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${css?`<div><h3>Zone nuoto · CSS ${fmtP(css)}/100 m</h3><table class="zt"><tbody>${ZS.map(([n,c,a,b])=>`<tr><td><i style="background:${c}"></i>${n}</td><td>${a==null?`< ${fmtP(css+b)}`:b==null?`> ${fmtP(css+a)}`:`${fmtP(css+a)}–${fmtP(css+b)}`}/100 m</td></tr>`).join('')}</tbody></table></div>`:''}</div>`:''}
+  ${L.length?`<div><h3 class="tsh">Storico dei test</h3><ul class="tsl">${L.map(t=>`<li><div><span class="hint">${esc(fdate(t.d,{day:'numeric',month:'short',year:'numeric'}))} · ${esc(TT[t.k]?.n||t.k)}</span><b>${esc(tsRes(t))}</b>${(()=>{const d=tsDelta(t);return d?`<span class="tsd">Rispetto al precedente: ${d}</span>`:''})()}</div>${ro?'':`<button type="button" class="sm" data-tsdel="${esc(t.id)}" aria-label="Elimina il test del ${esc(fdate(t.d))}">Elimina</button>`}</li>`).join('')}</ul></div>`:'<p class="hint">Nessun test registrato.</p>'}`}
+function pbCss(){const t=tsLast('css');return t?t.out.css:tSec(prof.css)}
+async function tsSave(list,profUp){TESTS=list;
+  try{if(mode==='db'){await col.doc('tests').set({list,at:Date.now()});if(profUp){prof={...prof,...profUp,at:Date.now()};await col.doc('profile').set(prof)}}
+    else{localStorage.setItem('tc103-tests',JSON.stringify(list));if(profUp){prof={...prof,...profUp};localStorage.setItem('tc103-profile',JSON.stringify(prof))}}
+    return true}catch(err){toast('Salvataggio non riuscito, riprova');return false}}
+document.addEventListener('change',e=>{const s=e.target.closest('#ts-f [name=k]');if(!s)return;tsKind=s.value;uiNow=true;try{renderTests()}finally{uiNow=false}$('#ts-f [name=k]')?.focus()});
+document.addEventListener('submit',async e=>{const f=e.target.closest('#ts-f');if(!f)return;e.preventDefault();if(ro)return;
+  const K=TT[f.k.value],v=Object.fromEntries(K.f.map(([n])=>[n,f[n].value])),out=K.calc(v);if(!out){toast('Controlla i valori: non sembrano corretti');return}
+  const t={id:'t'+Date.now().toString(36),d:f.d.value||today(),k:f.k.value,in:v,out,at:Date.now()},list=[...TESTS,t].slice(-200);
+  const latest=!TESTS.some(x=>x.k===t.k&&(x.d||'')>t.d),up={};
+  if(latest){if(out.fcthr)up.fcthr=out.fcthr;if(out.fcmax)up.fcmax=out.fcmax;if(out.ftp)up.ftp=out.ftp;if(out.css)up.css=fmtP(out.css)}
+  if(await tsSave(list,Object.keys(up).length?up:null)){toast('Test salvato: zone aggiornate');uiNow=true;try{renderProfile();renderTests()}finally{uiNow=false}}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-tsdel]');if(!b||ro)return;if(!confirm('Eliminare questo test?'))return;
+  const del=TESTS.find(t=>t.id===b.dataset.tsdel),rest=TESTS.filter(t=>t!==del),up={};
+  if(del?.out){const prevOf=k=>[...rest].sort((a,b)=>(b.d||'').localeCompare(a.d||''))   .find(t=>t.out?.[k]!=null);
+    for(const k of['fcthr','fcmax','ftp']){if(del.out[k]!=null&&+prof[k]===del.out[k]){const pv=prevOf(k);if(pv)up[k]=pv.out[k]}}
+    if(del.out.css!=null&&tSec(prof.css)===del.out.css){const pv=prevOf('css');if(pv)up.css=fmtP(pv.out.css)}}
+  if(await tsSave(rest,Object.keys(up).length?up:null)){toast('Test eliminato');uiNow=true;try{renderProfile();renderTests()}finally{uiNow=false}}});
 /* massimali (1RM) e carichi in percentuale */
 let RM={};try{RM=JSON.parse(localStorage.getItem('tc103-rm')||'{}')||{}}catch(_){RM={}}
 const rmK=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
