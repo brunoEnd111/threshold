@@ -215,7 +215,7 @@ button[aria-pressed=true]#reord{background:var(--sun);border-color:var(--sun);co
 .zw .zl{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:#c6c7c9;margin-top:8px}.zw .zl span{display:inline-flex;gap:6px;align-items:center}
 .shl{display:grid;gap:10px}.shi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .shi h3{margin:0;font-size:18px}.shi .zbar{grid-column:1/-1;height:10px}.shi.old{opacity:.6}.shi .w{font:700 22px/1 "Saira Condensed","Arial Narrow",sans-serif;text-align:end}
-html.locked :is(#gedit,#greset,#pc-new,#p-edit,#p-reset,#reord,#wtools){display:none!important}
+html.locked :is(#gedit,#greset,#pc-new,#p-edit,#p-reset,#reord,#wtools,#wmenu){display:none!important}
 html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
 .onb{position:fixed;inset:0;z-index:30;overflow:auto;background:var(--bg)}
 .onb .oh{background:linear-gradient(180deg,#141516b0,#141516e0),url("bg-home.jpg") center 42%/cover,#2e3034;color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px)}
@@ -365,6 +365,36 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
   html.teamlib .tabs{display:none}html.teamlib body{padding-bottom:0}
 }
 @media print{.tabs,#tmsheet{display:none!important}}
+/* passo 2: settimana compatta, menu ⋯, sezioni chiuse finché non servono */
+.wnb{min-width:44px;font-size:20px;line-height:1;padding-left:10px;padding-right:10px}
+#settimana:not(.wopen) #wtools{display:none!important}#settimana.wopen #wtools{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+#wmenu[aria-expanded=true]{background:var(--g9);color:#fff;border-color:var(--g9)}
+.kd{display:none}
+details.tips{background:var(--card)}details.tips>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}details.tips>summary::-webkit-details-marker{display:none}
+details.tips>summary::after,#nutri>summary::after{content:"›";margin-left:auto;flex:none;width:22px;height:22px;display:grid;place-items:center;font-size:22px;line-height:1;color:var(--mut);transition:transform .15s;transform:rotate(90deg)}details.tips>summary h4{min-width:0}
+details.tips[open]>summary::after,#nutri[open]>summary::after{transform:rotate(-90deg)}
+details.tips:not([open]){padding-top:10px;padding-bottom:10px}
+#nutri{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}#nutri>summary{list-style:none;cursor:pointer;display:flex;align-items:center;font-weight:600}#nutri>summary::-webkit-details-marker{display:none}
+#nutri .nutrib{display:grid;gap:10px;margin-top:10px}
+@media(max-width:760px){
+  .wkbar .nav{gap:6px}.wkbar .nav button{min-height:40px}
+  :is(#days:not(.re),#tw-days,#th-week){grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px!important}
+  :is(#days:not(.re),#tw-days,#th-week) .day{min-height:0!important;padding:7px 0 8px!important;border:0!important;border-radius:12px;background:none;box-shadow:none!important;display:flex;flex-flow:row wrap;justify-content:center;align-content:flex-start;gap:3px;text-align:center}
+  :is(#days:not(.re),#tw-days,#th-week) .day>b{flex:0 0 100%;font-size:11px;font-weight:500;display:flex;justify-content:center;align-items:center;gap:3px;text-transform:capitalize}
+  :is(#days:not(.re),#tw-days,#th-week) .day>.num{flex:0 0 100%;font:700 19px/1.05 "Saira Condensed","Arial Narrow",sans-serif}
+  :is(#days:not(.re),#tw-days,#th-week) .day:is(em,small,i){display:none}
+  :is(#days:not(.re),#tw-days,#th-week) .day>:is(em,small,i){display:none!important}
+  :is(#days:not(.re),#tw-days,#th-week) .day>:is(.kd,.gt,.gtag){display:inline-block;font-size:0!important;width:7px;height:7px;padding:0!important;margin:0!important;border:0!important;border-radius:50%;background:var(--cyp);flex:none;color:transparent}
+  :is(#days:not(.re),#tw-days,#th-week) .day>:is(.gt,.gtag)::before{content:none!important}
+  .day>.gt,.day>.gtag{background:#8b5cf6!important}
+  .day>.gtag:is(.k-swim,.k-cardio){background:#257de0!important}.day>.gtag.k-bike{background:#f47230!important}.day>.gtag.k-run{background:var(--cyp)!important}.day>.gtag.k-brick{background:#f2a600!important}
+  .day>.kd.ev{background:var(--ink)!important}
+  .day>:is(.kd.ok,.kd.part,.gt.ok,.gtag.ok){background:var(--ok)!important}.day>:is(.kd.skip,.gtag.sk){background:var(--g3)!important}.day>.kd.todo{background:var(--miss)!important}
+  :is(#days:not(.re),#tw-days,#th-week) .day.td>.num{color:var(--cyp)}
+  :is(#days:not(.re),#tw-days,#th-week) .day[aria-pressed=true]{background:var(--g9)!important;color:#fff}
+  :is(#days:not(.re),#tw-days,#th-week) .day[aria-pressed=true]>b{color:#c6c7c9}
+  :is(#days:not(.re),#tw-days,#th-week) .day[aria-pressed=true].td>.num{color:var(--wheat)}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -532,10 +562,10 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
 <section class="band rno" id="settimana" data-v="allenamento"><div class="wrap">
   <div class="wkbar">
     <div><h2 id="wtitle">Settimana</h2><div class="hint" id="wphase"></div></div>
-    <div class="nav"><button id="prev" aria-label="Settimana precedente">← Prec.</button><button id="now">Oggi</button><button id="next" aria-label="Settimana successiva">Succ. →</button><button id="reord" aria-pressed="false">Riordina</button></div>
+    <div class="nav"><button id="prev" class="wnb" aria-label="Settimana precedente">‹</button><button id="now">Oggi</button><button id="next" class="wnb" aria-label="Settimana successiva">›</button><button type="button" id="wmenu" class="wnb" aria-expanded="false" aria-controls="wtools" aria-label="Modifica la settimana" title="Modifica la settimana">⋯</button></div>
   </div>
   <div class="days" id="days"></div>
-  <div class="wtools" id="wtools"><label class="ctm">Nome della fase<input id="wt-ph" maxlength="40"></label><label>Copia questa settimana fino alla<select id="wt-to"></select></label><button type="button" id="wt-copy">Copia settimana</button></div>
+  <div class="wtools" id="wtools"><button type="button" id="reord" aria-pressed="false">Riordina</button><label class="ctm">Nome della fase<input id="wt-ph" maxlength="40"></label><label>Copia questa settimana fino alla<select id="wt-to"></select></label><button type="button" id="wt-copy">Copia settimana</button></div>
   <div class="rhint" id="rhint" hidden><span>Trascina una seduta su un altro giorno, oppure usa le frecce. Le uscite già registrate restano legate alla loro data.</span><button class="sm" id="wreset" hidden>Ripristina la settimana originale</button></div>
   <div class="wsum" id="wsum"></div>
   <div class="wz" id="wz"></div>
@@ -572,8 +602,7 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
         <label>Scarpe<select id="f-shoe"><option value="">—</option></select></label>
       </div>
       <div class="calc" id="calc"></div>
-      <fieldset id="nutri">
-        <legend>Alimentazione e idratazione</legend>
+      <details id="nutri"><summary>Alimentazione e idratazione</summary><div class="nutrib">
         <div class="row">
           <label>Carboidrati (g/h)<input id="f-cho" type="number" min="0" step="1" inputmode="numeric"></label>
           <label>Liquidi (ml/h)<input id="f-liq" type="number" min="0" step="1" inputmode="numeric"></label>
@@ -586,7 +615,7 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
           <label><input type="radio" name="gi" value="lieve"><span>Lievi fastidi</span></label>
           <label><input type="radio" name="gi" value="ko"><span>Problemi</span></label>
         </div>
-      </fieldset>
+      </div></details>
       <label>Sensazioni e note<textarea id="f-notes" placeholder="Gambe, sonno, dolori, materiale, meteo…"></textarea></label>
       <div class="acts"><button class="pri" id="save">Salva</button><button type="button" id="clear" hidden>Cancella registrazione</button><span class="hint" id="saved"></span></div>
     </form>
@@ -600,7 +629,7 @@ html.custom .tpl{display:none}html:not(.custom) .ctm{display:none}
 </div></section>
 <section class="band tmo" id="tm-week" data-v="allenamento"><div class="wrap">
   <div class="wkbar"><div><h2 id="tw-title">Settimana</h2><div class="hint" id="tw-sub"></div></div>
-    <div class="nav"><button type="button" id="tw-prev" aria-label="Settimana precedente">← Prec.</button><button type="button" id="tw-now">Oggi</button><button type="button" id="tw-next" aria-label="Settimana successiva">Succ. →</button></div></div>
+    <div class="nav"><button type="button" id="tw-prev" class="wnb" aria-label="Settimana precedente">‹</button><button type="button" id="tw-now">Oggi</button><button type="button" id="tw-next" class="wnb" aria-label="Settimana successiva">›</button></div></div>
   <div class="days tdays" id="tw-days"></div>
   <div class="wsum" id="tw-sum"></div>
   <div class="tm-dayw"><section class="gymcard tday" id="tw-day" aria-label="Giornata"></section><div id="tw-ready"></div></div>
@@ -909,12 +938,13 @@ function tips(x){
   if(/scarico|taper/i.test(x.ph)&&!long)day.push('Settimana di scarico: carboidrati più bassi rispetto ai giorni intensi.');
   return {est,pre,dur,post,day};
 }
+let tipsOpen=false;document.addEventListener('toggle',e=>{if(e.target.matches?.('details.tips'))tipsOpen=e.target.open},true);
 function tipsHTML(x){
   const k=tips(x),row=(l,a)=>a.length?`<dt>${l}</dt><dd>${a.map(t=>`<p>${t}</p>`).join('')}</dd>`:'';
-  return `<section class="tips" aria-label="Consigli"><h4>Consigli <span>alimentazione e integrazione${k.est?` · durata stimata ~${hm(k.est)}`:k.goal?` · ${k.goal}`:''}</span></h4>
+  return `<details class="tips"${tipsOpen?' open':''}><summary><h4>Consigli <span>alimentazione e integrazione${k.est?` · durata stimata ~${hm(k.est)}`:k.goal?` · ${k.goal}`:''}</span></h4></summary>
   <dl>${row('Giornata',k.day)}${row('Prima',k.pre)}${row('Durante',k.dur)}${row('Dopo',k.post)}</dl>
   ${kg?'':'<div class="kg"><span>Inserisci il peso nel <a href="#profilo">profilo</a> per vedere le dosi in grammi.</span></div>'}
-  <div class="hint">Indicazioni generali tratte da Nutrizione e integrazione per gli sport di endurance. ${thrPace()&&!isRace(x)?'Durata stimata sui tuoi ritmi personali (zone dal Profilo).':'Durata stimata con ~6:30 per km + D+/100.'} Non sostituiscono un medico o un nutrizionista.</div></section>`;
+  <div class="hint">Indicazioni generali tratte da Nutrizione e integrazione per gli sport di endurance. ${thrPace()&&!isRace(x)?'Durata stimata sui tuoi ritmi personali (zone dal Profilo).':'Durata stimata con ~6:30 per km + D+/100.'} Non sostituiscono un medico o un nutrizionista.</div></details>`;
 }
 
 /* week navigation */
@@ -1082,7 +1112,7 @@ function render(){
   $('#rhint').hidden=!reorder;$('#wreset').hidden=!W.ds.some(x=>ov[x.d]);$('#days').classList.toggle('re',reorder);
   if(reorder)$('#days').innerHTML=W.ds.map((x,i)=>`<div class="day${x.d===t?' td':''}" data-d="${x.d}" draggable="true" aria-label="${esc(fdate(x.d,{weekday:'long'}))}: ${esc(x.t)}"><b>${esc(fdate(x.d,{weekday:'short'}))}</b><span class="num">${pd(x.d).getDate()}</span><em>${esc(x.t)}</em><small>${x.km?nf(x.km)+' km · '+nf(x.dp,0)+' m':'—'}</small><span class="mv"><button data-mv="-1" data-from="${x.d}" aria-label="Sposta ${esc(x.t)} al giorno prima"${i?'':' disabled'}>←</button><button data-mv="1" data-from="${x.d}" aria-label="Sposta ${esc(x.t)} al giorno dopo"${i<W.ds.length-1?'':' disabled'}>→</button></span></div>`).join('');
   else $('#days').innerHTML=W.ds.map(x=>{const l=logs[x.d];const k=l?l.st:(x.d<t&&x.km?'todo':'');
-    return `<button class="day${x.d===t?' td':''}" data-d="${x.d}" aria-pressed="${x.d===sel}"><b>${esc(fdate(x.d,{weekday:'short'}))}${(()=>{const a=rd[x.d]&&assess(x.d);return a?`<span class="dot ${a.state}" title="Readiness ${a.state}"></span>`:''})()}</b><span class="num">${pd(x.d).getDate()}</span><em>${esc(x.t)}</em><small>${x.km?nf(x.km)+' km · '+nf(x.dp,0)+' m':'—'}${ov[x.d]?' · modificata':''}</small>${(()=>{const g=gymOf(x);if(!g)return'';const s=gym[x.d]?.st;return`<span class="gt${s?' ok':''}">${s==='ok'?'✓ ':s==='skip'?'✗ ':'+ '}${esc(g.label)}</span>`})()}${k?`<i class="${k}">${k==='todo'?'Da registrare':esc(ST[k])}</i>`:''}</button>`}).join('');
+    return `<button class="day${x.d===t?' td':''}" data-d="${x.d}" aria-pressed="${x.d===sel}"><b>${esc(fdate(x.d,{weekday:'short'}))}${(()=>{const a=rd[x.d]&&assess(x.d);return a?`<span class="dot ${a.state}" title="Readiness ${a.state}"></span>`:''})()}</b><span class="num">${pd(x.d).getDate()}</span>${x.km?`<span class="kd run${k?' '+k:''}" aria-hidden="true"></span>`:''}<em>${esc(x.t)}</em><small>${x.km?nf(x.km)+' km · '+nf(x.dp,0)+' m':'—'}${ov[x.d]?' · modificata':''}</small>${(()=>{const g=gymOf(x);if(!g)return'';const s=gym[x.d]?.st;return`<span class="gt${s?' ok':''}">${s==='ok'?'✓ ':s==='skip'?'✗ ':'+ '}${esc(g.label)}</span>`})()}${k?`<i class="${k}">${k==='todo'?'Da registrare':esc(ST[k])}</i>`:''}</button>`}).join('');
   const wa=W.ds.reduce((s,x)=>{const l=logs[x.d];if(l&&l.st!=='skip'){s.km+=+l.km||0;s.dp+=+l.dp||0;s.m+=+l.tm||0}return s},{km:0,dp:0,m:0});
   $('#wsum').innerHTML=`<span>Previsti <b>${nf(W.km)} km · ${nf(W.dp,0)} m D+</b></span><span>Registrati <b>${nf(wa.km)} km · ${nf(wa.dp,0)} m D+</b></span>${wa.m?`<span>Tempo <b>${fmtT(wa.m)}</b></span>`:''}${(()=>{const gd=W.ds.filter(x=>gymOf(x));return gd.length?`<span>Palestra <b>${gd.filter(x=>gym[x.d]?.st==='ok').length}/${gd.length}</b></span>`:''})()}`;
   $('#wz').innerHTML=wzHTML(W);
@@ -1132,10 +1162,11 @@ function renderNutri(){
 const rpeSel=$('#f-rpe');for(let i=1;i<=10;i++)rpeSel.insertAdjacentHTML('beforeend',`<option>${i}</option>`);
 const radio=(n,v)=>{const r=document.querySelector(`input[name=${n}][value="${v||''}"]`);if(r)r.checked=true};
 let fDirty=null;
+let nutriDay=null;
 function fillForm(){
   fDirty=null;const l=logs[sel],x=byDate[sel];
   radio('st',l?.st||'ok');$('#f-km').value=l?.km??'';$('#f-dp').value=l?.dp??'';$('#f-tm').value=fmtT(l?.tm);$('#f-rpe').value=l?.rpe??'';$('#f-hr').value=l?.hr??'';
-  $('#f-cho').value=l?.cho??'';$('#f-liq').value=l?.liq??'';$('#f-na').value=l?.na??'';$('#f-food').value=l?.food??'';radio('gi',l?.gi);$('#f-notes').value=l?.notes??'';fillShoeSel(l);
+  $('#f-cho').value=l?.cho??'';$('#f-liq').value=l?.liq??'';$('#f-na').value=l?.na??'';$('#f-food').value=l?.food??'';radio('gi',l?.gi);if(nutriDay!==sel){nutriDay=sel;$('#nutri').open=!!(l&&(l.cho!=null||l.liq!=null||l.na!=null||l.food||l.gi))}$('#f-notes').value=l?.notes??'';fillShoeSel(l);
   $('#f-km').placeholder=x?.km?String(x.km):'';$('#f-dp').placeholder=x?.dp?String(x.dp):'';
   $('#clear').hidden=!l;$('#saved').textContent=l?.at?'Salvato il '+new Date(l.at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
   calc();if(svDay!==sel){$('#svbox').hidden=true;svDay=null}
@@ -1837,7 +1868,7 @@ function tmHome(){
       return`<div class="mini"><div class="hint">Prossima seduta</div>${nx?`<div class="num">${nx===t?'Oggi':esc(DL(nx,{weekday:'short',day:'numeric',month:'short'}))}</div><div class="hint">${esc(ns.join(' · '))}</div>`:'<div>Nessuna seduta in programma.</div>'}</div>`})():`<div class="mini"><div class="hint">${ENDM()?'Prossima gara':'Prossima partita'}</div>${nm?`<div class="num">${nm===t?'Oggi':ENDM()?dBetween(t,nm)+' giorni':esc(DL(nm,{weekday:'short',day:'numeric',month:'short'}))}</div><div class="hint">${esc([TMD.ev[nm]?.t,ENDM()?DL(nm,{day:'numeric',month:'long',year:'numeric'}):''].filter(Boolean).join(' · '))}</div>`:`<div>${ENDM()?'Nessuna gara in calendario.':'Non in calendario.'}</div>`}</div>`}`;
   $('#th-week').innerHTML=wk.map(d=>tDayBtn(d,false)).join('')}
 function tDayBtn(d,pressed){const ev=tEv(d),ids=tIds(d),md=mdTag(d),t=today(),a=rd[d]&&assess(d);
-  return`<button type="button" class="day${d===t?' td':''}" data-topen="${d}"${pressed?` aria-pressed="${d===tsel}"`:''}><b>${esc(fdate(d,{weekday:'short'}))}${a?`<span class="dot ${a.state}" title="Readiness ${a.state}"></span>`:''}</b><span class="num">${pd(d).getDate()}</span>
+  return`<button type="button" class="day${d===t?' td':''}" data-topen="${d}"${pressed?` aria-pressed="${d===tsel}"`:''}><b>${esc(fdate(d,{weekday:'short'}))}${a?`<span class="dot ${a.state}" title="Readiness ${a.state}"></span>`:''}</b><span class="num">${pd(d).getDate()}</span>${ev&&ev.k!=='off'?`<span class="kd ev" aria-hidden="true"></span>`:''}
     <em>${ev?esc(ev.k==='match'?'Partita':ev.k==='race'?'Gara':ev.k==='tr'?'Squadra':'Riposo'):ENDM()?'':'—'}</em><small>${md||'&nbsp;'}</small>
     ${ids.map(id=>{const w=tById(id),s=tSess(d,id);return`<span class="gtag k-${w.k}${s?.st==='ok'?' ok':s?.st==='skip'?' sk':''}">${esc(w.name)}</span>`}).join('')}</button>`}
 
@@ -2230,6 +2261,7 @@ function tmClose(){$('#tmsheet').hidden=true;$('#tmore').setAttribute('aria-expa
 $('#tmore').onclick=e=>{e.stopPropagation();const o=$('#tmsheet').hidden;$('#tmsheet').hidden=!o;$('#tmore').setAttribute('aria-expanded',String(o))};
 document.addEventListener('click',e=>{if(!$('#tmsheet').hidden&&!e.target.closest('#tmsheet,#tmore'))tmClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#tmsheet').hidden){tmClose();$('#tmore').focus()}});
+$('#wmenu').onclick=()=>{const o=!$('#settimana').classList.contains('wopen');$('#settimana').classList.toggle('wopen',o);$('#wmenu').setAttribute('aria-expanded',String(o))};
 function route(){
   const h=location.hash.slice(1);let v=VIEWS.includes(h)?h:'home';if(window.OE?.teamLib)v='palestra';if(TM()&&['alimentazione','guida','obiettivo'].includes(v))v='home';
   document.querySelectorAll('[data-v]').forEach(el=>el.hidden=el.dataset.v!==v);
