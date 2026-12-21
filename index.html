@@ -461,6 +461,17 @@ details.glog[open]+.acts button.pri:is([data-g="ok"],[data-tst="ok"]){background
 .cm{background:var(--bg);border-radius:12px;padding:9px 12px;max-width:88%;justify-self:start}.cm.me{justify-self:end;background:light-dark(#f6ecd6,#2f2716)}
 .cmh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.cmh .hint{font-size:12px}.cm p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .cmt .cmf{display:grid;gap:8px;margin:0;padding:0;border:0;background:none;box-shadow:none;max-width:none}.cmf textarea{min-height:64px}
+
+/* progressione carichi */
+.prog{margin-top:28px;display:grid;gap:12px;--pgc:light-dark(#9a6a0c,#e0a83a)}
+.prog h2{margin:0}.pgl{max-width:420px}
+.pgk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pgk>div{background:var(--card);border-radius:12px;padding:10px 12px;display:grid}.pgk b{font:700 24px/1.1 "Saira Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+.pgc{position:relative;background:var(--card);border-radius:14px;padding:8px 6px 2px}.pgc svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.pgg{stroke:var(--line);stroke-width:1}.pga{fill:var(--mut);font-size:11px}.pgv{fill:var(--ink);font-size:12px;font-weight:700}
+.pgline{fill:none;stroke:var(--pgc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pgdot{fill:var(--pgc);stroke:var(--card);stroke-width:2}.pgdot.last{r:6}.pgx{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3}
+.pgtip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:6px 9px;border-radius:8px;max-width:220px;box-shadow:0 4px 14px #0003}.pgtip span{opacity:.8}
+.pgt summary{cursor:pointer;font-weight:600}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -715,6 +726,7 @@ details.glog[open]+.acts button.pri:is([data-g="ok"],[data-tst="ok"]){background
     <div class="acts"><button type="button" class="pri" id="ti-go" disabled>Importa</button></div>
   </details>
   <div class="glib" id="tl-list"></div>
+  <section class="prog" id="pg-t" hidden></section>
 </div></section>
 <section class="band tmo" id="tm-load" data-v="andamento"><div class="wrap">
   <h2>Carico di allenamento</h2><p class="lead">Carico di ogni seduta = RPE × minuti, in unità arbitrarie (UA). Conta allenamenti di squadra, partite e sedute di forza e cardio registrate.</p>
@@ -746,6 +758,7 @@ details.glog[open]+.acts button.pri:is([data-g="ok"],[data-tst="ok"]){background
   <div class="wkbar"><div><h2>Palestra</h2><div class="hint" id="gl-lead">Le sedute di forza del piano: esercizi, serie, ripetizioni, carichi e recuperi. Assegnale ai giorni, separate dalla corsa.</div></div><div class="acts"><button type="button" class="sm" id="gl-pdf">Tutte in PDF</button><button type="button" class="pri" id="gl-new">Nuova seduta</button></div></div>
   <details class="pcard timp tz gz" id="gz"><summary><b>Crea una scheda da zero</b> · obiettivo, esercizi, serie e carichi</summary><div class="tzb"></div></details>
   <div class="glib" id="glib"></div>
+  <section class="prog" id="pg-r" hidden></section>
 </div></section>
 
 <section class="band guide rno" id="guida" data-v="guida"><div class="wrap">
@@ -1160,7 +1173,7 @@ function detHTML(x){
 
 /* render */
 function render(){
-  queueAgenda();queueMicrotask(renderCmt);
+  queueAgenda();queueMicrotask(renderCmt);queueMicrotask(()=>{try{renderProg()}catch(_){}});
   if(TM()){renderTeam();return}leaveTeam();
   if(PSRC==='wait'||PSRC==='none'){showOnb(false);return}
   if(onbMode!=='replace')$('#onb').hidden=true;
@@ -2299,6 +2312,48 @@ let dlX=null;(async()=>{try{if(window.claude?.use)dlX=await claude.use('download
 async function saveCsv(txt,fn='threshold-modello-sedute.csv'){
   if(dlX){try{await dlX.save({filename:fn,data:txt});return}catch(e){if(e?.code==='declined')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* progressione dei carichi per esercizio */
+let pgSel='';
+function pLoad(s){s=String(s||'');const ks=[...s.matchAll(/(\d+(?:[.,]\d+)?)\s*kg/gi)].map(m=>+m[1].replace(',','.')).filter(x=>x>0&&x<1000);
+  if(ks.length)return Math.max(...ks);const m=/^\s*(\d+(?:[.,]\d+)?)\s*$/.exec(s);return m&&+m[1].replace(',','.')>0?+m[1].replace(',','.'):null}
+function pgData(){const by=TM()?tById:gById,E={};
+  for(const d of Object.keys(gym).sort()){const ex=gym[d]?.ex||{};
+    for(const[k,v]of Object.entries(ex)){const kg=pLoad(v);if(kg==null)continue;const j=k.lastIndexOf(':'),w=by(k.slice(0,j)),e=w?.ex?.[+k.slice(j+1)];if(!e?.n||(w.k&&w.k!=='gym'))continue;
+      const key=e.n.trim().toLowerCase(),L=E[key]||(E[key]={n:e.n.trim(),pts:[]}),last=L.pts.at(-1);
+      if(last&&last.d===d){if(kg>last.kg)Object.assign(last,{kg,raw:String(v),w:w.name})}else L.pts.push({d,kg,raw:String(v),w:w.name})}}
+  return Object.values(E).sort((a,b)=>b.pts.length-a.pts.length||a.n.localeCompare(b.n))}
+function renderProg(){const el=$(TM()?'#pg-t':'#pg-r'),o=$(TM()?'#pg-r':'#pg-t');if(!el)return;if(o)o.hidden=true;
+  if(el.contains(document.activeElement)&&!uiNow)return;
+  const E=pgData();el.hidden=false;
+  if(!E.length){el.innerHTML=`<h2>Progressione dei carichi</h2><p class="hint">Quando ${window.OE?.viewing?'l\'atleta registra':'registri'} i carichi nelle sedute (per esempio "3×8 a 40 kg" o "60 kg"), qui vedi come crescono esercizio per esercizio.</p>`;return}
+  if(!E.some(x=>x.n.toLowerCase()===pgSel))pgSel=E[0].n.toLowerCase();
+  const L=E.find(x=>x.n.toLowerCase()===pgSel),P=L.pts,f=P[0],l=P.at(-1),dk=l.kg-f.kg,wk=Math.round(dBetween(f.d,l.d)/7);
+  el.innerHTML=`<h2>Progressione dei carichi</h2>
+    <label class="pgl">Esercizio<select data-pgs>${E.map(x=>`<option value="${esc(x.n.toLowerCase())}"${x===L?' selected':''}>${esc(x.n)} · ${x.pts.length} ${x.pts.length===1?'registrazione':'registrazioni'}</option>`).join('')}</select></label>
+    <div class="pgk"><div><span class="hint">Ultimo</span><b>${nf(l.kg)} kg</b></div><div><span class="hint">Massimo</span><b>${nf(Math.max(...P.map(x=>x.kg)))} kg</b></div><div><span class="hint">${P.length>1?(wk>=1?`In ${wk} ${wk===1?'settimana':'settimane'}`:'Variazione'):'Primo dato'}</span><b>${P.length>1?(dk>0?'+':dk<0?'−':'')+nf(Math.abs(dk))+' kg':esc(fdate(f.d,{day:'numeric',month:'short'}))}</b></div></div>
+    <div class="pgc" data-pgc><svg role="img" aria-label="Carico di ${esc(L.n)} nel tempo: da ${nf(f.kg)} a ${nf(l.kg)} kg"></svg><div class="pgtip" hidden></div></div>
+    <details class="pgt"><summary>Tutte le registrazioni (${P.length})</summary><table class="gtab"><thead><tr><th>Data</th><th>Carico</th><th>Seduta</th></tr></thead><tbody>${[...P].reverse().map(x=>`<tr><td>${esc(fdate(x.d,{day:'numeric',month:'short',year:'2-digit'}))}</td><td><b>${nf(x.kg)} kg</b><div class="hint">${esc(x.raw)}</div></td><td>${esc(x.w||'')}</td></tr>`).join('')}</tbody></table></details>`;
+  pgDraw(el,P)}
+function pgDraw(el,P){const box=el.querySelector('[data-pgc]'),svg=box.querySelector('svg'),tip=box.querySelector('.pgtip'),W=Math.max(260,box.clientWidth||320),H=190,ml=40,mr=14,mt=16,mb=26;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  const t0=pd(P[0].d).getTime(),t1=pd(P.at(-1).d).getTime(),ks=P.map(x=>x.kg);let lo=Math.min(...ks),hi=Math.max(...ks);if(hi===lo){lo=Math.max(0,lo-5);hi+=5}
+  const st=[1,2,2.5,5,10,20,25,50,100].find(s=>(hi-lo)/s<=4)||200;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  const X=t=>t1===t0?(ml+W-mr)/2:ml+(t-t0)/(t1-t0)*(W-ml-mr),Y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);
+  let g='';for(let v=lo;v<=hi+1e-9;v+=st)g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" class="pgg"/><text x="${ml-6}" y="${Y(v)+4}" class="pga" text-anchor="end">${nf(v)}</text>`;
+  const pts=P.map(x=>[X(pd(x.d).getTime()),Y(x.kg)]),mx=P.reduce((a,x,i)=>x.kg>P[a].kg?i:a,0);
+  g+=`<text x="${ml}" y="${H-6}" class="pga">${esc(fdate(P[0].d,{day:'numeric',month:'short'}))}</text>${P.length>1?`<text x="${W-mr}" y="${H-6}" class="pga" text-anchor="end">${esc(fdate(P.at(-1).d,{day:'numeric',month:'short'}))}</text>`:''}`;
+  if(pts.length>1)g+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="pgline"/>`;
+  g+=pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" class="pgdot${i===pts.length-1?' last':''}"/>`).join('');
+  for(const i of new Set([pts.length-1,mx]))g+=`<text x="${Math.min(W-mr,Math.max(ml+10,pts[i][0]))}" y="${pts[i][1]-10}" class="pgv" text-anchor="${i===pts.length-1&&pts.length>1?'end':'middle'}">${nf(P[i].kg)} kg</text>`;
+  g+=`<line class="pgx" y1="${mt}" y2="${H-mb}" x1="0" x2="0" visibility="hidden"/><rect x="0" y="0" width="${W}" height="${H}" fill="transparent" class="pghit"/>`;
+  svg.innerHTML=g;const cx=svg.querySelector('.pgx');
+  const hit=svg.querySelector('.pghit'),show=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width;let i=0;for(let j=1;j<pts.length;j++)if(Math.abs(pts[j][0]-x)<Math.abs(pts[i][0]-x))i=j;
+    cx.setAttribute('x1',pts[i][0]);cx.setAttribute('x2',pts[i][0]);cx.setAttribute('visibility','visible');tip.hidden=false;
+    tip.innerHTML=`<b>${nf(P[i].kg)} kg</b> · ${esc(fdate(P[i].d,{weekday:'short',day:'numeric',month:'short'}))}<br><span>${esc([String(P[i].raw).trim()===nf(P[i].kg)||/^\s*[\d.,]+\s*kg\s*$/i.test(P[i].raw)?'':P[i].raw,P[i].w].filter(Boolean).join(' · '))}</span>`;
+    const px=pts[i][0]*r.width/W;tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,px-tip.offsetWidth/2))+'px';tip.style.top=Math.max(0,pts[i][1]*r.height/H-tip.offsetHeight-14)+'px'};
+  hit.addEventListener('pointermove',show);hit.addEventListener('pointerdown',show);hit.addEventListener('pointerleave',()=>{tip.hidden=true;cx.setAttribute('visibility','hidden')})}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-pgs]');if(!s)return;pgSel=s.value;renderProg()});
+{let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const el=document.querySelector('.prog:not([hidden])');if(el&&el.querySelector('[data-pgc]'))renderProg()},200)})}
 /* commenti allenatore-atleta sulla giornata */
 let cmts={},deepD=(()=>{try{const v=new URLSearchParams(location.search).get('d');return/^\d{4}-\d\d-\d\d$/.test(v||'')?v:null}catch(_){return null}})();
 const cmOn=()=>mode==='db'&&!!(window.OE&&(OE.viewing||OE.profile?.coach_id));
@@ -2380,7 +2435,7 @@ function renderTeam(){
   $('#onb').hidden=true;
   if(!rdHome){const r=$('#readiness');rdHome=[r.parentNode,r.nextSibling]}
   $('#tw-ready').appendChild($('#readiness'));
-  sel=tsel;tmHome();tmWeek();tmLib();tmLoad();renderReady();renderSide();if(RUNM())renderShoes()}
+  sel=tsel;tmHome();tmWeek();tmLib();tmLoad();renderReady();queueMicrotask(()=>{try{renderProg()}catch(_){}});renderSide();if(RUNM())renderShoes()}
 function leaveTeam(){if(rdHome&&$('#readiness').parentNode!==rdHome[0])rdHome[0].insertBefore($('#readiness'),rdHome[1]);
   if(!byDate[sel]){const t=today();sel=byDate[t]?t:(t<DAYS[0].d?DAYS[0].d:DAYS[DAYS.length-1].d);wk=weekOf(sel)}}
 
