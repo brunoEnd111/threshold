@@ -56,12 +56,16 @@ html.oe-fab-on .oe-ch{padding-right:calc(max(5vw,16px) + 48px)}
 .oe-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.oe-tools label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .oe-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .oe-ath{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;align-content:start}
-.oe-ath.warn{border-color:var(--sun);box-shadow:inset 4px 0 0 var(--sun)}
+.oe-ath.warn{border-color:var(--line);box-shadow:inset 4px 0 0 var(--miss,#e5244a)}
 .oe-ath h3{margin:0;font-size:20px}.oe-ath .top2{display:flex;justify-content:space-between;gap:8px;align-items:start}
 .oe-bar{height:8px;border-radius:99px;background:var(--card);overflow:hidden}.oe-bar i{display:block;height:100%;background:var(--cyp)}
 .oe-flags{display:flex;gap:6px;flex-wrap:wrap}.oe-flags span{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--card)}
-.oe-flags .r{background:#e5244a;color:#fff}.oe-flags .y{background:#ffd23f;color:#14110a}.oe-flags .g{background:#12b76a;color:#fff}
-.oe-grp{border:2px solid var(--cyp,#c9901c);border-radius:14px;padding:18px;display:grid;gap:14px;margin-bottom:16px}.oe-gh{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
+.oe-flags .r{background:light-dark(#fde3e8,#3a1219);color:light-dark(#b3123a,#ff8aa3)}.oe-flags .y{background:light-dark(#fdf1d6,#33270b);color:light-dark(#8a5d00,#f3c656)}.oe-flags .g{background:light-dark(#dcf5e8,#0f3324);color:light-dark(#0b7a46,#5fe0a3)}
+.oe-grp{border:1px dashed var(--g3,#c6c7c9);border-radius:14px;padding:12px 14px;display:grid;gap:14px;margin-bottom:16px}.oe-grp[open]{border:2px solid var(--cyp,#c9901c);padding:16px}
+.oe-grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}.oe-grp>summary::-webkit-details-marker{display:none}.oe-grp>summary>span:nth-child(2){display:grid;gap:1px;flex:1}
+.oe-grp>summary::after{content:"›";font-size:22px;color:var(--mut);transform:rotate(90deg);width:22px;height:22px;display:grid;place-items:center;flex:none}.oe-grp[open]>summary::after{transform:rotate(-90deg)}.oe-gi{font-size:20px}
+.oe-srch{display:flex;gap:8px}.oe-srch input{flex:1;min-width:0}.oe-srch button{flex:none}.oe-srch button.on{background:var(--g9,#232427);color:#fff;border-color:var(--g9,#232427)}
+.oe-tools[hidden]{display:none}#oe-ntb{min-width:44px;padding-left:10px;padding-right:10px}.oe-gh{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
 #oe-gb{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.oe-gf{border:1px solid var(--line,#ddd);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}.oe-gf h3{margin:0}
 .oe-ck{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:500;white-space:nowrap}.oe-ck input{width:18px;height:18px;min-height:0}
 .oe-sp{margin-top:6px}.oe-sp select{min-height:34px;padding:4px 8px;font-size:14px}.oe-sp select.need{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f}
@@ -336,7 +340,7 @@ const isSess=x=>x&&(+x.km>0||!/^(riposo|recupero|da definire)/i.test(x.t||''));
 async function coachScreen(){
   const el=document.createElement('section');el.className='oe-coach';el.id='oe-coach';document.body.appendChild(el);
   const P=OE.profile,link=appURL()+'?invito='+encodeURIComponent(P.invite||'');
-  el.innerHTML=`<div class="oe-ch"><div><h1>Threshold · Allenatore</h1><div class="hint">Ciao ${esc((P.name||'').split(' ')[0]||'coach')}: ecco i tuoi atleti</div></div><div class="oe-acts"><button type="button" id="oe-invb">+ Invita atleti</button><button type="button" id="oe-me">Il mio allenamento</button><button type="button" id="oe-ntb">🔔 Notifiche</button></div></div>
+  el.innerHTML=`<div class="oe-ch"><div><h1>Atleti</h1><div class="hint">Ciao ${esc((P.name||'').split(' ')[0]||'coach')} · Threshold allenatore</div></div><div class="oe-acts"><button type="button" id="oe-invb">+ Invita</button><button type="button" id="oe-me">Il mio piano</button><button type="button" id="oe-ntb" aria-label="Notifiche" title="Notifiche">🔔</button></div></div>
   <div class="oe-cw" id="oe-invp" hidden>
     <div><button type="button" id="oe-invx">← Atleti</button></div>
     <h2 style="margin:0">Invita un atleta</h2>
@@ -351,12 +355,13 @@ async function coachScreen(){
   </div>
   <div class="oe-cw" id="oe-main">
     <div class="oe-sum" id="oe-sum"></div>
-    <div class="oe-tools"><label>Cerca<input id="oe-q" placeholder="Nome atleta"></label><label>Squadra<select id="oe-tf"><option value="">Tutte</option></select></label><label>Sport<select id="oe-sf"><option value="">Tutti</option></select></label><label>Ordina<select id="oe-o"><option value="warn">Prima chi ha segnalazioni</option><option value="name">Nome</option><option value="race">Gara più vicina</option><option value="last">Ultima uscita</option></select></label><button type="button" id="oe-rf">Aggiorna</button></div>
-    <section class="oe-grp" id="oe-grp" hidden>
-      <div class="oe-gh"><div><h2 style="margin:0">Programma di gruppo</h2><div class="hint">Per running, triathlon, sport di squadra e palestra. Seleziona gli atleti (casella sulla loro scheda, o "Seleziona tutti quelli mostrati" dopo aver filtrato) e assegna a tutti insieme sedute, settimana tipo, partite e gare.</div></div><button type="button" id="oe-lib">Libreria del gruppo</button></div>
+    <div class="oe-srch"><input id="oe-q" type="search" placeholder="Cerca atleta" aria-label="Cerca atleta" autocomplete="off"><button type="button" id="oe-fb" aria-expanded="false" aria-controls="oe-tools">Filtri</button></div>
+    <div class="oe-tools" id="oe-tools" hidden><label>Squadra<select id="oe-tf"><option value="">Tutte</option></select></label><label>Sport<select id="oe-sf"><option value="">Tutti</option></select></label><label>Ordina<select id="oe-o"><option value="warn">Prima chi ha segnalazioni</option><option value="name">Nome</option><option value="race">Gara più vicina</option><option value="last">Ultima uscita</option></select></label><button type="button" id="oe-rf">Aggiorna</button></div>
+    <details class="oe-grp" id="oe-grp" hidden><summary><span class="oe-gi" aria-hidden="true">👥</span><span><b>Programma di gruppo</b><span class="hint" id="oe-gsum">Assegna sedute a più atleti insieme</span></span></summary>
+      <div class="oe-gh"><div class="hint">Seleziona gli atleti con la casella sulla loro scheda, poi assegna a tutti insieme sedute, settimana tipo, partite e gare.</div><button type="button" id="oe-lib">Libreria del gruppo</button></div>
       <div class="oe-acts"><b id="oe-sn">Nessun atleta selezionato</b><button type="button" id="oe-sa">Seleziona tutti quelli mostrati</button><button type="button" id="oe-s0">Deseleziona</button></div>
       <div id="oe-gb"></div><p class="oe-msg" id="oe-gm" role="status" hidden></p>
-    </section>
+    </details>
     <div class="oe-list" id="oe-l"><p class="hint">Carico gli atleti…</p></div>
   </div>`;
   const $=s=>el.querySelector(s);
@@ -443,6 +448,7 @@ async function coachScreen(){
         <button type="button" data-rm>Rimuovi</button></div></article>`}).join('');grp()}
   function grp(){const TA=A.filter(a=>a.team);$('#oe-grp').hidden=!TA.length;if(!TA.length)return;
     for(const id of [...GS])if(!TA.some(a=>a.id===id))GS.delete(id);
+    $('#oe-gsum').textContent=GS.size?`${GS.size} ${GS.size===1?'atleta selezionato':'atleti selezionati'}`:'Assegna sedute a più atleti insieme';
     $('#oe-sn').textContent=GS.size?`${GS.size} ${GS.size===1?'atleta selezionato':'atleti selezionati'}: ${TA.filter(a=>GS.has(a.id)).map(a=>a.name||'Atleta').join(', ')}`:'Nessun atleta selezionato';
     const KN={swim:'Nuoto',bike:'Bici',run:'Corsa',brick:'Combinato',gym:'Palestra',cardio:'Cardio'};
     const sopt=()=>Object.keys(KN).filter(k=>CL.some(w=>w.k===k)).map(k=>`<optgroup label="${KN[k]}">${CL.filter(w=>w.k===k).map(w=>`<option value="${esc(w.id)}">${esc(w.name)}${w.desc?' · '+esc(w.desc):''}</option>`).join('')}</optgroup>`).join('');
@@ -499,6 +505,9 @@ async function coachScreen(){
     }finally{b.disabled=false}};
   function spSel(a){const SO=window.OE_SPORTS||{SPORTS:[],SPG:{}};
     return`<select data-sp aria-label="Sport di ${esc(a.name||'atleta')}"${a.so?'':' class="need"'}>${a.so?'':'<option value="">Assegna lo sport…</option>'}${Object.entries(SO.SPG).map(([g,gn])=>`<optgroup label="${esc(gn)}">${SO.SPORTS.filter(x=>x.g===g).map(x=>`<option value="${x.id}"${a.so?.id===x.id?' selected':''}>${esc(x.id===a.so?.id?a.spn:x.n)}</option>`).join('')}</optgroup>`).join('')}</select>`}
+  const fcount=()=>{const n=[$('#oe-tf').value,$('#oe-sf').value].filter(Boolean).length+($('#oe-o').value!=='warn'?1:0);$('#oe-fb').textContent=n?`Filtri · ${n}`:'Filtri';$('#oe-fb').classList.toggle('on',!!n)};
+  $('#oe-fb').onclick=()=>{const t=$('#oe-tools');t.hidden=!t.hidden;$('#oe-fb').setAttribute('aria-expanded',String(!t.hidden))};
+  for(const id of ['#oe-tf','#oe-sf','#oe-o'])$(id).addEventListener('change',fcount);
   $('#oe-q').oninput=draw;$('#oe-o').onchange=draw;$('#oe-sf').onchange=draw;$('#oe-rf').onclick=()=>load();
   $('#oe-l').onclick=async e=>{if(e.target.closest('[data-goinv]')){$('#oe-invb').click();return}const art=e.target.closest('[data-id]');if(!art)return;const a=A.find(x=>x.id===art.dataset.id);
     if(e.target.closest('[data-open]'))go('a='+a.id);
