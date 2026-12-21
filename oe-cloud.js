@@ -38,6 +38,7 @@ css.textContent=`
 .oe-msg{min-height:1.4em}.oe-msg.err{color:var(--miss);font-weight:600}
 .oe-link{background:none;border:none;padding:0;min-height:0;text-decoration:underline;color:inherit;cursor:pointer;justify-self:start}
 .oe-fab{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(7px + env(safe-area-inset-top));z-index:38;display:flex;gap:8px;align-items:center}
+.oe-coach>.oe-fab{position:absolute}
 .oe-fab>button{all:unset;box-sizing:border-box;cursor:pointer;height:36px;padding:0 13px;border-radius:999px;font:600 14px/36px system-ui,sans-serif;white-space:nowrap;background:#2c2d31;color:#fff;box-shadow:0 0 0 1px #ffffff22}
 .oe-fab>button:focus-visible{outline:2px solid var(--cyp);outline-offset:2px}
 .oe-fab>button:hover{background:#3a3b40}.oe-fab>.who,.oe-fab>.who:hover{background:var(--cyp);color:var(--on);width:36px;padding:0;text-align:center;font-weight:700;font-size:15px;box-shadow:none}
@@ -249,7 +250,7 @@ function fab(){
   const back=OE.role==='coach'&&qs.get('a');document.documentElement.classList.toggle('oe-back-on',!!back);
   f.innerHTML=(back?`<button type="button" id="oe-back">‹ Atleti</button>`:'')+`<button type="button" class="who" id="oe-acc" aria-expanded="false" aria-label="Il tuo account: ${esc(nm)}" title="${esc(nm)}">${esc((nm[0]||'A').toUpperCase())}</button>`;
   {const br=document.querySelector('nav.top b');if(br&&OE.viewing)br.textContent=OE.viewing.name||'Atleta';else if(br&&OE.teamLib)br.textContent='Libreria del gruppo'}
-  document.body.appendChild(f);
+  (document.getElementById('oe-coach')||document.body).appendChild(f);
   if(f.querySelector('#oe-back'))f.querySelector('#oe-back').onclick=()=>go('');
   const pn=document.createElement('div');pn.className='oe-panel';pn.hidden=true;pn.id='oe-pn';document.body.appendChild(pn);
   f.querySelector('#oe-acc').onclick=()=>{pn.hidden=!pn.hidden;f.querySelector('#oe-acc').setAttribute('aria-expanded',!pn.hidden);if(!pn.hidden)panel(pn)};
