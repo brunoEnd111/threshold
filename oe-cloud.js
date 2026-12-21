@@ -209,6 +209,7 @@ async function swReg(){if(!pushOk())return null;return Promise.race([navigator.s
 async function pushSub(){const r=await swReg();return r?r.pushManager.getSubscription():null}
 async function pushForget(){try{if(!pushOk())return;const r=await Promise.race([navigator.serviceWorker.getRegistration(),new Promise(ok=>setTimeout(ok,800))]);const s=r?.pushManager&&await r.pushManager.getSubscription();if(s)await sb.from('push_subs').delete().eq('endpoint',s.endpoint)}catch(e){}}
 /* avviso all'allenatore: l'atleta ha segnato una seduta come fatta */
+OE.commentPing=(date,t)=>{if(!OE.viewing&&!OE.profile?.coach_id)return;ntInvoke({action:'comment',owner:OE.viewing?.id||OE.me,date,t:String(t||'').slice(0,300)}).catch(()=>{})};
 OE.donePing=(date,items)=>{if(OE.role==='coach'||OE.viewing||!OE.profile?.coach_id||!items?.length)return;ntInvoke({action:'done',date,items}).catch(()=>{})};
 async function ntInvoke(body){const{data,error}=await sb.functions.invoke('notify',{body});if(error){let c='';try{c=(await error.context?.json())?.error?.code||''}catch(e){}throw Object.assign(new Error(c||error.message),{code:c||error.name})}return data}
 const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));

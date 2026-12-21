@@ -2,7 +2,7 @@
 // Promemoria push: al mattino le sedute del giorno e la readiness, la sera ciò che non è ancora registrato.
 // Nessun segreto da configurare: la coppia di chiavi VAPID viene creata al primo uso e salvata in app_secrets.
 // Avvisa anche l'allenatore quando un atleta segna una seduta come fatta (azione done, chiamata dall'app dell'atleta).
-// Azioni (POST, corpo JSON): vapid · test, done e week (con il token dell'utente) · cron (chiamata ogni 15 minuti da pg_cron; il lunedì manda anche il riepilogo settimanale agli allenatori)
+// Azioni (POST, corpo JSON): vapid · test, done, week e comment (con il token dell'utente) · cron (chiamata ogni 15 minuti da pg_cron; il lunedì manda anche il riepilogo settimanale agli allenatori)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CORS = {
@@ -256,6 +256,38 @@ async function weekFor(d: Deps, coach: string, today: string) {
   return weekMsg(mon, ath.map((a: any) => ({ name: String(a.name || 'Atleta').split(' ')[0].slice(0, 30), w: athleteWeek(ds, by.get(a.id) || {}) })).sort((x: any, y: any) => x.name.localeCompare(y.name)));
 }
 async function weekPrefOff(d: Deps, uid: string) { const { data } = await d.db.from('docs').select('data').eq('owner', uid).eq('id', 'ntpref').maybeSingle(); return data?.data?.week === false; }
+/* ---------- commento sulla giornata: avviso all'altra parte ---------- */
+async function comment(d: Deps, uid: string, b: any) {
+  const date = typeof b.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(b.date) ? b.date : '';
+  const owner = typeof b.owner === 'string' ? b.owner : '';
+  const t = String(b.t || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  if (!date || !owner || !t) throw Object.assign(new Error('dati'), { code: 'bad_request' });
+  const { data: ath } = await d.db.from('profiles').select('id,name,coach_id').eq('id', owner).maybeSingle();
+  if (!ath) throw Object.assign(new Error('atleta'), { code: 'bad_request' });
+  let to: string, title: string, url: string;
+  if (uid === owner) {
+    if (!ath.coach_id) return { sent: 0, reason: 'no_coach' };
+    to = ath.coach_id; title = `${String(ath.name || 'Un atleta').slice(0, 40)} ha scritto un commento`; url = './?a=' + encodeURIComponent(owner) + '&d=' + date;
+  } else if (ath.coach_id === uid) {
+    to = owner; title = 'Commento del tuo allenatore'; url = './?d=' + date;
+  } else return fail('forbidden', 403) as any;
+  // il commento deve esistere davvero nel documento della giornata
+  const { data: doc } = await d.db.from('docs').select('data').eq('owner', owner).eq('id', 'c-' + date).maybeSingle();
+  const m = Array.isArray(doc?.data?.m) ? doc.data.m : [];
+  const last = m.slice(-3).find((x: any) => typeof x?.t === 'string' && x.t.replace(/\s+/g, ' ').trim().slice(0, 160) === t && x.w === (uid === owner ? 'a' : 'c'));
+  if (!last) return { sent: 0, reason: 'not_found' };
+  const { data: subs } = await d.db.from('push_subs').select('*').eq('user_id', to);
+  if (!subs?.length) return { sent: 0, reason: 'no_subscription' };
+  const today = localNow(d.now(), subs[0].tz || 'Europe/Rome').date;
+  const msg = { title, body: (date === today ? 'Oggi' : dayIt(date).replace(/^./, c => c.toUpperCase())) + ': ' + t, url, tag: 'th-cm-' + owner + '-' + date };
+  const v = await vapidKeys(d); let sent = 0;
+  for (const s of subs) {
+    const st = await sendPush(d, v, s, msg).catch(() => 0);
+    if (st === 404 || st === 410) await d.db.from('push_subs').delete().eq('endpoint', s.endpoint);
+    else if (st >= 200 && st < 300) sent++;
+  }
+  return { sent };
+}
 async function cron(d: Deps) {
   const { data: subs, error } = await d.db.from('push_subs').select('*');
   if (error) throw Object.assign(new Error(error.message), { code: 'db_error' });
@@ -327,6 +359,7 @@ export async function handle(req: Request, d: Deps, uid: string | null): Promise
       }
       case 'done': if (!uid) return fail('unauthorized', 401); return json(await done(d, uid, b));
       case 'cron': return json(await cron(d));
+      case 'comment': { if (!uid) return fail('unauthorized', 401); const r: any = await comment(d, uid, b); return r instanceof Response ? r : json(r); }
       case 'week': {
         if (!uid) return fail('unauthorized', 401);
         const { data: subs } = await d.db.from('push_subs').select('*').eq('user_id', uid);
