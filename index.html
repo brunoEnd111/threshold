@@ -2319,22 +2319,22 @@ function pLoad(s){s=String(s||'');const ks=[...s.matchAll(/(\d+(?:[.,]\d+)?)\s*k
 function pgData(){const by=TM()?tById:gById,E={};
   for(const d of Object.keys(gym).sort()){const ex=gym[d]?.ex||{};
     for(const[k,v]of Object.entries(ex)){const kg=pLoad(v);if(kg==null)continue;const j=k.lastIndexOf(':'),w=by(k.slice(0,j)),e=w?.ex?.[+k.slice(j+1)];if(!e?.n||(w.k&&w.k!=='gym'))continue;
-      const key=e.n.trim().toLowerCase(),L=E[key]||(E[key]={n:e.n.trim(),pts:[]}),last=L.pts.at(-1);
+      const key=w.id+'|'+e.n.trim().toLowerCase(),L=E[key]||(E[key]={k:key,n:e.n.trim(),w:w.name||'',pts:[]}),last=L.pts.at(-1);
       if(last&&last.d===d){if(kg>last.kg)Object.assign(last,{kg,raw:String(v),w:w.name})}else L.pts.push({d,kg,raw:String(v),w:w.name})}}
-  return Object.values(E).sort((a,b)=>b.pts.length-a.pts.length||a.n.localeCompare(b.n))}
+  return Object.values(E).sort((a,b)=>(a.w||'').localeCompare(b.w||'')||b.pts.length-a.pts.length||a.n.localeCompare(b.n))}
 function renderProg(){const el=$(TM()?'#pg-t':'#pg-r'),o=$(TM()?'#pg-r':'#pg-t');if(!el)return;if(o)o.hidden=true;
   if(el.contains(document.activeElement)&&!uiNow)return;
   const E=pgData();el.hidden=false;
   if(!E.length){el.innerHTML=`<h2>Progressione dei carichi</h2><p class="hint">Quando ${window.OE?.viewing?'l\'atleta registra':'registri'} i carichi nelle sedute (per esempio "3×8 a 40 kg" o "60 kg"), qui vedi come crescono esercizio per esercizio.</p>`;return}
-  if(!E.some(x=>x.n.toLowerCase()===pgSel))pgSel=E[0].n.toLowerCase();
-  const L=E.find(x=>x.n.toLowerCase()===pgSel),P=L.pts,f=P[0],l=P.at(-1),dk=l.kg-f.kg,wk=Math.round(dBetween(f.d,l.d)/7);
+  if(!E.some(x=>x.k===pgSel))pgSel=[...E].sort((a,b)=>b.pts.length-a.pts.length)[0].k;
+  const L=E.find(x=>x.k===pgSel),P=L.pts,f=P[0],l=P.at(-1),dk=l.kg-f.kg,wk=Math.round(dBetween(f.d,l.d)/7);
   el.innerHTML=`<h2>Progressione dei carichi</h2>
-    <label class="pgl">Esercizio<select data-pgs>${E.map(x=>`<option value="${esc(x.n.toLowerCase())}"${x===L?' selected':''}>${esc(x.n)} · ${x.pts.length} ${x.pts.length===1?'registrazione':'registrazioni'}</option>`).join('')}</select></label>
+    <label class="pgl">Esercizio<select data-pgs>${[...new Set(E.map(x=>x.w))].map(g=>`<optgroup label="${esc(g||'Seduta')}">${E.filter(x=>x.w===g).map(x=>`<option value="${esc(x.k)}"${x===L?' selected':''}>${esc(x.n)}${x.w?' ('+esc(x.w)+')':''} · ${x.pts.length} ${x.pts.length===1?'registrazione':'registrazioni'}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <div class="pgk"><div><span class="hint">Ultimo</span><b>${nf(l.kg)} kg</b></div><div><span class="hint">Massimo</span><b>${nf(Math.max(...P.map(x=>x.kg)))} kg</b></div><div><span class="hint">${P.length>1?(wk>=1?`In ${wk} ${wk===1?'settimana':'settimane'}`:'Variazione'):'Primo dato'}</span><b>${P.length>1?(dk>0?'+':dk<0?'−':'')+nf(Math.abs(dk))+' kg':esc(fdate(f.d,{day:'numeric',month:'short'}))}</b></div></div>
-    <div class="pgc" data-pgc><svg role="img" aria-label="Carico di ${esc(L.n)} nel tempo: da ${nf(f.kg)} a ${nf(l.kg)} kg"></svg><div class="pgtip" hidden></div></div>
-    <details class="pgt"><summary>Tutte le registrazioni (${P.length})</summary><table class="gtab"><thead><tr><th>Data</th><th>Carico</th><th>Seduta</th></tr></thead><tbody>${[...P].reverse().map(x=>`<tr><td>${esc(fdate(x.d,{day:'numeric',month:'short',year:'2-digit'}))}</td><td><b>${nf(x.kg)} kg</b><div class="hint">${esc(x.raw)}</div></td><td>${esc(x.w||'')}</td></tr>`).join('')}</tbody></table></details>`;
+    <div class="pgc" data-pgc><svg role="img" aria-label="Carico di ${esc(L.n)} (${esc(L.w)}) nel tempo: da ${nf(f.kg)} a ${nf(l.kg)} kg"></svg><div class="pgtip" hidden></div></div>
+    <details class="pgt"><summary>Tutte le registrazioni (${P.length})</summary><table class="gtab"><thead><tr><th>Data</th><th>Carico</th></tr></thead><tbody>${[...P].reverse().map(x=>`<tr><td>${esc(fdate(x.d,{day:'numeric',month:'short',year:'2-digit'}))}</td><td><b>${nf(x.kg)} kg</b><div class="hint">${esc(x.raw)}</div></td></tr>`).join('')}</tbody></table></details>`;
   pgDraw(el,P)}
-function pgDraw(el,P){const box=el.querySelector('[data-pgc]'),svg=box.querySelector('svg'),tip=box.querySelector('.pgtip'),W=Math.max(260,box.clientWidth||320),H=190,ml=40,mr=14,mt=16,mb=26;
+function pgDraw(el,P){const box=el.querySelector('[data-pgc]'),svg=box.querySelector('svg'),tip=box.querySelector('.pgtip'),W=Math.max(260,box.clientWidth||320),H=200,ml=40,mr=14,mt=30,mb=26;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
   const t0=pd(P[0].d).getTime(),t1=pd(P.at(-1).d).getTime(),ks=P.map(x=>x.kg);let lo=Math.min(...ks),hi=Math.max(...ks);if(hi===lo){lo=Math.max(0,lo-5);hi+=5}
   const st=[1,2,2.5,5,10,20,25,50,100].find(s=>(hi-lo)/s<=4)||200;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
@@ -2349,7 +2349,7 @@ function pgDraw(el,P){const box=el.querySelector('[data-pgc]'),svg=box.querySele
   svg.innerHTML=g;const cx=svg.querySelector('.pgx');
   const hit=svg.querySelector('.pghit'),show=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width;let i=0;for(let j=1;j<pts.length;j++)if(Math.abs(pts[j][0]-x)<Math.abs(pts[i][0]-x))i=j;
     cx.setAttribute('x1',pts[i][0]);cx.setAttribute('x2',pts[i][0]);cx.setAttribute('visibility','visible');tip.hidden=false;
-    tip.innerHTML=`<b>${nf(P[i].kg)} kg</b> · ${esc(fdate(P[i].d,{weekday:'short',day:'numeric',month:'short'}))}<br><span>${esc([String(P[i].raw).trim()===nf(P[i].kg)||/^\s*[\d.,]+\s*kg\s*$/i.test(P[i].raw)?'':P[i].raw,P[i].w].filter(Boolean).join(' · '))}</span>`;
+    tip.innerHTML=`<b>${nf(P[i].kg)} kg</b> · ${esc(fdate(P[i].d,{weekday:'short',day:'numeric',month:'short'}))}<br><span>${esc([String(P[i].raw).trim()===nf(P[i].kg)||/^\s*[\d.,]+\s*kg\s*$/i.test(P[i].raw)?'':P[i].raw].filter(Boolean).join(' · '))}</span>`;
     const px=pts[i][0]*r.width/W;tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,px-tip.offsetWidth/2))+'px';tip.style.top=Math.max(0,pts[i][1]*r.height/H-tip.offsetHeight-14)+'px'};
   hit.addEventListener('pointermove',show);hit.addEventListener('pointerdown',show);hit.addEventListener('pointerleave',()=>{tip.hidden=true;cx.setAttribute('visibility','hidden')})}
 document.addEventListener('change',e=>{const s=e.target.closest('[data-pgs]');if(!s)return;pgSel=s.value;renderProg()});
