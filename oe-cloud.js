@@ -210,7 +210,9 @@ async function pushSub(){const r=await swReg();return r?r.pushManager.getSubscri
 async function pushForget(){try{if(!pushOk())return;const r=await Promise.race([navigator.serviceWorker.getRegistration(),new Promise(ok=>setTimeout(ok,800))]);const s=r?.pushManager&&await r.pushManager.getSubscription();if(s)await sb.from('push_subs').delete().eq('endpoint',s.endpoint)}catch(e){}}
 /* avviso all'allenatore: l'atleta ha segnato una seduta come fatta */
 OE.commentPing=(date,t)=>{if(!OE.viewing&&!OE.profile?.coach_id)return;ntInvoke({action:'comment',owner:OE.viewing?.id||OE.me,date,t:String(t||'').slice(0,300)}).catch(()=>{})};
-OE.donePing=(date,items)=>{if(OE.role==='coach'||OE.viewing||!OE.profile?.coach_id||!items?.length)return;ntInvoke({action:'done',date,items}).catch(()=>{})};
+OE.donePing=(date,items)=>{if(OE.role==='coach'||OE.viewing||!OE.profile?.coach_id||!items?.length)return;ntInvoke({action:'done',date,items}).then(r=>{const R={no_coach:'nessun allenatore collegato al tuo account',nothing_new:'questa seduta era già stata segnalata',coach_off:'il tuo allenatore non ha attivato questi avvisi sul telefono'};
+    const m=r?.sent>0?'Il tuo allenatore è stato avvisato':'Avviso all\'allenatore non inviato: '+(R[r?.reason]||'il suo telefono non ha accettato la notifica');setTimeout(()=>window.toastOE?.(m),1800)})
+    .catch(e=>setTimeout(()=>window.toastOE?.('Avviso all\'allenatore non inviato ('+(e?.code||e?.message||'errore')+')'),1800))};
 async function ntInvoke(body){const{data,error}=await sb.functions.invoke('notify',{body});if(error){let c='';try{c=(await error.context?.json())?.error?.code||''}catch(e){}throw Object.assign(new Error(c||error.message),{code:c||error.name})}return data}
 const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 async function remindBox(box){
