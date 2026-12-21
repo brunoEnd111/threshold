@@ -334,7 +334,7 @@ const isSess=x=>x&&(+x.km>0||!/^(riposo|recupero|da definire)/i.test(x.t||''));
 async function coachScreen(){
   const el=document.createElement('section');el.className='oe-coach';el.id='oe-coach';document.body.appendChild(el);
   const P=OE.profile,link=appURL()+'?invito='+encodeURIComponent(P.invite||'');
-  el.innerHTML=`<div class="oe-ch"><div><h1>Threshold · Allenatore</h1><div class="hint">Ciao ${esc((P.name||'').split(' ')[0]||'coach')}: ecco i tuoi atleti</div></div><div class="oe-acts"><button type="button" id="oe-invb">+ Invita atleti</button><button type="button" id="oe-me">Il mio allenamento</button></div></div>
+  el.innerHTML=`<div class="oe-ch"><div><h1>Threshold · Allenatore</h1><div class="hint">Ciao ${esc((P.name||'').split(' ')[0]||'coach')}: ecco i tuoi atleti</div></div><div class="oe-acts"><button type="button" id="oe-invb">+ Invita atleti</button><button type="button" id="oe-me">Il mio allenamento</button><button type="button" id="oe-ntb">🔔 Notifiche</button></div></div>
   <div class="oe-cw" id="oe-invp" hidden>
     <div><button type="button" id="oe-invx">← Atleti</button></div>
     <h2 style="margin:0">Invita un atleta</h2>
@@ -368,6 +368,8 @@ async function coachScreen(){
       location.href=href;mm(many?`Ho aperto la tua email con ${to.length} destinatari in copia nascosta: controlla il testo e premi Invia.`:'Ho aperto la tua email con il messaggio pronto: controlla e premi Invia. Se non si apre nulla, usa "Copia link di invito".')};
     if(navigator.share){$('#oe-sh').hidden=false;$('#oe-sh').onclick=()=>navigator.share({title:subj,text:txt}).catch(()=>{})}}
   {const sync=()=>{const on=location.hash==='#invita';$('#oe-invp').hidden=!on;$('#oe-main').hidden=on;$('#oe-invb').hidden=on;el.scrollTop=0};
+    $('#oe-ntb').onclick=()=>{const a=document.querySelector('#oe-acc');if(!a)return;if(a.getAttribute('aria-expanded')!=='true')a.click();
+      let n=0;const t=setInterval(()=>{const b=document.querySelector('#oe-nt');if(b||++n>20){clearInterval(t);if(b){b.scrollIntoView({block:'center',behavior:'smooth'});b.style.outline='2px solid var(--sun,#c9901c)';b.style.outlineOffset='4px';b.style.borderRadius='8px';setTimeout(()=>{b.style.outline=''},2500)}}},100)};
     let pushed=false;$('#oe-invb').onclick=()=>{pushed=true;location.hash='invita'};$('#oe-invx').onclick=()=>{if(pushed){pushed=false;history.back()}else{history.replaceState(null,'',location.pathname+location.search);sync()}};
     addEventListener('hashchange',sync);sync()}
   $('#oe-cl').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#oe-cl').textContent='Link copiato'}catch(e){el.querySelector('input[readonly]').select()}};
