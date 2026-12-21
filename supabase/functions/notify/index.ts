@@ -2,7 +2,7 @@
 // Promemoria push: al mattino le sedute del giorno e la readiness, la sera ciò che non è ancora registrato.
 // Nessun segreto da configurare: la coppia di chiavi VAPID viene creata al primo uso e salvata in app_secrets.
 // Avvisa anche l'allenatore quando un atleta segna una seduta come fatta (azione done, chiamata dall'app dell'atleta).
-// Azioni (POST, corpo JSON): vapid · test e done (con il token dell'utente) · cron (chiamata ogni 15 minuti da pg_cron)
+// Azioni (POST, corpo JSON): vapid · test, done e week (con il token dell'utente) · cron (chiamata ogni 15 minuti da pg_cron; il lunedì manda anche il riepilogo settimanale agli allenatori)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CORS = {
@@ -85,7 +85,7 @@ export async function sendPush(d: Deps, v: Vapid, s: { endpoint: string; p256dh:
 
 /* ---------- cosa c'è oggi ---------- */
 const EVN: Record<string, string> = { tr: 'Allenamento di squadra', match: 'Partita', race: 'Gara' };
-type Item = { t: string; done: boolean };
+type Item = { t: string; done: boolean; st?: string };
 const wdi = (date: string) => (new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7;
 
 // Il documento "sport" salva solo l'id (es. { id: 'palestra' }): il gruppo si ricava da lì.
@@ -101,18 +101,19 @@ export function sportGroup(sp: any): string {
 export function itemsFor(date: string, docs: Record<string, any>): Item[] {
   const sp = docs.sport || {}, grp = sportGroup(sp), tm = docs.plan?.tm, g = docs['g-' + date] || {}, day = docs[date];
   const gDone = (id: string) => !!(g.s?.[id]?.st || Object.keys(g.ex || {}).some(k => k.startsWith(id + ':')));
+  const gSt = (id: string) => g.s?.[id]?.st || (g.st && !g.s ? g.st : '') || (Object.keys(g.ex || {}).some(k => k.startsWith(id + ':')) ? 'ok' : '');
   const teamMode = grp === 'squadra' || grp === 'tri' || grp === 'palestra' || sp.id === 'run';
   if (teamMode && tm && Array.isArray(tm.lib) && tm.lib.length) {
     const out: Item[] = [];
     let ev = tm.ev?.[date];
     if (!ev && grp === 'squadra') { const w = wdi(date); if (tm.wk?.md === w) ev = { k: 'match' }; else if (tm.wk?.tr?.includes(w)) ev = { k: 'tr' }; }
-    if (ev && EVN[ev.k]) out.push({ t: EVN[ev.k] + (ev.t ? ' ' + ev.t : ''), done: !!day });
-    for (const id of tm.days?.[date] || []) { const w = tm.lib.find((x: any) => x.id === id); if (w) out.push({ t: w.name || 'Seduta', done: gDone(id) }); }
+    if (ev && EVN[ev.k]) out.push({ t: EVN[ev.k] + (ev.t ? ' ' + ev.t : ''), done: !!day, st: day?.st || '' });
+    for (const id of tm.days?.[date] || []) { const w = tm.lib.find((x: any) => x.id === id); if (w) out.push({ t: w.name || 'Seduta', done: gDone(id), st: gSt(id) }); }
     return out;
   }
   const a = docs.agenda?.d?.[date];
   if (!Array.isArray(a)) return [];
-  return a.filter((x: any) => x && typeof x.t === 'string').map((x: any) => ({ t: x.t.slice(0, 80), done: x.k === 'g' ? gDone(String(x.id)) : !!day }));
+  return a.filter((x: any) => x && typeof x.t === 'string').map((x: any) => ({ t: x.t.slice(0, 80), done: x.k === 'g' ? gDone(String(x.id)) : !!day, st: x.k === 'g' ? (g.s?.[String(x.id)]?.st || g.st || '') : (day?.st || '') }));
 }
 
 export function localNow(now: number, tz: string) {
@@ -215,13 +216,71 @@ async function done(d: Deps, uid: string, b: any) {
   return { sent };
 }
 
+/* ---------- riepilogo settimanale all'allenatore (lunedì mattina) ---------- */
+const addDay = (date: string, n: number) => new Date(Date.parse(date + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const shortD = (date: string) => new Date(date + 'T12:00:00Z').toLocaleDateString('it-IT', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+export function weekIds(mon: string) { const ds = [...Array(7)].map((_, i) => addDay(mon, i)); return { ds, ids: ['sport', 'plan', 'agenda', ...ds, ...ds.map(x => 'g-' + x), ...ds.map(x => 'r-' + x)] }; }
+export function athleteWeek(ds: string[], docs: Record<string, any>) {
+  let plan = 0, done = 0, skip = 0, red = 0, ill = false, act = 0, hard = 0;
+  for (const d of ds) {
+    for (const it of itemsFor(d, docs)) { plan++; if (it.st === 'ok' || it.st === 'part') done++; else if (it.st === 'skip') skip++; }
+    const l = docs[d]; if (l && l.st && l.st !== 'skip') { act++; if (+l.rpe >= 9) hard++; }
+    for (const x of Object.values(docs['g-' + d]?.s || {}) as any[]) if (x?.st === 'ok') { act++; if (+x.rpe >= 9) hard++; }
+    if (docs['g-' + d]?.st === 'ok') act++;
+    const r = docs['r-' + d]; if (r?.lv === 'rosso') red++; if ((r?.ctx || []).includes('ill')) ill = true;
+  }
+  return { plan, done, skip, red, ill, act, hard };
+}
+export function weekMsg(mon: string, rows: { name: string; w: ReturnType<typeof athleteWeek> }[]) {
+  if (!rows.length) return null;
+  const ok: string[] = [], warn: string[] = [];
+  for (const { name, w } of rows) {
+    const p: string[] = [];
+    if (w.plan) { if (w.done / w.plan < 0.7) p.push(`${w.done}/${w.plan} sedute`); }
+    else if (!w.act) p.push('nessuna attività');
+    if (w.ill) p.push('malattia'); if (w.red) p.push(`readiness rossa ${w.red === 1 ? '1 giorno' : w.red + ' giorni'}`);
+    if (w.hard >= 2) p.push(`${w.hard} sedute a RPE ≥ 9`);
+    if (p.length) warn.push(`${name}: ${p.join(' · ')}`); else ok.push(name);
+  }
+  const sun = addDay(mon, 6);
+  const body = [ok.length ? `In linea (${ok.length}): ${ok.slice(0, 6).join(', ')}${ok.length > 6 ? '…' : ''}` : '', ...(warn.length ? ['Da seguire:', ...warn.slice(0, 6).map(x => '• ' + x), ...(warn.length > 6 ? [`…e altri ${warn.length - 6}`] : [])] : ['Nessuno da seguire: tutti in linea.'])].filter(Boolean).join('\n');
+  return { title: `Settimana ${shortD(mon)} – ${shortD(sun)} · ${rows.length} ${rows.length === 1 ? 'atleta' : 'atleti'}`, body, url: './', tag: 'th-week-' + mon };
+}
+async function weekFor(d: Deps, coach: string, today: string) {
+  const mon = addDay(today, -((wdi(today)) + 7)), { ds, ids } = weekIds(mon);
+  const { data: ath } = await d.db.from('profiles').select('id,name').eq('coach_id', coach);
+  if (!ath?.length) return null;
+  const { data: rows } = await d.db.from('docs').select('owner,id,data').in('owner', ath.map((a: any) => a.id)).in('id', ids);
+  const by = new Map<string, Record<string, any>>();
+  for (const r of rows || []) { if (!by.has(r.owner)) by.set(r.owner, {}); by.get(r.owner)![r.id] = r.data; }
+  return weekMsg(mon, ath.map((a: any) => ({ name: String(a.name || 'Atleta').split(' ')[0].slice(0, 30), w: athleteWeek(ds, by.get(a.id) || {}) })).sort((x: any, y: any) => x.name.localeCompare(y.name)));
+}
+async function weekPrefOff(d: Deps, uid: string) { const { data } = await d.db.from('docs').select('data').eq('owner', uid).eq('id', 'ntpref').maybeSingle(); return data?.data?.week === false; }
 async function cron(d: Deps) {
   const { data: subs, error } = await d.db.from('push_subs').select('*');
   if (error) throw Object.assign(new Error(error.message), { code: 'db_error' });
   const v = await vapidKeys(d), now = d.now(), cache = new Map<string, Record<string, any>>();
   let sent = 0, gone = 0;
+  const uids = [...new Set((subs || []).map((s: any) => s.user_id))];
+  const { data: cs } = uids.length ? await d.db.from('profiles').select('id').eq('role', 'coach').in('id', uids) : { data: [] };
+  const coaches = new Set((cs || []).map((x: any) => x.id)), weekDone = new Set<string>(), weekMsgs = new Map<string, any>(), weekSentTo = new Set<string>();
   for (const s of subs || []) {
     const L = localNow(now, s.tz || 'Europe/Rome');
+    if (wdi(L.date) === 0 && coaches.has(s.user_id) && L.min >= Math.max(0, hm(s.am)) && L.min < Math.max(0, hm(s.am)) + 180) {
+      const wk = 'week|' + s.user_id + '|' + L.date;
+      if (!weekDone.has(wk) && !(await weekPrefOff(d, s.user_id))) {
+        const { error: e2 } = await d.db.from('push_sent').insert({ k: wk });
+        weekDone.add(wk);
+        if (!e2) { weekMsgs.set(s.user_id, weekMsgs.get(s.user_id) ?? await weekFor(d, s.user_id, L.date)); }
+      }
+      const wm = weekMsgs.get(s.user_id);
+      if (wm && weekSentTo.has(s.user_id + '|' + s.endpoint) === false) {
+        weekSentTo.add(s.user_id + '|' + s.endpoint);
+        const st = await sendPush(d, v, s, wm).catch(() => 0);
+        if (st === 404 || st === 410) { await d.db.from('push_subs').delete().eq('endpoint', s.endpoint); gone++; continue; }
+        if (st >= 200 && st < 300) sent++;
+      }
+    }
     const kinds: ('am' | 'pm')[] = [];
     if (s.am_on !== false && due(L.min, s.am, s.last_am, L.date)) kinds.push('am');
     if (s.pm_on !== false && due(L.min, s.pm, s.last_pm, L.date)) kinds.push('pm');
@@ -268,6 +327,16 @@ export async function handle(req: Request, d: Deps, uid: string | null): Promise
       }
       case 'done': if (!uid) return fail('unauthorized', 401); return json(await done(d, uid, b));
       case 'cron': return json(await cron(d));
+      case 'week': {
+        if (!uid) return fail('unauthorized', 401);
+        const { data: subs } = await d.db.from('push_subs').select('*').eq('user_id', uid);
+        if (!subs?.length) return fail('no_subscription', 404);
+        const m = await weekFor(d, uid, localNow(d.now(), subs[0].tz || 'Europe/Rome').date);
+        if (!m) return json({ sent: 0, reason: 'no_athletes' });
+        const v = await vapidKeys(d); let sent = 0;
+        for (const s of subs) { const st = await sendPush(d, v, s, m).catch(() => 0); if (st >= 200 && st < 300) sent++; }
+        return json({ sent, msg: m });
+      }
       default: return fail('bad_request');
     }
   } catch (e: any) {
