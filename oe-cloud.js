@@ -37,16 +37,16 @@ css.textContent=`
 .oe-tabs{display:flex;gap:6px}.oe-tabs button[aria-pressed=true]{background:var(--cyp);border-color:var(--cyp);color:var(--on)}
 .oe-msg{min-height:1.4em}.oe-msg.err{color:var(--miss);font-weight:600}
 .oe-link{background:none;border:none;padding:0;min-height:0;text-decoration:underline;color:inherit;cursor:pointer;justify-self:start}
-.oe-fab{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:38;display:flex;gap:6px;align-items:center;background:#1b1c1f;color:#fff;border-radius:999px;padding:5px;box-shadow:0 4px 18px #0005}
-.oe-fab>button{all:unset;box-sizing:border-box;cursor:pointer;color:#fff;height:38px;padding:0 14px;border-radius:999px;font:600 15px/38px system-ui,sans-serif;white-space:nowrap}
-.oe-fab>button:focus-visible{outline:2px solid var(--cyp);outline-offset:2px}.oe-fab>span{color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
-.oe-fab>button:hover{background:#ffffff1a}.oe-fab>.who,.oe-fab>.who:hover{background:var(--cyp);color:var(--on)}
-.oe-panel{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(64px + env(safe-area-inset-bottom));z-index:39;width:min(360px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 40px #0006;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+.oe-fab{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(7px + env(safe-area-inset-top));z-index:38;display:flex;gap:8px;align-items:center}
+.oe-fab>button{all:unset;box-sizing:border-box;cursor:pointer;height:36px;padding:0 13px;border-radius:999px;font:600 14px/36px system-ui,sans-serif;white-space:nowrap;background:#2c2d31;color:#fff;box-shadow:0 0 0 1px #ffffff22}
+.oe-fab>button:focus-visible{outline:2px solid var(--cyp);outline-offset:2px}
+.oe-fab>button:hover{background:#3a3b40}.oe-fab>.who,.oe-fab>.who:hover{background:var(--cyp);color:var(--on);width:36px;padding:0;text-align:center;font-weight:700;font-size:15px;box-shadow:none}
+.oe-panel{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(52px + env(safe-area-inset-top));z-index:39;width:min(360px,calc(100vw - 20px));background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 40px #0006;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+html.oe-fab-on .top .wrap{padding-right:46px}html.oe-back-on .top .wrap{padding-right:150px}
+html.oe-fab-on .oe-ch{padding-right:calc(max(5vw,16px) + 48px)}
+@media(max-width:760px){html.oe-back-on .top .wrap{padding-right:142px}}
 .oe-panel h3{margin:0}.oe-panel .row2{display:flex;gap:8px;flex-wrap:wrap}
 .oe-coach{position:fixed;inset:0;z-index:35;overflow:auto;background:var(--bg)}
-/* spazio sotto i contenuti: la barra in basso non copre mai l'ultimo pulsante */
-html.oe-fab-on body::after,html.oe-fab-on .oe-coach::after,html.oe-fab-on .onb::after{content:'';display:block;height:calc(76px + env(safe-area-inset-bottom))}
-html.oe-fab-on .toast{bottom:calc(72px + env(safe-area-inset-bottom))}html.oe-fab-on{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .oe-ch{background:#1b1c1f;color:#fff;padding:18px max(5vw,16px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .oe-ch h1{font-size:28px;margin:0}.oe-ch .hint{color:#c9c9c4}
 .oe-cw[hidden]{display:none}.oe-cw{max-width:1200px;margin:0 auto;padding:20px max(5vw,16px) 90px;display:grid;gap:18px}
@@ -241,7 +241,9 @@ function fab(){
   document.documentElement.classList.add('oe-fab-on');
   const f=document.createElement('div');f.className='oe-fab';
   const P=OE.profile,nm=(P.name||OE.email||'Account').split(' ')[0];
-  f.innerHTML=(OE.role==='coach'&&qs.get('a')?`<button type="button" id="oe-back">← Atleti</button>`:'')+(OE.viewing?`<span style="padding:0 8px;font-size:14px">Stai seguendo <b>${esc(OE.viewing.name||'atleta')}</b></span>`:'')+`<button type="button" class="who" id="oe-acc" aria-expanded="false">${esc(nm)}</button>`;
+  const back=OE.role==='coach'&&qs.get('a');document.documentElement.classList.toggle('oe-back-on',!!back);
+  f.innerHTML=(back?`<button type="button" id="oe-back">‹ Atleti</button>`:'')+`<button type="button" class="who" id="oe-acc" aria-expanded="false" aria-label="Il tuo account: ${esc(nm)}" title="${esc(nm)}">${esc((nm[0]||'A').toUpperCase())}</button>`;
+  {const br=document.querySelector('nav.top b');if(br&&OE.viewing)br.textContent=OE.viewing.name||'Atleta';else if(br&&OE.teamLib)br.textContent='Libreria del gruppo'}
   document.body.appendChild(f);
   if(f.querySelector('#oe-back'))f.querySelector('#oe-back').onclick=()=>go('');
   const pn=document.createElement('div');pn.className='oe-panel';pn.hidden=true;pn.id='oe-pn';document.body.appendChild(pn);
