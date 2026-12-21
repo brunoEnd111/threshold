@@ -87,14 +87,24 @@ const EVN: Record<string, string> = { tr: 'Allenamento di squadra', match: 'Part
 type Item = { t: string; done: boolean };
 const wdi = (date: string) => (new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7;
 
+// Il documento "sport" salva solo l'id (es. { id: 'palestra' }): il gruppo si ricava da lì.
+const TEAM_IDS = ['calcio', 'basket', 'volley', 'ultimate', 'rugby', 'pallamano', 'squadra'];
+export function sportGroup(sp: any): string {
+  if (sp?.g) return sp.g;
+  const id = sp?.id || '';
+  if (id === 'tri' || id === 'palestra') return id;
+  if (id === 'run' || id === 'trail') return 'corsa';
+  return TEAM_IDS.includes(id) ? 'squadra' : '';
+}
+
 export function itemsFor(date: string, docs: Record<string, any>): Item[] {
-  const sp = docs.sport || {}, tm = docs.plan?.tm, g = docs['g-' + date] || {}, day = docs[date];
+  const sp = docs.sport || {}, grp = sportGroup(sp), tm = docs.plan?.tm, g = docs['g-' + date] || {}, day = docs[date];
   const gDone = (id: string) => !!(g.s?.[id]?.st || Object.keys(g.ex || {}).some(k => k.startsWith(id + ':')));
-  const teamMode = sp.g === 'squadra' || sp.g === 'tri' || sp.g === 'palestra' || sp.id === 'run';
+  const teamMode = grp === 'squadra' || grp === 'tri' || grp === 'palestra' || sp.id === 'run';
   if (teamMode && tm && Array.isArray(tm.lib) && tm.lib.length) {
     const out: Item[] = [];
     let ev = tm.ev?.[date];
-    if (!ev && sp.g === 'squadra') { const w = wdi(date); if (tm.wk?.md === w) ev = { k: 'match' }; else if (tm.wk?.tr?.includes(w)) ev = { k: 'tr' }; }
+    if (!ev && grp === 'squadra') { const w = wdi(date); if (tm.wk?.md === w) ev = { k: 'match' }; else if (tm.wk?.tr?.includes(w)) ev = { k: 'tr' }; }
     if (ev && EVN[ev.k]) out.push({ t: EVN[ev.k] + (ev.t ? ' ' + ev.t : ''), done: !!day });
     for (const id of tm.days?.[date] || []) { const w = tm.lib.find((x: any) => x.id === id); if (w) out.push({ t: w.name || 'Seduta', done: gDone(id) }); }
     return out;
