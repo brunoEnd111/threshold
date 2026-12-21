@@ -735,7 +735,7 @@ details.glog[open]+.acts button.pri:is([data-g="ok"],[data-tst="ok"]){background
 </div></section>
 
 <section class="band rno" id="palestra" data-v="palestra"><div class="wrap">
-  <div class="wkbar"><div><h2>Palestra</h2><div class="hint" id="gl-lead">Le sedute di forza del piano: esercizi, serie, ripetizioni, carichi e recuperi. Assegnale ai giorni, separate dalla corsa.</div></div><button type="button" class="pri" id="gl-new">Nuova seduta</button></div>
+  <div class="wkbar"><div><h2>Palestra</h2><div class="hint" id="gl-lead">Le sedute di forza del piano: esercizi, serie, ripetizioni, carichi e recuperi. Assegnale ai giorni, separate dalla corsa.</div></div><div class="acts"><button type="button" class="sm" id="gl-pdf">Tutte in PDF</button><button type="button" class="pri" id="gl-new">Nuova seduta</button></div></div>
   <details class="pcard timp tz gz" id="gz"><summary><b>Crea una scheda da zero</b> · obiettivo, esercizi, serie e carichi</summary><div class="tzb"></div></details>
   <div class="glib" id="glib"></div>
 </div></section>
@@ -1566,7 +1566,7 @@ function renderLib(){
     return`<article class="gcardl" data-w="${esc(w.id)}"><div class="gwh"><div><h3>${esc(w.name)}</h3><div class="hint">${[w.desc,w.min].filter(Boolean).map(esc).join(' · ')}</div></div>
       <span class="pill">${u.n?`${u.n} ${u.n===1?'giorno':'giorni'}${u.next?' · prossima '+esc(fdate(u.next,{weekday:'short',day:'numeric',month:'short'})):''}`:'Non assegnata'}</span></div>
       ${exTable(w,null,false)}${w.note?`<div class="gnote">${esc(w.note)}</div>`:''}
-      ${ed?`<div class="acts"><button type="button" class="sm" data-ge>Modifica</button><button type="button" class="sm" data-ga aria-expanded="${glAssign===w.id}">Assegna ai giorni</button><button type="button" class="sm" data-gd>Duplica</button><button type="button" class="sm" data-gx>Elimina</button></div>`:''}
+      <div class="acts">${ed?`<button type="button" class="sm" data-ge>Modifica</button><button type="button" class="sm" data-ga aria-expanded="${glAssign===w.id}">Assegna ai giorni</button><button type="button" class="sm" data-gd>Duplica</button><button type="button" class="sm" data-gx>Elimina</button>`:''}<button type="button" class="sm" data-pdf="${esc(w.id)}">PDF</button></div>
       ${glAssign===w.id?gAssignHTML(w):''}</article>`}).join('')+(glEdit==='new'?gEditHTML(glDraft||{id:'new',name:'',desc:'',min:'',note:'',ex:[{n:'',s:'3',r:'10',l:'',rec:'',note:''}]}):'')}
 function gEditHTML(w){
   return`<form class="gcardl gedit" data-wf="${esc(w.id)}" autocomplete="off"><h3>${w.id==='new'?'Nuova seduta':'Modifica seduta'}</h3>
@@ -2062,8 +2062,8 @@ $('#tw-day').addEventListener('change',e=>{const d=tsel;
 const tNew=k=>({id:'new',k,mode:k==='cardio'?'Corsa':'',name:'',desc:'',min:'',dist:'',note:'',ex:[k==='gym'?{n:'',s:'3',r:'10',l:'',rec:'',note:''}:{n:'',s:'1',r:'',l:'',rec:'',note:''}]});
 function tUses(id){const t=today(),ds=Object.keys(TMD.days).filter(d=>TMD.days[d].includes(id)).sort();return{n:ds.length,next:ds.find(d=>d>=t)}}
 function tmLib(){
-  const ed=canStr(),KS=KINDS();$('#tl-new').hidden=!ed;$('#ti').hidden=!ed;$('#tz').hidden=!ed||!KS.includes('gym');
-  $('#tl-new').innerHTML=`<span class="hint">Nuova seduta:</span>`+KS.map(k=>`<button type="button" class="pri sm" data-tnew="${k}">${TKN[k]}</button>`).join('');
+  const ed=canStr(),KS=KINDS();$('#tl-new').hidden=false;$('#ti').hidden=!ed;$('#tz').hidden=!ed||!KS.includes('gym');
+  $('#tl-new').innerHTML=(ed?`<span class="hint">Nuova seduta:</span>`+KS.map(k=>`<button type="button" class="pri sm" data-tnew="${k}">${TKN[k]}</button>`).join(''):'')+`<button type="button" class="sm" data-pdfall>Tutte in PDF</button>`;
   $('#tl-filt').innerHTML=[['','Tutte'],...KS.map(k=>[k,TKN[k]])].map(([v,n])=>`<label><input type="radio" name="tf" value="${v}"${v===tlF?' checked':''}><span>${n}</span></label>`).join('');
   $('#tl-lead').textContent=ENDM()&&!LOCK()?(GYMM()?'Le schede di palestra: esercizi, serie, ripetizioni, carichi e recuperi.':TRI()?'Nuoto, bici, corsa, combinati e palestra.':'Corsa, palestra e cross training.')+' Crea le sedute e assegnale ai giorni.':ENDM()?'Le sedute del tuo allenatore: le trovi nei giorni assegnati, dove le registri.':window.OE?.teamLib?'La libreria della squadra: crea qui le sedute, poi assegnale a più atleti insieme dal cruscotto (Programma di squadra).':LOCK()?'Le sedute di forza e cardio del tuo allenatore. Le trovi nei giorni assegnati, dove le registri.':'Palestra e cardio, a supporto degli allenamenti con la squadra. Crea le sedute e assegnale ai giorni.';
   const L=tLib().filter(w=>!tlF||w.k===tlF),ef=$('#tl-list [data-twf]');
@@ -2072,7 +2072,7 @@ function tmLib(){
     return`<article class="gcardl" data-tw="${esc(w.id)}"><div class="gwh"><div>${kPill(w)}<h3>${esc(w.name)}</h3><div class="hint">${wInfo(w)}</div></div>
       <span class="pill">${u.n?`${u.n} ${u.n===1?'giorno':'giorni'}${u.next?' · prossima '+esc(fdate(u.next,{weekday:'short',day:'numeric',month:'short'})):''}`:'Non assegnata'}</span></div>
       ${tTable(w,null)}${w.note?`<div class="gnote">${esc(w.note)}</div>`:''}
-      ${ed?`<div class="acts"><button type="button" class="sm" data-te>Modifica</button><button type="button" class="sm" data-ta aria-expanded="${tlAssign===w.id}">Assegna ai giorni</button><button type="button" class="sm" data-td>Duplica</button><button type="button" class="sm" data-tx>Elimina</button></div>`:''}
+      <div class="acts">${ed?`<button type="button" class="sm" data-te>Modifica</button><button type="button" class="sm" data-ta aria-expanded="${tlAssign===w.id}">Assegna ai giorni</button><button type="button" class="sm" data-td>Duplica</button><button type="button" class="sm" data-tx>Elimina</button>`:''}<button type="button" class="sm" data-pdf="${esc(w.id)}">PDF</button></div>
       ${tlAssign===w.id?tAssignHTML(w):''}</article>`}).join('')||'<p class="hint">Nessuna seduta di questo tipo.</p>';
   if(window.OE?.teamLib)document.querySelector('#tm-lib h2').textContent='Libreria del gruppo';
   if(!TMD.lib.length&&ed)$('#tl-list').insertAdjacentHTML('afterbegin','<p class="hint">Sono sedute di esempio: modificale, eliminale o creane di nuove. Vengono salvate alla prima modifica.</p>')}
@@ -2289,6 +2289,51 @@ let dlX=null;(async()=>{try{if(window.claude?.use)dlX=await claude.use('download
 async function saveCsv(txt,fn='threshold-modello-sedute.csv'){
   if(dlX){try{await dlX.save({filename:fn,data:txt});return}catch(e){if(e?.code==='declined')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* esportazione PDF delle schede */
+let pdfLib=null;
+function pdfLoad(){if(window.jspdf?.jsPDF)return Promise.resolve(window.jspdf);if(pdfLib)return pdfLib;
+  pdfLib=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='jspdf.js';sc.onload=()=>window.jspdf?.jsPDF?ok(window.jspdf):ko(new Error('lib'));sc.onerror=()=>{pdfLib=null;ko(new Error('net'))};document.head.appendChild(sc)});return pdfLib}
+const pdfT=v=>String(v??'').replace(/[′’‘]/g,"'").replace(/[″“”]/g,'"').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/→/g,'->').replace(/[‐‑‒–]/g,'-').replace(/[^\x09\x0a\x0d\x20-\x7e\xa0-\xff€—·…×•]/g,'');
+function pdfWho(){return window.OE?.viewing?.name||prof?.name||window.OE?.profile?.name||''}
+async function pdfSheets(ws,fname){
+  if(!ws.length){toast('Nessuna seduta da esportare');return}
+  let J;try{J=await pdfLoad()}catch(e){toast('Non riesco a preparare il PDF: controlla la connessione e riprova');return}
+  const doc=new J.jsPDF({unit:'mm',format:'a4'}),W=210,M=14,who=pdfWho(),dt=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+  const KN={gym:'Palestra',cardio:'Cardio',swim:'Nuoto',bike:'Bici',run:'Corsa',brick:'Combinato'};
+  ws.forEach((w,wi)=>{if(wi)doc.addPage();
+    doc.setFillColor(29,30,32);doc.rect(0,0,W,22,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('THRESHOLD',M,13.5);
+    doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(pdfT([who,dt].filter(Boolean).join('  ·  ')),W-M,13.5,{align:'right'});
+    const k=w.k||'gym',gymK=k==='gym';let y=36;
+    doc.setTextColor(201,144,28);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(pdfT((KN[k]||'Seduta').toUpperCase()),M,y);y+=8;
+    doc.setTextColor(29,30,32);doc.setFontSize(20);const tl=doc.splitTextToSize(pdfT(w.name||'Seduta'),W-2*M);doc.text(tl,M,y);y+=tl.length*8;
+    const info=[w.desc,w.mode,w.dist,w.min].filter(Boolean).map(pdfT).join('  ·  ');
+    if(info){doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(96,99,104);const il=doc.splitTextToSize(info,W-2*M);doc.text(il,M,y);y+=il.length*5+2}
+    const c=!gymK,head=[[c?'Blocco':'Esercizio',c?'Rip. × dist./durata':'Serie × rip.',c?'Intensità':'Carico','Rec.',...(gymK?['Sett. 1','Sett. 2','Sett. 3','Sett. 4']:['Fatto'])]];
+    const body=(w.ex||[]).map((e,i)=>[{content:pdfT(`${i+1}. ${e.n||''}`)+(e.note?'\n'+pdfT(e.note):''),n:pdfT(`${i+1}. ${e.n||''}`),nt:e.note?pdfT(e.note):''},pdfT(e.s&&e.r?e.s+' × '+e.r:e.s||e.r||'—'),pdfT(e.l||'—'),pdfT(e.rec||'—'),...(gymK?['','','','']:[''])]);
+    doc.autoTable({head,body,startY:y+2,margin:{left:M,right:M,bottom:18},theme:'grid',
+      styles:{font:'helvetica',fontSize:9.5,cellPadding:2.4,lineColor:[210,210,206],lineWidth:.2,textColor:[29,30,32],valign:'middle',minCellHeight:10},
+      headStyles:{fillColor:[242,242,240],textColor:[29,30,32],fontStyle:'bold',fontSize:8.5},
+      willDrawCell:d=>{if(d.section==='body'&&d.column.index===0){d.cell.__t=d.cell.text;d.cell.text=[]}},
+      didDrawCell:d=>{if(d.section!=='body'||d.column.index!==0||!d.cell.__t)return;const L=d.cell.__t,nm=d.cell.raw.n,ln=doc.splitTextToSize(nm,d.cell.width-4.8),x=d.cell.x+2.4;let yy=d.cell.y+2.4+3.2;
+        doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(29,30,32);doc.text(ln,x,yy);yy+=ln.length*4.1;
+        if(d.cell.raw.nt){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(96,99,104);doc.text(doc.splitTextToSize(d.cell.raw.nt,d.cell.width-4.8),x,yy)}},
+      columnStyles:gymK?{0:{cellWidth:58,fontStyle:'bold'},1:{cellWidth:24},2:{cellWidth:26},3:{cellWidth:14},4:{cellWidth:15},5:{cellWidth:15},6:{cellWidth:15},7:{cellWidth:15}}:{0:{cellWidth:62,fontStyle:'bold'},1:{cellWidth:38},2:{cellWidth:34},3:{cellWidth:18}}});
+    y=doc.lastAutoTable.finalY+8;
+    if(gymK){doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(96,99,104);doc.text('Nelle colonne Sett. 1-4 scrivi il carico usato ogni settimana.',M,y);y+=7}
+    if(w.note){const nl=doc.splitTextToSize(pdfT(w.note),W-2*M-8);const h=nl.length*4.6+11;if(y+h>280){doc.addPage();y=20}
+      doc.setFillColor(242,242,240);doc.rect(M,y,W-2*M,h,'F');doc.setFillColor(201,144,28);doc.rect(M,y,1.2,h,'F');
+      doc.setTextColor(29,30,32);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text('Note',M+4,y+6);doc.setFont('helvetica','normal');doc.text(nl,M+4,y+11);y+=h+6}
+    if(y<262){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(96,99,104);doc.text('Data ____________   RPE seduta ______   Sensazioni ______________________________________',M,y+4)}});
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(150,150,150);doc.text('Creato con Threshold',M,290);doc.text(`${i} / ${n}`,W-M,290,{align:'right'})}
+  const fn=pdfT(fname).replace(/[\\/:*?"<>|]+/g,'-').trim()+'.pdf',blob=doc.output('blob');window.__pdf={fn,size:blob.size,pages:n};
+  if(dlX){try{await dlX.save({filename:fn,data:blob});return}catch(e){if(e?.code==='declined')return;if(!['unavailable','not_granted','capability_disabled','capability_removed'].includes(e?.code)){toast('Salvataggio del PDF non riuscito');return}}}
+  try{const f=new File([blob],fn,{type:'application/pdf'});if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:fn.replace(/\.pdf$/,'')});return}}catch(e){if(e?.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('PDF pronto: '+fn)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pdf],[data-pdfall],#gl-pdf');if(!b)return;
+  const team=!!b.closest('#tm-lib'),L=team?tLib():gLib(),who=pdfWho();
+  if(b.dataset.pdf){const w=L.find(x=>x.id===b.dataset.pdf);if(w)pdfSheets([w],`Scheda - ${w.name}${who?' - '+who:''}`);return}
+  pdfSheets(team?L.filter(w=>!tlF||w.k===tlF):L,`Schede${who?' - '+who:''}`)});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pdf],[data-pdfall],#gl-pdf'))pdfLoad().catch(()=>{})},true);
 let tImp=null;
 function tImpMsg(t,err){const m=$('#ti-msg');m.textContent=t;m.classList.toggle('err',!!err)}
 async function tImpRead(){const f=$('#ti-file').files[0];tImp=null;$('#ti-go').disabled=true;if(!f)return;tImpMsg('Leggo il file…');
